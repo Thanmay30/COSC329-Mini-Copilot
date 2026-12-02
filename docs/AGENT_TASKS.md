@@ -1,5 +1,7 @@
 # Agent tasks
 
+> **Archived implementation brief.** These assignments were written before the models, editor, and presentation were completed. They describe historical ownership and acceptance checks, not current missing work. Use `docs/IMPLEMENTATION_STATUS.md` and `docs/WORK_RELEASE_AUDIT.md` for current status and verification.
+
 Read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/EXPERIMENT_METHODOLOGY.md` before editing.
 Repository: `/Users/thanmaygopal/Documents/a1-329/COSC329-Mini-Copilot`.
 Interpreter: `.venv/bin/python`.

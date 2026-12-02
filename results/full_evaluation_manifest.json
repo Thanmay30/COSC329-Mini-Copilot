@@ -1,0 +1,90 @@
+{
+  "experiment_id": "mini-copilot-full-token-rerun-2026-12-02",
+  "repository": "https://github.com/Thanmay30/COSC329-Mini-Copilot",
+  "baseline_commit": "0734b593a27dfa907f1231b1bb279af6b3fcf9e2",
+  "release_branch": "work/mini-copilot-release-20261202",
+  "date": "2026-12-02",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "packages": {
+      "rapidfuzz": "3.14.7",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "tree-sitter": "0.27.0",
+      "tree-sitter-python": "0.25.0"
+    }
+  },
+  "dataset": {
+    "projects": 10,
+    "source_commits": {
+      "project-01": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+      "project-02": "49943b5a94413a530761350f04e896f76e8d620e",
+      "project-03": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+      "project-04": "9d8f9a372cc5916fd4781fec207ced7ddac2f08f",
+      "project-05": "a5882dedf0bc7a46cd861fdfca020f88519e0f21",
+      "project-06": "b5addb64f0161ff6bfe94c124ef76f6a1fba5254",
+      "project-07": "c8bb9bfaa2843e7844b5bb13bed4370b51feec4f",
+      "project-08": "82a43db1b938d8fdf60103bd41f329e06c8d3651",
+      "project-09": "bad5771ce54fd643538f177aab1465e4375e2039",
+      "project-10": "69d9bf0aba6276e2434a3a595cceca55040d64d7"
+    },
+    "train_files": 884,
+    "test_files": 364,
+    "train_tokens": 412231,
+    "test_tokens": 468931,
+    "skipped_files": 0,
+    "target": "next kept Python tokenize token; comments, encoding, newline, indent, dedent, endmarker excluded"
+  },
+  "method": {
+    "split": "repository-disjoint; 70.83/29.17 by file count",
+    "training": "data/processed/train only",
+    "evaluation": "same 468931 targets for every model",
+    "accuracy": "exact matches / predictions",
+    "mean_edit_distance": "sum Levenshtein / predictions, including empty guesses"
+  },
+  "results": {
+    "ngram_rows": 20,
+    "ast": {
+      "predictions": 468931,
+      "correct": 106834,
+      "accuracy": 0.227825,
+      "mean_edit_distance": 4.831043,
+      "coverage": 1.0,
+      "backoff_rate": 0.253378,
+      "unparsed": 304370,
+      "unparsed_rate": 0.649072
+    }
+  },
+  "commands": [
+    ".venv/bin/python scripts/restore_sources.py",
+    ".venv/bin/python src/prepare_dataset.py",
+    ".venv/bin/python -m src.run_ngram_training",
+    ".venv/bin/python -m src.evaluate_ngrams",
+    ".venv/bin/python -u -m src.ast_model",
+    ".venv/bin/python scripts/plot_model_comparison.py"
+  ],
+  "sha256": {
+    "data/sources.md": "002ab636c28eb36e3ad9aeba6cea6df9134d4adbbd2d3e0acececf483dd02e2e",
+    "data/processed/split-info.txt": "6d6c9fd22442303799f6d151fb02ea5981cfd98db073e2b84b63f8999a7296b2",
+    "results/evaluation.csv": "7a2069417dfa04af8b58a736cbe95cc4513c177fe2e7255614af5684ac220fc8",
+    "results/ast_evaluation.csv": "14090447269fc775c828abe0a728ed3f12e19ea7bdd3a73f2af3c839e08d296d",
+    "results/letter_character_accuracy.csv": "ce5b27b264b70aa94a2f217ffe8bbd1452814b2ecb448a65c75b0fd64980ff7b",
+    "results/phase3_sample.jsonl": "44188115bf32ab15bed7e3618d6d35eada96a0235edcb730bd4bf2824f5d15ac",
+    "results/phase3_audit.json": "17977d18be1639fdf9cbb972c2322384911245c3a4c0ee322e558ec3d0d9dfad",
+    "models/word_ngrams.pkl": "b8b1e0a20bb638335e233329a756b52b55b038313bd1bf6db555e2fe6c51ee75",
+    "models/letter_ngrams.pkl": "b1ee584f54819571abe5283e2461fd2c1a02043044f790dcc8ea53857e765502",
+    "models/ast_model.pkl": "f628182eb4b54a2df1b1853068a9fee6135c5f6f34362ba4a70857c19d5cbd93",
+    "results/figures/accuracy_vs_n.png": "d263a40765a860048ee626286fd8a4b2a0081bed1b251e8dd2b3d36fc9384ca0",
+    "results/figures/edit_distance_vs_n.png": "3a2acc72d345a97f8d617130b26b946e64c2c08b036ad508a50ade00f48c66d3",
+    "results/figures/coverage_vs_n.png": "a676b566f1b1927fe309020219e732466aa27a61426c0d410ebada20afe59623",
+    "results/figures/model_comparison.png": "5a831d3fb1e7d8889261077dae6153ad5083878b76d7a19ba52e00ad186722f7"
+  },
+  "notes": [
+    "The selected n was not tuned on a separate validation set.",
+    "Latency varies by environment and is not interpreted as a hardware-neutral performance claim.",
+    "The 11897-row phase-3 sample is systematic and is not a random estimate."
+  ],
+  "model_pickles_tracked_by_git": false
+}
