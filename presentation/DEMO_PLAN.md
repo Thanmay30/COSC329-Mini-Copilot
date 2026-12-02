@@ -1,140 +1,46 @@
-# Editor demonstration plan
+# Live editor demonstration
 
-Use this from 2:30 to 4:20 in the video. The spoken lines are in `SCRIPT.md`. This file is the keystrokes and the backups.
+Target 90–105 seconds. The outputs below must be checked against a fresh editor process immediately before recording. They come from trained repository models, not a scripted preview.
 
-A live session was recorded on 1 December 2026 in `docs/EDITOR_EXPERIENCE.md`. Say the tokens you see on screen. The checks below are what the server returned that day, so a dry run can confirm they still match. Do not type a ghost suggestion by hand.
-
-## Before you record
+## Start and check
 
 From the project root:
 
 ```bash
-cd /Users/thanmaygopal/Documents/a1-329/COSC329-Mini-Copilot
 .venv/bin/python editor/server.py
 ```
 
-Open the local URL printed in the terminal. If the process prints nothing, read `docs/handoff-agent3.md` and use the command written there. Do not guess a port and then narrate the connection error as a model result.
+Confirm the terminal lists `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax` as loaded. Open the local URL printed by the server. If any model is missing, do not narrate or fake its prediction; restore the data and retrain using `README.md`, or use the honest backup below.
 
-The server should load `models/manifest.json`. It should not train on startup. If `editor/server.py` is missing, use Backup C before you press record.
+## Main sequence
 
-Dry-run the keys once. Pick the backup then, not during the take.
+1. Click **Reset**. Click in the editor and type `for item in `, including the trailing space. Wait for the prediction. Read the ghost text and comparison rows.
+   - Checked through the real API on 2 Dec: word / letter / AST outputs are `value` / `values` / `result`. AST slot is `unparsed`; lexical tokenization accepts `result`, but recovery does not parse the candidate.
+   - This hand-typed prefix has no ground-truth label.
+2. Open the model picker, choose `letter-ngram-n10`, and point to the model name and first-character probability label. Press **Tab** once to accept `values` if that is the current insert text. If the UI does not show an insertable continuation, do not press Tab.
+3. Focus the editor, press **Command+A**, then **Delete**. Type `if x ==` with no space after `==`. Checked through the real API on 2 Dec: word n=10 suggests `0` after backoff, letter n=10 returns no token, and AST predicts a quoted `__main__` token. AST shows `syntax_ok: true` only because lexical tokenization accepts the token; its recovered slot is `unparsed` and grammar recovery fails. Describe `0` and `__main__` as weak guesses.
+4. Optional if time remains: press **Command+A**, **Delete**, and type `def add(`. All three models suggest `)`. Say that this is an observed completion, not a correctness guarantee; the recovered slot remains `unparsed`.
 
-## What to point at
+## What to explain
 
-| On screen | Point at | Say |
-| --- | --- | --- |
-| Editor surface | The prefix you just typed | "This is the input." |
-| Ghost text | The grey suggestion after the cursor | "This is the output: one next token." Read the characters you see. |
-| Side panel | Model id | The id that is printed. |
-| Side panel | Probability | "This is a count over the counts at the matched context. It is not a calibrated confidence." |
-| Side panel | Backoff | "Backoff is on" only if the flag says so. Otherwise say it used the long context. |
-| Side panel | Syntax flag | Only if an AST row is visible. "The flag measures the guess. It does not swap the token." |
-| Comparison strip | One row per loaded model | Read each token from the row. Skip any row that is an error. |
-| Insert behaviour | The caret after Tab, or the unchanged line | "Tab inserted it" or "I did not insert it, because it did not continue what I typed." |
+- The typed prefix is the input; ghost text is the model output.
+- The side panel identifies the model and its context/backoff information.
+- The letter probability refers to the first generated character, not the whole token.
+- AST recovery status is distinct from exact-match accuracy and from lexical boundary validity.
+- Tab inserts the current valid suffix. Escape dismisses the ghost suggestion. A mismatch or empty output is a real limitation.
 
-If a label is missing, say the label is missing. Do not describe the panel the architecture doc hoped for.
+## If a trained model or the editor fails
 
-## Exact sequence
-
-The clock times are cues. Typing may run long. If you reach 4:05, stop after the panel and return to slide 12.
-
-### 2:30 — open the editor
-
-1. Leave slide 11.
-2. Focus the editor page. Click the editing area once so the caret is in the page, not in the browser chrome.
-
-Spoken: "I'm leaving the slides and opening the local editor. It should load saved models. It does not train, and it does not call a language model."
-
-### 2:40 — first prefix
-
-Use the Reset control if the buffer is not empty. Then type exactly:
-
-```text
-for item in 
-```
-
-Include the trailing space. Wait one second.
-
-Checked on the restarted editor: word `value`, letter `values`, AST `result`. If the screen differs, read the screen.
-
-Point at the prefix, then at the ghost text.
-
-Spoken: "This is the input: the prefix on screen. The ghost text is the output, one next token."
-
-### 3:05 — accept or refuse
-
-Look at the suggestion, not at this document.
-
-- If ghost text is visible and the panel's insert text is non-empty and continues the characters already typed: press Tab once. Point at the inserted characters.
-- If the insert text is empty, the panel shows a full token that does not continue the prefix, or there is no ghost text: do not press Tab. Point at the full token in the panel. Press Escape once if any ghost text is still showing.
-
-Spoken: "Tab inserts that text only when it continues the characters I already typed. If it does not, I leave it in the panel and I do not insert it."
-
-### 3:25 — side panel
-
-Point, in order, at the model id, the probability, and the backoff flag. Use the sentences in the table above. If latency is shown, you may say the number on screen. Do not compare it with a number you remember.
-
-### 3:40 — second model
-
-1. Click the model picker.
-2. If only one model is listed, go to Backup B now.
-3. If two or more are listed, choose a different one from the word or letter family first. Leave AST for the next step.
-4. Wait one second.
-5. Point at the comparison strip. Read the tokens that are printed.
-
-Spoken: "Same prefix. I am reading the other model's row. I am not filling in a token from memory."
-
-### 4:00 — a miss, then incomplete code
-
-The AST model is loaded. After the three-model comparison, you can also show the miss below. Do not say the AST model is absent.
-
-1. Press Command-A, then Delete.
-2. Type `if x ==` with no space after `==`. Wait one second.
-3. Checked response: word ghost text `0`, with backoff on. Letter ghost text empty.
-4. Say that the letter model produced no token, and that `0` is a weak guess.
-5. If time remains before 4:15, clear the buffer and type `def add(`.
-6. Checked response: both models suggest `)`. That is the incomplete-code case. Do not call it an AST result.
-
-Spoken: "This prefix is incomplete. Both models are still n-grams. The AST model is not running, so there is no syntax flag."
-
-### 4:20 — leave the editor
-
-Switch back to slide 12 and start the limitations section.
-
-## Backup A — the AST model fails
-
-Use this if the AST file is missing, the picker has no AST model, the AST row is an error, or the AST request does not return.
-
-- Do not type `if ready`.
-- Stay on the n-gram model that already produced a suggestion.
-- Say: "The AST model is not running. I will not invent a syntax prediction. The working feature is the n-gram suggestion on screen."
-- On the results slide, leave the AST cells as pending. Do not fill them.
-
-## Backup B — the second model fails
-
-Use this if the picker lists only one model, or the second request errors.
-
-- Do not switch to a name that is not in the manifest.
-- Say: "Only one model loaded. I am not comparing two models in this take."
-- Keep the one working suggestion on screen long enough to point at the input and the output.
-- Skip the comparison strip.
-
-If that one model is an n-gram, you may still type `if ready` and say: "This prefix does not parse. This model is only using tokens, not a recovered AST." Do not call that an AST result.
-
-## Backup C — the editor does not start
-
-Use this if `editor/server.py` is missing, the page does not load, or every model request fails.
-
-- Do not draw ghost text.
-- Return to slide 11 and leave the typed prefix visible as the input you would have used.
-- Say: "The editor is not running, so there is no live output. The prefix I would have typed is for item in, with a trailing space."
-- Then show one working feature in a terminal, from the project root:
+If the page fails but the server is running with all three models loaded, show actual API input/output in a terminal using:
 
 ```bash
-.venv/bin/python tests/test_ngrams.py
-.venv/bin/python tests/test_shared.py
+curl -s -X POST http://127.0.0.1:8765/api/compare \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"for item in "}' | python3 -m json.tool
 ```
 
-Read the pass or fail line the terminal prints. The 1 December audit saw 6 passed in `tests/test_ngrams.py` and 12 passed in `tests/test_shared.py`. If today's run differs, read today's line. Say that these tests check the n-grams, edit distance, and suggestion helpers, and that they are not the editor.
+This calls the live trained models; it is not a scripted display. Read only the suggestions the command returns. If the server or its models are unavailable, do not show a unit-test fixture or type expected outputs into the editor. Say plainly that the live model is unavailable in this take. Return to the slides and explain the recorded results with their provenance. Before recording, try the pinned restore/rebuild commands in `README.md`; model files are intentionally not tracked in Git.
 
-Then go to slide 9. The n-gram rows are filled. Leave the AST row pending.
+## Rehearsal observations
+
+The examples above are developer-observed behavior. They are not Thanmay's personal editor study. For the course report, perform the hands-on exercise described in `presentation/REPORT_OUTLINE.md` and record your own observations.

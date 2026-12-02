@@ -1,5 +1,7 @@
 # Project plan
 
+> **Archived course timeline.** The weekly status below is from the early project-planning phase and is no longer current. See `IMPLEMENTATION_STATUS.md` and `WORK_RELEASE_AUDIT.md` for the verified implementation and remaining student deliverables.
+
 I am working through this week by week. Later weeks depend on the dataset and the earlier models actually working.
 
 - Week 8: Done for the dataset part. The repository is set up, Python is chosen, 10 open-source Python projects are collected and documented, and the 70/30 project-level split is created.

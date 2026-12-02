@@ -4,6 +4,7 @@
 
 import os
 import pickle
+import sys
 import time
 from collections import Counter
 from multiprocessing import get_context
@@ -242,6 +243,17 @@ def load_model(path):
         return pickle.load(handle)
 
 
+def _register_pickle_module():
+    """Make the module-run class resolve under its stable import path for pickle."""
+    current = sys.modules[__name__]
+    imported = sys.modules.get("src.ast_model")
+    if imported is not None and imported is not current:
+        if getattr(imported, "AstPredictor", None) is not AstPredictor:
+            raise RuntimeError("src.ast_model is already loaded as a different AstPredictor class")
+    else:
+        sys.modules["src.ast_model"] = current
+
+
 _WORKER_MODEL = None
 
 
@@ -345,8 +357,10 @@ def write_evaluation_csv(stats, path):
         f"{_ratio(stats['backoff'], predictions):.6f}",
         f"{_ratio(stats['latency_sum'], predictions):.6f}",
         str(stats["skipped"]),
+        str(stats["unparsed"]),
+        f"{_ratio(stats['unparsed'], predictions):.6f}",
     ]
-    text = "family,n,target,predictions,correct,accuracy,mean_edit_distance,coverage,backoff_rate,mean_latency_ms,skipped_files\n"
+    text = "family,n,target,predictions,correct,accuracy,mean_edit_distance,coverage,backoff_rate,mean_latency_ms,skipped_files,unparsed,unparsed_rate\n"
     text += ",".join(fields) + "\n"
     path.write_text(text, encoding="utf-8")
     return path
@@ -534,4 +548,5 @@ def main():
 
 
 if __name__ == "__main__":
+    _register_pickle_module()
     main()
