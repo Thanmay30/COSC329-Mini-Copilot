@@ -1,7 +1,7 @@
 This folder is for the dataset.
 
-- `raw/` will contain the downloaded Python project code.
-- `processed/` will contain cleaned or prepared files used for training and testing.
-- `sources.md` is where I write down where every project came from.
+- `raw/` contains the downloaded Python project code, one folder per project (`project-01/` through `project-10/`).
+- `processed/` contains the prepared split. `train/` and `test/` do not share a project.
+- `sources.md` lists where every project came from.
 
-I still need at least 10 open-source Python projects. I have not finished collecting them.
+The 10 projects are collected, and the split has been run. Counted on 1 Dec 2026: 884 training files and 364 test files. Letter and word n-gram code is in `src/`. The AST model and the editor are not built yet.

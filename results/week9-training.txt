@@ -1,0 +1,69 @@
+training folder: /Users/thanmaygopal/Documents/a1-329/COSC329-Mini-Copilot/data/processed/train
+training Python files found: 884
+word sequences used: 756
+word files skipped: 0
+letter sequences used: 758
+letter files skipped: 0
+Word n=1 trained
+  contexts: 1
+  training Python files used: 756
+Word n=2 trained
+  contexts: 19297
+  training Python files used: 756
+Word n=3 trained
+  contexts: 71847
+  training Python files used: 756
+Word n=4 trained
+  contexts: 134613
+  training Python files used: 756
+Word n=5 trained
+  contexts: 190132
+  training Python files used: 756
+Word n=6 trained
+  contexts: 227652
+  training Python files used: 756
+Word n=7 trained
+  contexts: 254849
+  training Python files used: 756
+Word n=8 trained
+  contexts: 274309
+  training Python files used: 756
+Word n=9 trained
+  contexts: 289497
+  training Python files used: 756
+Word n=10 trained
+  contexts: 301456
+  training Python files used: 756
+Letter n=1 trained
+  contexts: 1
+  training Python files used: 758
+Letter n=2 trained
+  contexts: 284
+  training Python files used: 758
+Letter n=3 trained
+  contexts: 5482
+  training Python files used: 758
+Letter n=4 trained
+  contexts: 38211
+  training Python files used: 758
+Letter n=5 trained
+  contexts: 115465
+  training Python files used: 758
+Letter n=6 trained
+  contexts: 229976
+  training Python files used: 758
+Letter n=7 trained
+  contexts: 363297
+  training Python files used: 758
+Letter n=8 trained
+  contexts: 501566
+  training Python files used: 758
+Letter n=9 trained
+  contexts: 639626
+  training Python files used: 758
+Letter n=10 trained
+  contexts: 772040
+  training Python files used: 758
+saved compact word model: word_ngrams.pkl
+saved compact letter model: letter_ngrams.pkl
+training completed successfully

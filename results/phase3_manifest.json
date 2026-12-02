@@ -1,0 +1,21 @@
+{
+  "experiment_id": "baseline-2026-12-01",
+  "note": "The 21-row CSVs were not regenerated in phase 3. Grammar status is a live check and does not change the argmax.",
+  "python": "3.12.14",
+  "prediction_target": "next kept Python token from tokenize.generate_tokens, excluding encoding, comments, newlines, indentation, dedent, and endmarker",
+  "sample_size_full": 468931,
+  "phase3_sample": "every token whose index is divisible by 40, all 364 test files, written to results/phase3_sample.jsonl",
+  "hashes": {
+    "results/evaluation.csv": "6aedf33125fcda8d7919b35633067c142a3fa917d0f4ab53cd5d90a488e0c95a",
+    "results/ast_evaluation.csv": "d15c066a9b3f3eb126fd47956aa83c4f21da3858894c61360411149ceb707052",
+    "results/letter_character_accuracy.csv": "ce5b27b264b70aa94a2f217ffe8bbd1452814b2ecb448a65c75b0fd64980ff7b",
+    "models/word_ngrams.pkl": "b8b1e0a20bb638335e233329a756b52b55b038313bd1bf6db555e2fe6c51ee75",
+    "models/letter_ngrams.pkl": "b1ee584f54819571abe5283e2461fd2c1a02043044f790dcc8ea53857e765502",
+    "models/ast_model.pkl": "f628182eb4b54a2df1b1853068a9fee6135c5f6f34362ba4a70857c19d5cbd93"
+  },
+  "commands_that_created_the_21_rows": [
+    ".venv/bin/python -m src.run_ngram_training",
+    ".venv/bin/python -m src.evaluate_ngrams",
+    ".venv/bin/python -u -m src.ast_model"
+  ]
+}

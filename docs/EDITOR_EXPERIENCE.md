@@ -1,0 +1,106 @@
+# Editor experience
+
+Checked on 1 Dec 2026 against the running editor at `http://127.0.0.1:8765`.
+
+`models/manifest.json` listed two saved models, and both pickle files loaded:
+
+- `word-ngram-n10` from `word_ngrams.pkl` (best word model in the manifest)
+- `letter-ngram-n10` from `letter_ngrams.pkl` (best letter model in the manifest)
+
+`models/ast_model.pkl` was not on disk, so the page had no AST column. `syntax_ok` is null on both n-gram responses. The letter model’s `notes` field says that `probability`, `context_size`, `used_backoff`, and `backoff_order` describe the first character only.
+
+The prefixes below were sent with `POST /api/predict` and `POST /api/compare`. The tokens are the JSON the server returned. `latency_ms` is measured on that call, so a repeat will not match the same fraction.
+
+The page was then opened in the browser. With the word model selected and an empty buffer, the ghost text was `)`. After the buffer was set to `for item in `, the ghost text was `value`, and the comparison strip showed `value` for the word model and `values` for the letter model. Switching the picker to `letter-ngram-n10` changed the ghost text to `values`. Tab inserted that text, so the buffer became `for item in values`.
+
+## Success: `for item in `
+
+Both models continued the prefix. They did not agree.
+
+Word `word-ngram-n10`:
+
+```json
+{"insert_text": "value", "full_token": "value", "matches_partial": true, "partial": "", "model_id": "word-ngram-n10", "context_size": 3, "model_order": 10, "probability": 0.18181818181818182, "used_backoff": false, "backoff_order": 4, "latency_ms": 0.12820800475310534, "syntax_ok": null, "covered": true, "notes": "", "context_preview": "for item in "}
+```
+
+Letter `letter-ngram-n10`:
+
+```json
+{"insert_text": "values", "full_token": "values", "matches_partial": true, "partial": "", "model_id": "letter-ngram-n10", "context_size": 9, "model_order": 10, "probability": 0.14285714285714285, "used_backoff": false, "backoff_order": 10, "latency_ms": 0.11816699407063425, "syntax_ok": null, "covered": true, "notes": "probability, context_size, used_backoff, and backoff_order describe the first character only", "context_preview": "for item in "}
+```
+
+## Disagreement: `def `
+
+Word `full_token` was `main`. Letter `full_token` was `test_script`.
+
+Word:
+
+```json
+{"insert_text": "main", "full_token": "main", "matches_partial": true, "partial": "", "model_id": "word-ngram-n10", "context_size": 1, "model_order": 10, "probability": 0.04328593996840442, "used_backoff": false, "backoff_order": 2, "latency_ms": 0.03408400516491383, "syntax_ok": null, "covered": true, "notes": "", "context_preview": "def "}
+```
+
+Letter:
+
+```json
+{"insert_text": "test_script", "full_token": "test_script", "matches_partial": true, "partial": "", "model_id": "letter-ngram-n10", "context_size": 4, "model_order": 10, "probability": 0.4252625077208153, "used_backoff": false, "backoff_order": 5, "latency_ms": 0.357083001290448, "syntax_ok": null, "covered": true, "notes": "probability, context_size, used_backoff, and backoff_order describe the first character only", "context_preview": "def "}
+```
+
+`for item in ` is a second disagreement: word `value`, letter `values`.
+
+## Failure: `if x ==`
+
+The letter model returned an empty token (`covered` false), so the editor showed no ghost text for it. The word model backed off and returned `0`.
+
+Word:
+
+```json
+{"insert_text": "0", "full_token": "0", "matches_partial": true, "partial": "", "model_id": "word-ngram-n10", "context_size": 2, "model_order": 10, "probability": 0.3333333333333333, "used_backoff": true, "backoff_order": 3, "latency_ms": 0.034541008062660694, "syntax_ok": null, "covered": true, "notes": "", "context_preview": "if x =="}
+```
+
+Letter:
+
+```json
+{"insert_text": "", "full_token": "", "matches_partial": false, "partial": "", "model_id": "letter-ngram-n10", "context_size": 4, "model_order": 10, "probability": 1.0, "used_backoff": true, "backoff_order": 5, "latency_ms": 0.024208988179452717, "syntax_ok": null, "covered": false, "notes": "probability, context_size, used_backoff, and backoff_order describe the first character only", "context_preview": "if x =="}
+```
+
+On an empty buffer the letter model also returned an empty token. The word model’s unigram was `)`.
+
+Word, prefix `""`:
+
+```json
+{"insert_text": ")", "full_token": ")", "matches_partial": true, "partial": "", "model_id": "word-ngram-n10", "context_size": 0, "model_order": 10, "probability": 0.07950639326008961, "used_backoff": false, "backoff_order": 1, "latency_ms": 0.007458002073690295, "syntax_ok": null, "covered": true, "notes": "", "context_preview": ""}
+```
+
+Letter, prefix `""`:
+
+```json
+{"insert_text": "", "full_token": "", "matches_partial": false, "partial": "", "model_id": "letter-ngram-n10", "context_size": 0, "model_order": 10, "probability": 0.2453507624980538, "used_backoff": false, "backoff_order": 1, "latency_ms": 0.009334005881100893, "syntax_ok": null, "covered": false, "notes": "probability, context_size, used_backoff, and backoff_order describe the first character only", "context_preview": ""}
+```
+
+## Incomplete code: `def add(`
+
+Both models returned `)`.
+
+Word:
+
+```json
+{"insert_text": ")", "full_token": ")", "matches_partial": true, "partial": "", "model_id": "word-ngram-n10", "context_size": 3, "model_order": 10, "probability": 0.5, "used_backoff": false, "backoff_order": 4, "latency_ms": 0.05225000495556742, "syntax_ok": null, "covered": true, "notes": "", "context_preview": "def add("}
+```
+
+Letter:
+
+```json
+{"insert_text": ")", "full_token": ")", "matches_partial": true, "partial": "", "model_id": "letter-ngram-n10", "context_size": 8, "model_order": 10, "probability": 0.5, "used_backoff": false, "backoff_order": 9, "latency_ms": 0.0830000062705949, "syntax_ok": null, "covered": true, "notes": "probability, context_size, used_backoff, and backoff_order describe the first character only", "context_preview": "def add("}
+```
+
+## What the unit test uses instead
+
+`tests/test_editor.py` does not open these pickle files. It builds a word model with `build_ngram_model` on this three-line corpus:
+
+```text
+for item in range:
+def add(a, b):
+if x == y:
+```
+
+That fixture’s handler responses are not the corpus numbers above. On that tiny model, `for item in ` returned `range`, `def ` returned `add`, `if x ==` returned `y`, `def add(` returned `a`, and an empty prefix returned `:`.

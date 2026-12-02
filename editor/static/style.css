@@ -1,0 +1,264 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1116;
+  --panel: #161b22;
+  --editor: #0d1117;
+  --line: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --keyword: #ff7b72;
+  --string: #a5d6ff;
+  --comment: #8b949e;
+  --ghost: #9aa4b2;
+  --error: #ffa198;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ui);
+  font-size: 13px;
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 14px;
+  white-space: nowrap;
+  flex: none;
+}
+h2 { font-size: 13px; }
+h3 {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tool-item { white-space: nowrap; }
+
+.label, .hint, .compare-label, .status, dt {
+  color: var(--muted);
+}
+
+.hint { margin-left: auto; }
+
+button, select {
+  background: #21262d;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  padding: 4px 8px;
+}
+
+button { cursor: pointer; }
+
+button:hover, select:hover { border-color: var(--muted); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+main {
+  display: flex;
+  min-height: 0;
+}
+
+.editor-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.editor-box {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--editor);
+}
+
+.editor-text {
+  margin: 0;
+  border: 0;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  color: var(--text);
+}
+
+#source {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: auto;
+  color: transparent;
+  caret-color: #f0f6fc;
+  background: transparent;
+}
+
+#source::placeholder { color: var(--muted); }
+
+#source::selection { background: rgba(56, 139, 253, 0.35); }
+
+.tok-keyword { color: var(--keyword); }
+.tok-string { color: var(--string); }
+.tok-comment { color: var(--comment); font-style: italic; }
+
+.ghost {
+  color: var(--ghost);
+  font-style: italic;
+}
+
+.inspector {
+  width: 300px;
+  flex: none;
+  overflow: auto;
+  padding: 12px 14px 16px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+dl { margin: 10px 0 0; }
+
+dt {
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+dd {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.muted { color: var(--muted); }
+
+.error-line {
+  margin: 10px 0 0;
+  color: var(--error);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#load-errors {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--error);
+}
+
+#load-errors li { margin: 4px 0; }
+
+.compare-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 12px 10px;
+  background: var(--editor);
+  border-top: 1px solid var(--line);
+}
+
+.compare-label { font-size: 11px; text-transform: lowercase; }
+
+.compare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  min-height: 28px;
+}
+
+.compare-cell {
+  flex: none;
+  min-width: 140px;
+  max-width: 280px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.compare-id {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.compare-token {
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.compare-error {
+  color: var(--error);
+  font-family: var(--ui);
+  font-size: 12px;
+}
+
+.status { grid-column: 1 / -1; font-size: 12px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

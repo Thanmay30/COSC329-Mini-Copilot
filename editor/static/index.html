@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini-Copilot</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="chrome">
+    <h1>Mini-Copilot</h1>
+    <div class="toolbar">
+      <span class="tool-item"><span class="label">project</span> <strong id="project-name">COSC 329 Mini-Copilot</strong></span>
+      <span class="tool-item"><span class="label">model</span> <strong id="active-model">n/a</strong></span>
+      <span class="tool-item"><span class="label">order</span> <strong id="model-order">n/a</strong></span>
+      <label class="tool-item" for="model-picker">picker
+        <select id="model-picker"></select>
+      </label>
+      <button type="button" id="reset-demo">Reset demo</button>
+      <span class="hint">Tab accept · Esc dismiss</span>
+    </div>
+  </header>
+  <main>
+    <section class="editor-pane">
+      <div id="editor-box" class="editor-box">
+        <pre id="backdrop" class="editor-text" aria-hidden="true"></pre>
+        <label class="sr-only" for="source">Python source</label>
+        <textarea id="source" class="editor-text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Python source"></textarea>
+      </div>
+    </section>
+    <aside class="inspector" aria-live="polite">
+      <h2>Inspector</h2>
+      <p id="error-line" class="error-line" hidden></p>
+      <dl>
+        <dt>model id</dt>
+        <dd id="field-model-id">n/a</dd>
+        <dt>matched context</dt>
+        <dd id="field-context-size">n/a</dd>
+        <dt>backoff</dt>
+        <dd id="field-backoff">n/a</dd>
+        <dt id="label-probability">token probability</dt>
+        <dd id="field-probability">n/a</dd>
+        <dt>lexical next token</dt>
+        <dd id="field-syntax-ok">n/a</dd>
+        <dt>grammar recovery</dt>
+        <dd id="field-grammar">n/a</dd>
+        <dt>latency_ms</dt>
+        <dd id="field-latency">n/a</dd>
+        <dt>full token</dt>
+        <dd id="field-full-token">n/a</dd>
+        <dt>insert text</dt>
+        <dd id="field-insert">n/a</dd>
+        <dt>notes</dt>
+        <dd id="field-notes"></dd>
+        <dt>context preview</dt>
+        <dd id="field-context"></dd>
+      </dl>
+      <h3 id="load-heading" hidden>Not loaded</h3>
+      <ul id="load-errors"></ul>
+    </aside>
+  </main>
+  <footer class="compare-wrap">
+    <div class="compare-label">comparison</div>
+    <div id="compare" class="compare"></div>
+    <div id="status" class="status"></div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

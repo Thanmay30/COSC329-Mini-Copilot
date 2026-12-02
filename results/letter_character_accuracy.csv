@@ -1,0 +1,12 @@
+# diagnostic only. Do not compare these rows with evaluation.csv.
+family,n,target,predictions,correct,accuracy,role,note
+letter,1,next-character,3260303,850678,0.260920,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,2,next-character,3260303,1117765,0.342841,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,3,next-character,3260303,1489310,0.456801,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,4,next-character,3260303,1801563,0.552575,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,5,next-character,3260303,1934908,0.593475,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,6,next-character,3260303,1974706,0.605682,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,7,next-character,3260303,2003874,0.614628,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,8,next-character,3260303,2022836,0.620444,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,9,next-character,3260303,2037228,0.624858,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
+letter,10,next-character,3260303,2044432,0.627068,diagnostic,diagnostic next-character accuracy; not comparable to python-token accuracy
