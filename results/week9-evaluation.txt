@@ -1,0 +1,51 @@
+trained on: /Users/thanmaygopal/Documents/a1-329/COSC329-Mini-Copilot/data/processed/train
+evaluated on: /Users/thanmaygopal/Documents/a1-329/COSC329-Mini-Copilot/data/processed/test
+training Python files: 884
+testing Python files read: 364
+test token files skipped: 0
+test character files skipped: 0
+
+Word model accuracy is exact next-token match.
+Word edit distance is the Levenshtein distance between the predicted token and the true token.
+Letter character accuracy is exact next-character match.
+Letter word accuracy asks the character model to spell until whitespace, then compares that string with the next whitespace-separated word.
+Single-character edit distance is not reported, because it is only 0 or 1.
+
+Word models:
+n | Accuracy | Average Edit Distance | Predictions
+1 | 0.0795 | 4.9221 | 468931
+2 | 0.1849 | 4.8376 | 468931
+3 | 0.2718 | 4.7497 | 468931
+4 | 0.2894 | 4.7107 | 468931
+5 | 0.3058 | 4.6619 | 468931
+6 | 0.3089 | 4.6852 | 468931
+7 | 0.3097 | 4.7025 | 468931
+8 | 0.3106 | 4.7007 | 468931
+9 | 0.3111 | 4.6965 | 468931
+10 | 0.3114 | 4.6927 | 468931
+
+Letter models, next character:
+n | Character Accuracy | Predictions
+1 | 0.2609 | 3260303
+2 | 0.3428 | 3260303
+3 | 0.4568 | 3260303
+4 | 0.5526 | 3260303
+5 | 0.5935 | 3260303
+6 | 0.6057 | 3260303
+7 | 0.6146 | 3260303
+8 | 0.6204 | 3260303
+9 | 0.6249 | 3260303
+10 | 0.6271 | 3260303
+
+Letter models, predicted word versus the next whitespace-separated word:
+n | Accuracy | Average Edit Distance | Predictions
+1 | 0.0000 | 7.8162 | 295493
+2 | 0.0000 | 7.8162 | 295493
+3 | 0.0436 | 13.5779 | 295493
+4 | 0.0582 | 9.8439 | 295493
+5 | 0.0796 | 9.1661 | 295493
+6 | 0.0913 | 8.4415 | 295493
+7 | 0.1021 | 8.7435 | 295493
+8 | 0.1098 | 8.5024 | 295493
+9 | 0.1167 | 8.3712 | 295493
+10 | 0.1249 | 8.2078 | 295493

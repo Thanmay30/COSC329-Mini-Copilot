@@ -1,0 +1,92 @@
+{
+  "letter_unigram": {
+    "char": " ",
+    "count": 732756,
+    "total": 2986565,
+    "probability": 0.2453507624980538,
+    "isspace": true
+  },
+  "word_n10_matched_orders": {
+    "0": 0,
+    "1": 72336,
+    "2": 99937,
+    "3": 91193,
+    "4": 76861,
+    "5": 46060,
+    "6": 30556,
+    "7": 13057,
+    "8": 8059,
+    "9": 4893,
+    "10": 25979
+  },
+  "word_n10_predictions": 468931,
+  "word_n10_backoff": 0.9445995253032963,
+  "letter_cap": {
+    "letter-ngram-n1_len80": 0,
+    "letter-ngram-n1_n": 11897,
+    "letter-ngram-n2_len80": 2324,
+    "letter-ngram-n2_n": 11897,
+    "letter-ngram-n10_len80": 109,
+    "letter-ngram-n10_n": 11897
+  },
+  "letter_n2_long_examples": [
+    {
+      "file": "project-03/examples/aliases/aliases.py",
+      "index": 120,
+      "expected": ",",
+      "predicted": "pererererererererererererererererererererererererererererererererererererererere",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/aliases/aliases.py",
+      "index": 160,
+      "expected": ".",
+      "predicted": "erererererererererererererererererererererererererererererererererererererererer",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/aliases/aliases.py",
+      "index": 360,
+      "expected": "(",
+      "predicted": "erererererererererererererererererererererererererererererererererererererererer",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/aliases/aliases.py",
+      "index": 560,
+      "expected": "cli",
+      "predicted": "atererererererererererererererererererererererererererererererererererererererer",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/colors/colors.py",
+      "index": 40,
+      "expected": ".",
+      "predicted": "erererererererererererererererererererererererererererererererererererererererer",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/colors/colors.py",
+      "index": 160,
+      "expected": "=",
+      "predicted": "rererererererererererererererererererererererererererererererererererererererere",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/completion/completion.py",
+      "index": 40,
+      "expected": "(",
+      "predicted": "erererererererererererererererererererererererererererererererererererererererer",
+      "distance": 80
+    },
+    {
+      "file": "project-03/examples/complex/complex/cli.py",
+      "index": 120,
+      "expected": ".",
+      "predicted": "erererererererererererererererererererererererererererererererererererererererer",
+      "distance": 80
+    }
+  ],
+  "sample_rows": 11897,
+  "sample_stride": 40
+}

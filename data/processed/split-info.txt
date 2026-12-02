@@ -1,0 +1,23 @@
+Total projects: 10
+Total Python files: 1248
+
+Training projects:
+- project-01: 37 Python files
+- project-02: 83 Python files
+- project-05: 638 Python files
+- project-07: 56 Python files
+- project-08: 4 Python files
+- project-09: 20 Python files
+- project-10: 46 Python files
+Training Python files: 884
+Training percentage: 70.83%
+
+Testing projects:
+- project-03: 91 Python files
+- project-04: 213 Python files
+- project-06: 60 Python files
+Testing Python files: 364
+Testing percentage: 29.17%
+
+Splitting method:
+"Project-level split chosen to minimize the difference from a 70/30 file-count split while keeping projects completely separate."

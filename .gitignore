@@ -10,3 +10,9 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/split-info.txt
+
+# trained model artifacts are large and can be rebuilt
+models/*.pkl
+models/*.json
+!models/.gitkeep

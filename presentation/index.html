@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSC 329 Mini-Copilot — Thanmay Gopal</title>
+<style>
+  :root {
+    --bg: #0c0e12;
+    --bar: #161b22;
+    --panel: #12161c;
+    --text: #f4f7fb;
+    --muted: #c9d3dc;
+    --line: #46505c;
+    --accent: #8cdcff;
+    --ok: #7ee787;
+    --warn: #ffd166;
+    --miss: #ff9b90;
+    --code: #0a0d11;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+
+  #deck {
+    width: 1600px;
+    height: 900px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-origin: center center;
+  }
+
+  .slide {
+    display: none;
+    width: 1600px;
+    height: 900px;
+    padding: 22px 56px 18px;
+    flex-direction: column;
+    background:
+      linear-gradient(180deg, #141a22 0 52px, transparent 52px),
+      var(--bg);
+  }
+
+  .slide.active { display: flex; }
+
+  .chrome {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 16px;
+    letter-spacing: 0.01em;
+  }
+
+  .dots { display: flex; gap: 8px; }
+  .dots i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: block;
+  }
+  .dots i:nth-child(1) { background: #ff5f57; }
+  .dots i:nth-child(2) { background: #febc2e; }
+  .dots i:nth-child(3) { background: #28c840; }
+
+  .chrome .spacer { flex: 1; }
+  .chrome .tag {
+    color: var(--accent);
+    border: 1px solid #2a6f8f;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .content {
+    flex: 1;
+    padding-top: 28px;
+    min-height: 0;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 68px;
+    line-height: 1.05;
+    font-weight: 680;
+    letter-spacing: -0.03em;
+  }
+
+  h2 {
+    margin: 0 0 22px;
+    font-size: 42px;
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  p { margin: 0 0 14px; font-size: 28px; line-height: 1.35; }
+  .lead { font-size: 32px; line-height: 1.3; max-width: 1400px; }
+  .sub { color: var(--muted); font-size: 26px; }
+
+  .kicker {
+    color: var(--accent);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 18px;
+  }
+  .grid.two { grid-template-columns: 1fr 1fr; }
+  .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .grid.stats { grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px 16px;
+  }
+
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .card ul, .plain ul { margin: 0; padding-left: 22px; }
+  .card li, .plain li { font-size: 24px; line-height: 1.35; margin: 6px 0; }
+  .card p { font-size: 24px; }
+
+  .stat .num {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .stat .lbl { margin-top: 8px; color: var(--muted); font-size: 20px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 20px;
+    background: #0d1117;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+  .chip.test { border-color: #8a6a22; color: var(--warn); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 22px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .blank {
+    color: var(--warn);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  td.blank { font-size: 20px; }
+
+  .prelim {
+    border-color: #8a6a22;
+    background: #1a160c;
+  }
+  .prelim h3 { color: var(--warn); }
+
+  .num-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid #3a3320;
+    font-size: 22px;
+  }
+  .num-row b {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 650;
+    color: var(--warn);
+  }
+
+  pre {
+    margin: 0;
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 26px;
+    line-height: 1.4;
+    color: #e6edf3;
+  }
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+
+  .chart-slot {
+    height: 250px;
+    border: 2px dashed #8a6a22;
+    border-radius: 10px;
+    background: #14120c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    overflow: hidden;
+  }
+  .chart-slot img {
+    max-width: 100%;
+    max-height: 210px;
+    object-fit: contain;
+  }
+  .chart-slot .pending-title {
+    color: var(--warn);
+    font-size: 22px;
+    margin: 0 0 8px;
+    font-weight: 650;
+  }
+  .chart-slot code, p code, li code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    color: var(--accent);
+  }
+  .chart-slot p { font-size: 18px; color: var(--muted); margin: 0; }
+
+  .footer {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 18px;
+    margin-top: 8px;
+  }
+  .footer strong { color: var(--text); font-weight: 650; }
+  .footer .spacer { flex: 1; }
+  .keys {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--accent);
+  }
+
+  .name-block { margin-top: 28px; }
+  .name-block .who {
+    font-size: 28px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .warn-line { color: var(--warn); font-size: 22px; }
+  .ok-line { color: var(--ok); font-size: 22px; }
+  .miss-line { color: var(--miss); font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <section class="slide active">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>thanmay_gopal.py</span>
+      <span class="spacer"></span>
+      <span class="tag">individual</span>
+    </div>
+    <div class="content">
+      <div class="kicker">COSC 329 · Learning Analytics · UBC Okanagan</div>
+      <h1>Mini-Copilot</h1>
+      <p class="lead">Next-token prediction for Python. No large language model.</p>
+      <div class="name-block">
+        <p class="lead" style="margin:0">Thanmay Gopal</p>
+        <p class="who">2 December 2026 · about 4 minutes 45 seconds</p>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>1 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>purpose.py</span>
+      <span class="spacer"></span>
+      <span class="tag">0:00–0:25</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Purpose</div>
+      <h2>Guess the next Python token.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Input</h3>
+          <p>The code already typed. The model does not see the answer, later tokens, or a parse of later code.</p>
+        </div>
+        <div class="card">
+          <h3>Output</h3>
+          <p>One next kept token. Comments, newlines, and indentation are not targets.</p>
+        </div>
+      </div>
+      <div class="grid three" style="margin-top:18px">
+        <div class="card"><h3>Letter n-grams</h3><p>n = 1 through 10. Spell one token from characters.</p></div>
+        <div class="card"><h3>Word n-grams</h3><p>n = 1 through 10. Predict the next token from earlier tokens.</p></div>
+        <div class="card"><h3>AST model</h3><p>Prefix syntax. Token accuracy 0.2278 on the same test tokens.</p></div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>2 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>data/sources.md</span>
+      <span class="spacer"></span>
+      <span class="tag">0:25–0:55</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Dataset</div>
+      <h2>10 repositories. Split by project.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Train</h3>
+          <div class="chips">
+            <span class="chip">requests</span>
+            <span class="chip">flask</span>
+            <span class="chip">typer</span>
+            <span class="chip">attrs</span>
+            <span class="chip">schedule</span>
+            <span class="chip">python-dotenv</span>
+            <span class="chip">alive-progress</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Test</h3>
+          <div class="chips">
+            <span class="chip test">click</span>
+            <span class="chip test">rich</span>
+            <span class="chip test">httpx</span>
+          </div>
+          <p class="sub" style="margin-top:16px">No project directory is on both sides. Licenses are in <code>data/sources.md</code> (Apache-2.0, BSD-3-Clause, MIT).</p>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>3 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>split-info.txt</span>
+      <span class="spacer"></span>
+      <span class="tag">0:25–0:55</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Split</div>
+      <h2>70/30 is a file count, not a byte count.</h2>
+      <div class="grid stats">
+        <div class="card stat"><div class="num">1,248</div><div class="lbl">Python files</div></div>
+        <div class="card stat"><div class="num">884</div><div class="lbl">train · 70.83%</div></div>
+        <div class="card stat"><div class="num">364</div><div class="lbl">test · 29.17%</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Bytes</h3>
+          <p>Train about <b>2.99 MB</b>. Test about <b>3.32 MB</b>.</p>
+          <p class="warn-line">Test is larger because rich is held out.</p>
+        </div>
+        <div class="card">
+          <h3>Leakage</h3>
+          <p>The only byte-identical files across the split are empty <code>__init__.py</code> files and one empty script. They carry no code.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>4 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>target.py</span>
+      <span class="spacer"></span>
+      <span class="tag">0:55–1:40</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Shared question</div>
+      <h2>What is the next kept Python token?</h2>
+      <div class="card" style="margin-bottom:18px">
+        <p>Positions come from the full held-out file, so the true token is known. The model receives only the prefix before that token.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Kept tokens</h3>
+          <p>From <code>tokenize.generate_tokens</code>, after dropping the encoding marker, comments, newlines, indentation, and the end marker.</p>
+        </div>
+        <div class="card">
+          <h3>Not the same score</h3>
+          <p>A letter model that gets the next character right is not counted as right in the primary table. It has to spell the token.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>5 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>letter_ngram.py · word_ngram.py</span>
+      <span class="spacer"></span>
+      <span class="tag">0:55–1:40</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Letter and word</div>
+      <h2>Count tables, n = 1 through 10, with backoff.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Word</h3>
+          <ul>
+            <li>Context is the previous kept tokens.</li>
+            <li>Prediction is the next token.</li>
+            <li>Best word model: n=10, token accuracy 0.3114.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Letter</h3>
+          <ul>
+            <li>Context is recent characters.</li>
+            <li>The primary score is the spelled token, not the next character.</li>
+            <li>Best letter model: n=10, token accuracy 0.2439.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:18px">Backoff keeps the longest context that was seen. If none was seen, the unigram is used. The reported probability is the winning count divided by the total count at that context. It is a frequency, not a calibrated confidence.</p>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>6 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>ast_model.py</span>
+      <span class="spacer"></span>
+      <span class="tag">0:55–1:40</span>
+    </div>
+    <div class="content">
+      <div class="kicker">AST · scored 1 Dec 2026</div>
+      <h2>Syntax from the prefix. Same next token.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>What the model actually uses</h3>
+          <ul>
+            <li>Last 60 lines. Close brackets. Add <code>pass</code> after a trailing colon.</li>
+            <li>The guess is the most common next token for that slot, keyword, bracket, and previous token.</li>
+            <li>A failed recovery still predicts. The grammar check does not replace the guess, and it is not the accuracy score.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Status on 1 Dec 2026</h3>
+          <p>Token accuracy: <b>0.2278</b></p>
+          <p>Mean edit distance: <b>4.8310</b></p>
+          <p class="miss-line">Below word n=10 (0.3114). Recovery failed on 64.9% of cursors. The model still predicted.</p>
+          <p class="sub"><code>tree-sitter</code> is listed in requirements and is not the parser for this project.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>7 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>metrics.py</span>
+      <span class="spacer"></span>
+      <span class="tag">1:40–2:30</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Evaluation</div>
+      <h2>Same files. Same token positions.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Accuracy</h3>
+          <p>Exact string matches divided by predictions. Failed and empty predictions stay in the denominator.</p>
+        </div>
+        <div class="card">
+          <h3>Mean edit distance</h3>
+          <p>Mean Levenshtein distance. Exact matches contribute zero. The function is <code>src.metrics.levenshtein</code>.</p>
+        </div>
+      </div>
+      <ul class="plain" style="margin-top:8px">
+        <li>Twenty n-gram rows, plus one AST row, when the new run exists.</li>
+        <li>Character accuracy is diagnostic. It is not plotted against token accuracy.</li>
+        <li>No threshold is tuned on the test set. The individual option has no cross-validation and no hybrid model.</li>
+      </ul>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>8 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>results/</span>
+      <span class="spacer"></span>
+      <span class="tag">1:40–2:30</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Results</div>
+      <h2>Same 468,931 tokens. Word n=10 is the best exact match.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Comparable rerun · 1 Dec 2026 · python token</h3>
+          <table>
+            <thead>
+              <tr><th>Model</th><th>Token accuracy</th><th>Mean edit distance</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Letter n=1</td><td>0.0000</td><td>5.0039</td></tr>
+              <tr><td>Letter n=10</td><td>0.2439</td><td>6.2295</td></tr>
+              <tr><td>Word n=1</td><td>0.0795</td><td>4.9221</td></tr>
+              <tr><td>Word n=5</td><td>0.3058</td><td>4.6619</td></tr>
+              <tr><td>Word n=10</td><td>0.3114</td><td>4.6927</td></tr>
+              <tr><td>AST</td><td>0.2278</td><td>4.8310</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>How to read it</h3>
+          <div class="num-row"><span>Best exact match</span><b>word n=10</b></div>
+          <div class="num-row"><span>Best edit distance</span><b>word n=5</b></div>
+          <div class="num-row"><span>Letter character n=10, diagnostic</span><b>0.6271</b></div>
+          <p class="warn-line" style="margin-top:12px">0.6271 is the next character, not the next token. Word accuracy reproduced the Week 9 figures. Accuracy rises quickly through n=5, then barely moves. At n=10, 94% of word predictions back off to a shorter context.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>9 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>results/figures/</span>
+      <span class="spacer"></span>
+      <span class="tag">1:40–2:30</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Charts</div>
+      <h2>Token accuracy and edit distance, from the CSV.</h2>
+      <div class="grid two">
+        <div>
+          <p class="sub" style="margin-bottom:8px"><code>results/figures/accuracy_vs_n.png</code></p>
+          <div class="chart-slot" id="acc-slot">
+            <p class="pending-title">Chart not embedded</p>
+            <p>This box will show <code>results/figures/accuracy_vs_n.png</code></p>
+            <p>Letter-token and word-token accuracy versus n. Character accuracy stays off this chart.</p>
+          </div>
+        </div>
+        <div>
+          <p class="sub" style="margin-bottom:8px"><code>results/figures/edit_distance_vs_n.png</code></p>
+          <div class="chart-slot" id="edit-slot">
+            <p class="pending-title">Chart not embedded</p>
+            <p>This box will show <code>results/figures/edit_distance_vs_n.png</code></p>
+            <p>Mean edit distance versus n, same two token lines.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>10 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>editor/</span>
+      <span class="spacer"></span>
+      <span class="tag">2:30–4:20</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Editor demonstration · checked 1 Dec 2026</div>
+      <h2>Type the prefix. Read the ghost text.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Prefix to type</h3>
+          <pre><span class="kw">for</span> item <span class="kw">in</span> </pre>
+          <p class="sub" style="margin-top:12px">Checked on the running editor: word <code>value</code>, letter <code>values</code>, AST <code>result</code>. Read the screen if it differs.</p>
+        </div>
+        <div class="card">
+          <h3>Then show a miss</h3>
+          <pre><span class="kw">if</span> x ==</pre>
+          <p class="sub" style="margin-top:12px">Checked once: word suggested <code>0</code> with backoff. Letter returned no token. AST accuracy on the test set is 0.2278.</p>
+          <p class="miss-line">Do not invent a suggestion. The scored best model is word n=10.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>11 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>KNOWN_LIMITATIONS.md</span>
+      <span class="spacer"></span>
+      <span class="tag">4:20–4:50</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Limitations</div>
+      <h2>What the project does not do.</h2>
+      <div class="grid two">
+        <div class="card">
+          <ul>
+            <li>Indentation and comments are removed before counting, so they are not predicted.</li>
+            <li>The test set is heavier in bytes because rich is held out.</li>
+            <li>Backoff does not discount counts. Add-k smoothing is not a second system.</li>
+            <li>Letter n=1 has almost no token signal.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <ul>
+            <li>Spelled tokens are capped at 80 characters.</li>
+            <li>The AST window is the last 60 lines. That limit is also what the editor is designed to use.</li>
+            <li>A guess that does not continue the characters already typed is shown and not inserted.</li>
+            <li>No cross-validation and no hybrid model. Those are outside the individual option.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>12 / 13</span>
+    </footer>
+  </section>
+
+  <section class="slide">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>status.py</span>
+      <span class="spacer"></span>
+      <span class="tag">4:20–4:50</span>
+    </div>
+    <div class="content">
+      <div class="kicker">Conclusion</div>
+      <h2>In place, and still open.</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Scored on 1 Dec 2026</h3>
+          <ul>
+            <li>10 documented repositories and a project split.</li>
+            <li>All 20 n-gram settings scored on one token target.</li>
+            <li>Best exact match: word n=10, accuracy 0.3114.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Still open</h3>
+          <ul>
+            <li>AST is scored and loses to the word 10-gram.</li>
+            <li>Recovery left 64.9% of cursors unparsed.</li>
+            <li>Report is due 13 December.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:22px">Final code and report: 13 December 2026, 11:59 PM.</p>
+      <p class="sub">Thanmay Gopal · COSC 329 · individual option</p>
+    </div>
+    <footer class="footer">
+      <strong>Thanmay Gopal</strong>
+      <span>COSC 329 · UBC Okanagan</span>
+      <span class="spacer"></span>
+      <span class="keys">← →</span>
+      <span>13 / 13</span>
+    </footer>
+  </section>
+
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var index = 0;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    document.getElementById("deck").style.transform =
+      "translate(-50%, -50%) scale(" + s + ")";
+  }
+
+  function show(next) {
+    index = Math.max(0, Math.min(slides.length - 1, next));
+    slides.forEach(function (slide, i) {
+      slide.classList.toggle("active", i === index);
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    var nextKeys = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1 };
+    var prevKeys = { ArrowLeft: 1, ArrowUp: 1, PageUp: 1, Backspace: 1 };
+    if (nextKeys[event.key]) {
+      event.preventDefault();
+      show(index + 1);
+    } else if (prevKeys[event.key]) {
+      event.preventDefault();
+      show(index - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      show(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      show(slides.length - 1);
+    }
+  });
+
+  function embedChart(slotId, relativePath) {
+    var slot = document.getElementById(slotId);
+    var img = new Image();
+    img.alt = "Chart file " + relativePath;
+    img.addEventListener("load", function () {
+      if (!img.naturalWidth) return;
+      slot.textContent = "";
+      slot.style.borderStyle = "solid";
+      slot.appendChild(img);
+      var cap = document.createElement("p");
+      cap.textContent = relativePath + " — loaded from disk, not drawn in these slides.";
+      slot.appendChild(cap);
+    });
+    img.src = relativePath;
+  }
+
+  window.addEventListener("resize", fit);
+  fit();
+  show(0);
+  embedChart("acc-slot", "../results/figures/accuracy_vs_n.png");
+  embedChart("edit-slot", "../results/figures/edit_distance_vs_n.png");
+})();
+</script>
+</body>
+</html>

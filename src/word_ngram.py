@@ -1,0 +1,162 @@
+# word n-gram model for Python source
+# counts are plain Counters so the prediction is just "most common next token"
+#
+# tokenize decisions:
+# keep names, numbers, strings, operators, and f-string pieces
+# drop the encoding marker, comments, indentation, and newline tokens
+# a file tokenize cannot read is skipped instead of stopping the whole run
+
+import io
+import tokenize
+from collections import Counter
+from pathlib import Path
+
+from src.predictor import TokenGuess
+
+SKIP_TYPES = {
+    tokenize.ENCODING,
+    tokenize.COMMENT,
+    tokenize.NL,
+    tokenize.NEWLINE,
+    tokenize.INDENT,
+    tokenize.DEDENT,
+    tokenize.ENDMARKER,
+}
+
+
+def load_python_files(folder):
+    folder = Path(folder)
+    if not folder.exists():
+        return []
+    return sorted(path for path in folder.rglob("*.py") if path.is_file())
+
+
+def load_training_files(folder):
+    folder = Path(folder)
+    # the test folder is named "test", so this refuses it before any file is read
+    if folder.name != "train":
+        raise ValueError("training can only read a folder named train, not " + folder.name)
+    return load_python_files(folder)
+
+
+def tokenize_python(source):
+    tokens = []
+    try:
+        reader = io.StringIO(source).readline
+        for tok in tokenize.generate_tokens(reader):
+            if tok.type in SKIP_TYPES:
+                continue
+            if tok.string == "":
+                continue
+            tokens.append(tok.string)
+    except (tokenize.TokenError, IndentationError, SyntaxError, UnicodeError):
+        return None
+    return tokens
+
+
+def read_token_sequences(paths):
+    sequences = []
+    skipped = []
+    for path in paths:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            skipped.append(path)
+            continue
+        tokens = tokenize_python(text)
+        if tokens is None:
+            skipped.append(path)
+            continue
+        if tokens:
+            sequences.append(tokens)
+    return sequences, skipped
+
+
+def build_ngram_model(sequences, n):
+    if not isinstance(n, int) or n < 1 or n > 10:
+        raise ValueError("n must be an integer from 1 to 10")
+    # tables[k] is contexts of length k. k = 0 is the unigram.
+    tables = [{} for _ in range(n)]
+    for sequence in sequences:
+        for index, token in enumerate(sequence):
+            longest = min(n - 1, index)
+            for length in range(longest + 1):
+                context = () if length == 0 else tuple(sequence[index - length:index])
+                bucket = tables[length].get(context)
+                if bucket is None:
+                    bucket = Counter()
+                    tables[length][context] = bucket
+                bucket[token] += 1
+    best = [{context: most_common_item(counter) for context, counter in table.items()} for table in tables]
+    return {"n": n, "tables": tables, "best": best}
+
+
+def most_common_item(counter):
+    # higher count wins. if counts tie, the token text decides, so the choice is stable
+    return max(counter.items(), key=lambda item: (item[1], item[0]))[0]
+
+
+def _winner_count_total(bucket, cached_winner=None):
+    """Winner, its count, and the bucket total. A compact bucket is that triple."""
+    if isinstance(bucket, tuple):
+        winner, count, total = bucket
+        return winner, count, total
+    winner = cached_winner if cached_winner is not None else most_common_item(bucket)
+    return winner, bucket[winner], sum(bucket.values())
+
+
+def detail_from_model(model, context, empty_key):
+    """
+    Longest stored context, then shorter ones, then the unigram.
+    order_used is the matched context length plus one.
+    used_backoff is true when that order is shorter than min(n, len(context)+1).
+    probability is the winning count divided by the total at the matched context.
+    """
+    order = model["n"]
+    available = len(context)
+    supportable = order if available + 1 > order else available + 1
+    tables = model["tables"]
+    best = model.get("best")
+    for length in range(order - 1, -1, -1):
+        if length == 0:
+            key = empty_key
+        else:
+            if available < length:
+                continue
+            tail = context[-length:]
+            key = tuple(tail) if isinstance(empty_key, tuple) else tail
+        bucket = tables[length].get(key)
+        if not bucket:
+            continue
+        cached = None
+        if best is not None:
+            cached = best[length].get(key)
+        winner, count, total = _winner_count_total(bucket, cached)
+        if not total or winner is None:
+            continue
+        order_used = length + 1
+        return TokenGuess(
+            text=winner,
+            order_used=order_used,
+            probability=count / total,
+            used_backoff=order_used < supportable,
+        )
+    return TokenGuess(text="", order_used=0, probability=None, used_backoff=False)
+
+
+def predict_next_token_detail(model, context_tokens):
+    if context_tokens is None:
+        context_tokens = ()
+    return detail_from_model(model, context_tokens, ())
+
+
+def predict_next_token(model, context_tokens):
+    # if this exact history was never counted, drop tokens from the left and try a shorter one
+    # the last step is the unigram, which is the most common token overall
+    text = predict_next_token_detail(model, context_tokens).text
+    return text if text else None
+
+
+def context_count(model):
+    # how many different histories of length n-1 were stored
+    return len(model["tables"][model["n"] - 1])
