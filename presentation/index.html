@@ -6,17 +6,25 @@
 <title>COSC 329 Mini-Copilot — Thanmay Gopal</title>
 <style>
   :root {
-    --bg: #0c0e12;
-    --bar: #161b22;
-    --panel: #12161c;
-    --text: #f4f7fb;
-    --muted: #c9d3dc;
-    --line: #46505c;
-    --accent: #8cdcff;
-    --ok: #7ee787;
-    --warn: #ffd166;
-    --miss: #ff9b90;
-    --code: #0a0d11;
+    --bg: #07090d;
+    --bar: #121820;
+    --panel: #1c2838;
+    --text: #ffffff;
+    --muted: #e2eaf3;
+    --line: #b7c3d1;
+    --accent: #c5f6ff;
+    --ok: #9af0b0;
+    --warn: #ffe08a;
+    --miss: #ffc7c0;
+    --code: #0c1016;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --meta: 20px;
+    --body: 26px;
+    --lead: 32px;
+    --h2: 40px;
+    --h1: 64px;
+    --stat: 52px;
   }
 
   * { box-sizing: border-box; }
@@ -26,7 +34,10 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--sans);
+    font-size: var(--body);
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
     overflow: hidden;
   }
 
@@ -43,24 +54,26 @@
     display: none;
     width: 1600px;
     height: 900px;
-    padding: 22px 56px 18px;
+    padding: 18px 56px 14px;
     flex-direction: column;
+    overflow: hidden;
     background:
-      linear-gradient(180deg, #141a22 0 52px, transparent 52px),
+      linear-gradient(180deg, var(--bar) 0 58px, transparent 58px),
       var(--bg);
   }
 
   .slide.active { display: flex; }
 
   .chrome {
-    height: 36px;
+    height: 40px;
     display: flex;
     align-items: center;
     gap: 14px;
     color: var(--muted);
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 16px;
+    font-family: var(--mono);
+    font-size: var(--meta);
     letter-spacing: 0.01em;
+    flex-shrink: 0;
   }
 
   .dots { display: flex; gap: 8px; }
@@ -77,44 +90,47 @@
   .chrome .spacer { flex: 1; }
   .chrome .tag {
     color: var(--accent);
-    border: 1px solid #2a6f8f;
+    border: 1.5px solid #7ec8e3;
     padding: 2px 8px;
     border-radius: 4px;
   }
 
   .content {
     flex: 1;
-    padding-top: 28px;
+    padding-top: 22px;
     min-height: 0;
+    overflow: hidden;
   }
+
+  h1, h2, h3, p, li, td, th { overflow-wrap: break-word; }
 
   h1 {
     margin: 0 0 12px;
-    font-size: 68px;
+    font-size: var(--h1);
     line-height: 1.05;
-    font-weight: 680;
-    letter-spacing: -0.03em;
-  }
-
-  h2 {
-    margin: 0 0 22px;
-    font-size: 42px;
-    line-height: 1.15;
-    font-weight: 650;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
-  p { margin: 0 0 14px; font-size: 28px; line-height: 1.35; }
-  .lead { font-size: 32px; line-height: 1.3; max-width: 1400px; }
-  .sub { color: var(--muted); font-size: 26px; }
+  h2 {
+    margin: 0 0 16px;
+    font-size: var(--h2);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  p { margin: 0 0 12px; font-size: var(--body); line-height: 1.35; }
+  .lead { font-size: var(--lead); line-height: 1.3; max-width: 1400px; }
+  .sub { color: var(--muted); font-size: var(--body); }
 
   .kicker {
     color: var(--accent);
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 20px;
-    letter-spacing: 0.08em;
+    font-family: var(--mono);
+    font-size: var(--meta);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
 
   .grid {
@@ -127,66 +143,76 @@
 
   .card {
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--line);
     border-radius: 10px;
-    padding: 18px 20px 16px;
+    padding: 16px 18px 14px;
   }
 
   .card h3 {
-    margin: 0 0 10px;
-    font-size: 18px;
-    letter-spacing: 0.06em;
+    margin: 0 0 8px;
+    font-size: var(--meta);
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--accent);
-    font-weight: 650;
+    font-weight: 700;
   }
 
-  .card ul, .plain ul { margin: 0; padding-left: 22px; }
-  .card li, .plain li { font-size: 24px; line-height: 1.35; margin: 6px 0; }
-  .card p { font-size: 24px; }
+  .card ul, .plain ul { margin: 0; padding-left: 24px; }
+  .card li, .plain li { font-size: var(--body); line-height: 1.35; margin: 6px 0; }
+  .card p { font-size: var(--body); }
+  .plain { margin-top: 14px; }
 
   .stat .num {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 48px;
+    font-family: var(--mono);
+    font-size: var(--stat);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 1;
     color: var(--text);
   }
-  .stat .lbl { margin-top: 8px; color: var(--muted); font-size: 20px; }
+  .stat .lbl { margin-top: 8px; color: var(--muted); font-size: var(--meta); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 20px;
-    background: #0d1117;
-    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: var(--meta);
+    background: #101820;
+    border: 1.5px solid var(--line);
     border-radius: 6px;
     padding: 6px 10px;
+    color: var(--text);
   }
-  .chip.test { border-color: #8a6a22; color: var(--warn); }
+  .chip.test { border-color: var(--warn); color: var(--warn); }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 22px;
+    font-size: var(--body);
+    font-variant-numeric: tabular-nums;
   }
   th, td {
     text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
-    vertical-align: top;
+    padding: 8px 10px;
+    border-bottom: 1.5px solid var(--line);
+    vertical-align: middle;
+  }
+  th:nth-child(n+2), td:nth-child(n+2) {
+    text-align: right;
+    font-family: var(--mono);
   }
   th {
     color: var(--muted);
-    font-size: 16px;
-    font-weight: 650;
-    letter-spacing: 0.04em;
+    font-family: var(--sans);
+    font-size: var(--meta);
+    font-weight: 700;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
   }
   .blank {
     color: var(--warn);
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-family: var(--mono);
   }
-  td.blank { font-size: 20px; }
+  td.blank { font-size: var(--meta); }
 
   .prelim {
     border-color: #8a6a22;
@@ -198,88 +224,76 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 8px 0;
-    border-bottom: 1px solid #3a3320;
-    font-size: 22px;
+    padding: 7px 0;
+    border-bottom: 1.5px solid #8a7340;
+    font-size: var(--body);
   }
   .num-row b {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-weight: 650;
+    font-family: var(--mono);
+    font-weight: 700;
     color: var(--warn);
   }
 
   pre {
     margin: 0;
     background: var(--code);
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--line);
     border-radius: 8px;
-    padding: 16px 18px;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 26px;
-    line-height: 1.4;
-    color: #e6edf3;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: var(--lead);
+    line-height: 1.35;
+    color: #ffffff;
   }
-  .kw { color: #ff7b72; }
-  .fn { color: #d2a8ff; }
+  .kw { color: #ffb4ae; }
+  .fn { color: #e6c8ff; }
 
   .chart-slot {
-    height: 250px;
-    border: 2px dashed #8a6a22;
+    background: #ffffff;
+    border: 2px solid #d5dee8;
     border-radius: 10px;
-    background: #14120c;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 16px;
     overflow: hidden;
+    line-height: 0;
   }
   .chart-slot img {
-    max-width: 100%;
-    max-height: 210px;
-    object-fit: contain;
+    display: block;
+    width: 100%;
+    height: auto;
   }
-  .chart-slot .pending-title {
-    color: var(--warn);
-    font-size: 22px;
-    margin: 0 0 8px;
-    font-weight: 650;
-  }
-  .chart-slot code, p code, li code {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  p code, li code, .sub code {
+    font-family: var(--mono);
     font-size: 0.92em;
     color: var(--accent);
   }
-  .chart-slot p { font-size: 18px; color: var(--muted); margin: 0; }
 
   .footer {
-    height: 36px;
+    height: 40px;
     display: flex;
     align-items: center;
     gap: 18px;
-    border-top: 1px solid var(--line);
+    border-top: 1.5px solid var(--line);
     color: var(--muted);
-    font-size: 18px;
+    font-size: var(--meta);
     margin-top: 8px;
+    flex-shrink: 0;
   }
-  .footer strong { color: var(--text); font-weight: 650; }
+  .footer strong { color: var(--text); font-weight: 700; }
   .footer .spacer { flex: 1; }
   .keys {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-family: var(--mono);
     color: var(--accent);
   }
 
   .name-block { margin-top: 28px; }
   .name-block .who {
-    font-size: 28px;
+    font-size: var(--body);
     color: var(--muted);
     margin-top: 8px;
   }
 
-  .warn-line { color: var(--warn); font-size: 22px; }
-  .ok-line { color: var(--ok); font-size: 22px; }
-  .miss-line { color: var(--miss); font-size: 22px; }
+  .warn-line { color: var(--warn); font-size: var(--body); }
+  .ok-line { color: var(--ok); font-size: var(--body); }
+  .miss-line { color: var(--miss); font-size: var(--body); }
 </style>
 </head>
 <body>
@@ -473,7 +487,7 @@
           <ul>
             <li>Context is the previous kept tokens.</li>
             <li>Prediction is the next token.</li>
-            <li>Best word model: n=10, token accuracy 0.3114.</li>
+            <li>On this test set, n=10 is the highest exact match, 0.3114.</li>
           </ul>
         </div>
         <div class="card">
@@ -485,7 +499,7 @@
           </ul>
         </div>
       </div>
-      <p class="sub" style="margin-top:18px">Backoff keeps the longest context that was seen. If none was seen, the unigram is used. The reported probability is the winning count divided by the total count at that context. It is a frequency, not a calibrated confidence.</p>
+      <p class="sub" style="margin-top:18px">Backoff keeps the longest context that was seen. If none was seen, the unigram is used. For a word model, the probability is that winning token’s count divided by the bucket total. For a letter model, the same fields describe the first character only.</p>
     </div>
     <footer class="footer">
       <strong>Thanmay Gopal</strong>
@@ -519,7 +533,7 @@
           <h3>Status on 1 Dec 2026</h3>
           <p>Token accuracy: <b>0.2278</b></p>
           <p>Mean edit distance: <b>4.8310</b></p>
-          <p class="miss-line">Below word n=10 (0.3114). Recovery failed on 64.9% of cursors. The model still predicted.</p>
+          <p class="miss-line">Below word n=10 (0.3114). The full evaluation recorded recovery failing on 64.9% of cursors. The model still predicted.</p>
           <p class="sub"><code>tree-sitter</code> is listed in requirements and is not the parser for this project.</p>
         </div>
       </div>
@@ -554,7 +568,7 @@
         </div>
       </div>
       <ul class="plain" style="margin-top:8px">
-        <li>Twenty n-gram rows, plus one AST row, when the new run exists.</li>
+        <li>Twenty n-gram rows plus one AST row, all on 468,931 tokens.</li>
         <li>Character accuracy is diagnostic. It is not plotted against token accuracy.</li>
         <li>No threshold is tuned on the test set. The individual option has no cross-validation and no hybrid model.</li>
       </ul>
@@ -577,7 +591,7 @@
     </div>
     <div class="content">
       <div class="kicker">Results</div>
-      <h2>Same 468,931 tokens. Word n=10 is the best exact match.</h2>
+      <h2>Same 468,931 tokens. Word n=10 is the best exact match on this test set.</h2>
       <div class="grid two">
         <div class="card">
           <h3>Comparable rerun · 1 Dec 2026 · python token</h3>
@@ -597,10 +611,10 @@
         </div>
         <div class="card">
           <h3>How to read it</h3>
-          <div class="num-row"><span>Best exact match</span><b>word n=10</b></div>
+          <div class="num-row"><span>Highest exact match on this test set</span><b>word n=10</b></div>
           <div class="num-row"><span>Best edit distance</span><b>word n=5</b></div>
           <div class="num-row"><span>Letter character n=10, diagnostic</span><b>0.6271</b></div>
-          <p class="warn-line" style="margin-top:12px">0.6271 is the next character, not the next token. Word accuracy reproduced the Week 9 figures. Accuracy rises quickly through n=5, then barely moves. At n=10, 94% of word predictions back off to a shorter context.</p>
+          <p class="warn-line" style="margin-top:12px">0.6271 is the next character, not the next token. Word accuracy reproduced the Week 9 figures. Accuracy rises quickly through n=5, then barely moves. At n=10, 94% of word predictions back off to a shorter context. n was not chosen on a separate validation split.</p>
         </div>
       </div>
     </div>
@@ -625,19 +639,15 @@
       <h2>Token accuracy and edit distance, from the CSV.</h2>
       <div class="grid two">
         <div>
-          <p class="sub" style="margin-bottom:8px"><code>results/figures/accuracy_vs_n.png</code></p>
-          <div class="chart-slot" id="acc-slot">
-            <p class="pending-title">Chart not embedded</p>
-            <p>This box will show <code>results/figures/accuracy_vs_n.png</code></p>
-            <p>Letter-token and word-token accuracy versus n. Character accuracy stays off this chart.</p>
+          <p class="sub" style="margin-bottom:8px"><code>results/figures/accuracy_vs_n.png</code>. Letter and word token accuracy versus n. Character accuracy stays off this chart.</p>
+          <div class="chart-slot">
+            <img src="../results/figures/accuracy_vs_n.png" alt="Token accuracy versus n for word and letter models">
           </div>
         </div>
         <div>
-          <p class="sub" style="margin-bottom:8px"><code>results/figures/edit_distance_vs_n.png</code></p>
-          <div class="chart-slot" id="edit-slot">
-            <p class="pending-title">Chart not embedded</p>
-            <p>This box will show <code>results/figures/edit_distance_vs_n.png</code></p>
-            <p>Mean edit distance versus n, same two token lines.</p>
+          <p class="sub" style="margin-bottom:8px"><code>results/figures/edit_distance_vs_n.png</code>. Mean edit distance versus n, same two token lines.</p>
+          <div class="chart-slot">
+            <img src="../results/figures/edit_distance_vs_n.png" alt="Mean edit distance versus n for word and letter models">
           </div>
         </div>
       </div>
@@ -656,7 +666,7 @@
       <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>editor/</span>
       <span class="spacer"></span>
-      <span class="tag">2:30–4:20</span>
+      <span class="tag">2:30–4:15</span>
     </div>
     <div class="content">
       <div class="kicker">Editor demonstration · checked 1 Dec 2026</div>
@@ -670,8 +680,8 @@
         <div class="card">
           <h3>Then show a miss</h3>
           <pre><span class="kw">if</span> x ==</pre>
-          <p class="sub" style="margin-top:12px">Checked once: word suggested <code>0</code> with backoff. Letter returned no token. AST accuracy on the test set is 0.2278.</p>
-          <p class="miss-line">Do not invent a suggestion. The scored best model is word n=10.</p>
+          <p class="sub" style="margin-top:12px">Checked once: word suggested <code>0</code> with backoff. Letter returned no token. AST suggested <code>"__main__"</code> and recovery failed.</p>
+          <p class="miss-line">Do not invent a suggestion. Highest exact match on this test set: word n=10.</p>
         </div>
       </div>
     </div>
@@ -689,7 +699,7 @@
       <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>KNOWN_LIMITATIONS.md</span>
       <span class="spacer"></span>
-      <span class="tag">4:20–4:50</span>
+      <span class="tag">4:15–4:45</span>
     </div>
     <div class="content">
       <div class="kicker">Limitations</div>
@@ -700,7 +710,7 @@
             <li>Indentation and comments are removed before counting, so they are not predicted.</li>
             <li>The test set is heavier in bytes because rich is held out.</li>
             <li>Backoff does not discount counts. Add-k smoothing is not a second system.</li>
-            <li>Letter n=1 has almost no token signal.</li>
+            <li>Letter n=1 token accuracy is 0. The most common character is a space.</li>
           </ul>
         </div>
         <div class="card">
@@ -727,7 +737,7 @@
       <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>status.py</span>
       <span class="spacer"></span>
-      <span class="tag">4:20–4:50</span>
+      <span class="tag">4:15–4:45</span>
     </div>
     <div class="content">
       <div class="kicker">Conclusion</div>
@@ -738,7 +748,7 @@
           <ul>
             <li>10 documented repositories and a project split.</li>
             <li>All 20 n-gram settings scored on one token target.</li>
-            <li>Best exact match: word n=10, accuracy 0.3114.</li>
+            <li>Highest exact match on this test set: word n=10, accuracy 0.3114.</li>
           </ul>
         </div>
         <div class="card">
@@ -799,27 +809,9 @@
     }
   });
 
-  function embedChart(slotId, relativePath) {
-    var slot = document.getElementById(slotId);
-    var img = new Image();
-    img.alt = "Chart file " + relativePath;
-    img.addEventListener("load", function () {
-      if (!img.naturalWidth) return;
-      slot.textContent = "";
-      slot.style.borderStyle = "solid";
-      slot.appendChild(img);
-      var cap = document.createElement("p");
-      cap.textContent = relativePath + " — loaded from disk, not drawn in these slides.";
-      slot.appendChild(cap);
-    });
-    img.src = relativePath;
-  }
-
   window.addEventListener("resize", fit);
   fit();
   show(0);
-  embedChart("acc-slot", "../results/figures/accuracy_vs_n.png");
-  embedChart("edit-slot", "../results/figures/edit_distance_vs_n.png");
 })();
 </script>
 </body>

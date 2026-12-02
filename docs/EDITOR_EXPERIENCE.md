@@ -104,3 +104,9 @@ if x == y:
 ```
 
 That fixture’s handler responses are not the corpus numbers above. On that tiny model, `for item in ` returned `range`, `def ` returned `add`, `if x ==` returned `y`, `def add(` returned `a`, and an empty prefix returned `:`.
+
+## Later check, after the AST file was saved
+
+The section above was written when `models/ast_model.pkl` was not on disk, so that page had no AST column and `syntax_ok` was null. A later session loaded `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax` together.
+
+On an empty buffer the AST model returned `import`, with slot `Module`, lexical next token true, and grammar recovery succeeded. The word model’s comparison value was `)`. On `for item in ` the three tokens were `value`, `values`, and `result`. The AST guess was a lexical token, grammar recovery failed, and the slot was `unparsed`. Those are editor observations, not held-out labels.
