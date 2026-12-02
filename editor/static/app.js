@@ -294,6 +294,7 @@ function render() {
   renderCompare();
   renderChrome();
   renderLoadErrors();
+  sourceEl.placeholder = state.ghost ? "" : "Python source";
 }
 
 function modelLabel(entry) {

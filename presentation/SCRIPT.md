@@ -30,11 +30,11 @@ The AST model looks at the last 60 lines. It tries to recover a tree by closing 
 
 Every model was scored on the same 468,931 held-out tokens. Accuracy is an exact match. Edit distance is Levenshtein, and a wrong or empty guess stays in the average.
 
-The word 10-gram is the best exact match, at 31.14 percent. The word 5-gram is almost as accurate, 30.58 percent, and it has the best edit distance, 4.66. From n equals 5 to n equals 10 the accuracy barely moves, and at n equals 10 about 94 percent of word predictions back off to a shorter context. Only about 5.5 percent actually matched nine previous tokens.
+On this test set, the word 10-gram has the highest exact match, 31.14 percent. I did not pick that n on a separate validation split. The word 5-gram is almost as accurate, 30.58 percent, and it has the best edit distance, 4.66. From n equals 5 to n equals 10 the accuracy barely moves. At n equals 10, 94 percent of word predictions back off, because that long a history was not available or was never seen.
 
 The best letter model, n equals 10, is 24.39 percent on whole tokens, and it leaves about 21 percent of positions empty. Letter n equals 1 is zero, because the most common character is a space, so it never starts a token. The 62.7 percent figure is next-character accuracy. I am not ranking it against these token scores.
 
-The AST model is 22.78 percent, with edit distance 4.83. It loses to the word models from n equals 3 upward. On a sample, most cursors stayed unparsed, so the structural slot often was not there.
+The AST model is 22.78 percent, with edit distance 4.83. It loses to the word models from n equals 3 upward. On the full test set, most cursors stayed unparsed. That label is still part of the key, along with the keyword, the bracket, and the previous token. The guess is not thrown away.
 
 ## 2:30–4:15 Editor
 
@@ -42,7 +42,11 @@ The AST model is 22.78 percent, with edit distance 4.83. It loses to the word mo
 
 This is the local editor. It loads the saved models. It does not train, and it does not call a language model.
 
-[Type `for item in ` including the trailing space. Wait until the ghost text settles.]
+[Leave the buffer empty. Switch the picker to ast-syntax.]
+
+On an empty file, the word comparison says a closing parenthesis. That is the most common training token. The AST ghost says import. The notes say the slot is Module, and grammar recovery succeeded. That is the syntax feature changing the guess. It is not a held-out test label.
+
+[Switch back to word-ngram-n10. Type `for item in ` including the trailing space. Wait until the ghost text settles.]
 
 The input is this prefix. The ghost text is the output. On the check, the word model said value. The comparison strip shows values for the letter model and result for the AST model. These are not labeled correct or incorrect, because this line is not one of the held-out test positions.
 
@@ -54,13 +58,13 @@ The probability is the count of that token divided by the counts at the matched 
 
 Tab inserts values, because that is what the letter model spelled and it continues the line.
 
-[Select all, delete. Type `if x ==` with no space after the equals signs.]
+[Select all and delete. Switch the picker back to word-ngram-n10. Type `if x ==` with no space after the equals signs.]
 
 Here the word model says 0 and backoff is on. The letter model often returns nothing. That empty result is a real miss, and in the experiment an empty guess counts as wrong.
 
-[Switch to ast-syntax on that same line, or go back to `for item in ` if the AST request is slow.]
+[Stay on `if x ==` and switch the picker to ast-syntax.]
 
-The AST row has two different checks. Lexical next token means the tokenizer accepts the guess as one token. Grammar recovery means the same repair used for the tree could parse the prefix plus that guess. On `for item in `, the check run said the guess was a lexical token and grammar recovery failed, and the slot was unparsed. Recovery failed does not mean the suggestion is forbidden. It means the fragment is still not a finished program. I do not treat syntax_ok as "this is the right token."
+The AST guess here is a quoted __main__. Lexical next token is true, which only means the tokenizer accepted one token. Grammar recovery failed, and the slot is unparsed. That does not mean the guess is forbidden, and it does not mean it is the right token. The line is still unfinished.
 
 ## 4:15–4:45 Close
 

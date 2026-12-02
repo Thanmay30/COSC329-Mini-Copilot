@@ -86,7 +86,7 @@ Spoken: "Same prefix. I am reading the other model's row. I am not filling in a 
 
 ### 4:00 — a miss, then incomplete code
 
-The AST model is not loaded. Skip `if ready`. Use this instead.
+The AST model is loaded. After the three-model comparison, you can also show the miss below. Do not say the AST model is absent.
 
 1. Press Command-A, then Delete.
 2. Type `if x ==` with no space after `==`. Wait one second.
