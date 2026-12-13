@@ -182,7 +182,7 @@ See `data/sources.md` for the ten repositories, licenses, and commits.
 
 ## Final report
 
-The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`. The same PDF is also saved as `report/Thanmay_Gopal_COSC329_Final_Report.pdf`.
+The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`. The same PDF is also saved as `report/Thanmay_Gopal_COSC329_Final_Report.pdf`. The upload copy is `FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf`, and the accompanying note is `FINAL_SUBMISSION/submission_info.txt`.
 
 ## AI assistance
 
