@@ -11,7 +11,8 @@ The finalization pass used the release tree, recounted the dataset, rechecked th
 - No overlapping projects. The only shared file hash is empty.
 - All 21 accuracy values equal `correct / predictions` at six decimals.
 - Baseline suite: 70 tests passed.
-- Final suite: 78 tests passed.
+- Suite after the added regression checks: 78 tests passed.
+- Current suite, after the completed-keyword recovery check: 79 tests passed.
 - Live models loaded: `word-ngram-n10`, `letter-ngram-n10`, `ast-syntax`.
 - Browser checks covered comparison, switching, Tab, Escape, empty suggestions, reset, and rapid switching.
 
