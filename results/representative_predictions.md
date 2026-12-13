@@ -25,9 +25,11 @@ On that sample:
 
 - Word exact-match rate: 0.286543
 - Letter exact-match rate: 0.233000
-- AST exact-match rate: 0.203581
-- AST parsed or recovered positions: 4,380, exact-match rate 0.237215
-- AST unparsed positions: 7,517, exact-match rate 0.183983
+- AST exact-match rate: 0.204505
+- AST parsed or recovered positions: 4,393, exact-match rate 0.240155
+- AST unparsed positions: 7,504, exact-match rate 0.183635
+
+These AST sample values were recomputed after completed keywords were kept during recovery. Word and letter sample values are unchanged.
 
 Sample rates are lower than the full-test rates for the selected models and should not be quoted as the primary results.
 

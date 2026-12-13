@@ -104,6 +104,9 @@ def _drop_trailing_partial_name(source):
         index -= 1
     partial = source[index:]
     if partial and (partial[0].isalpha() or partial[0] == "_"):
+        # a completed keyword is already a full token, not a name still being typed
+        if keyword.iskeyword(partial):
+            return source
         return source[:index]
     return source
 

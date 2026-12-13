@@ -109,7 +109,7 @@ That fixture’s handler responses are not the corpus numbers above. On that tin
 
 The section above was written when `models/ast_model.pkl` was not on disk, so that page had no AST column and `syntax_ok` was null. A later session loaded `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax` together.
 
-On an empty buffer the AST model returned `import`, with slot `Module`, lexical next token true, and grammar recovery succeeded. The word model’s comparison value was `)`. On `for item in ` the three tokens were `value`, `values`, and `result`. The AST guess was a lexical token, grammar recovery failed, and the slot was `unparsed`. Those are editor observations, not held-out labels.
+On an empty buffer the AST model returned `import`, with slot `Module` and lexical next token true. That earlier session recorded grammar recovery as succeeded. The later 12 Dec 2026 check records the current empty-buffer status as `recovery_parse_failed`. The word model’s comparison value was `)`. On `for item in ` the three tokens were `value`, `values`, and `result`. The AST guess was a lexical token, grammar recovery failed, and the slot was `unparsed`. Those are editor observations, not held-out labels.
 
 ## Browser check on 12 Dec 2026
 

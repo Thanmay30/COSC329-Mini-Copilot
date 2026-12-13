@@ -12,7 +12,7 @@ These are limits of the submitted project. They belong in the final report.
 - The editor does not suggest inside a string or a comment.
 - A prediction that does not continue the characters already typed is shown in the inspector and is not inserted.
 - The AST window is the last 60 lines, not the whole file.
-- AST recovery is heuristic. Some incomplete calls and headers remain `unparsed`. On the full test set, 304,370 of 468,931 positions (64.9072%) were unparsed.
+- AST recovery is heuristic. Some incomplete calls and headers remain `unparsed`. On the full test set, 304,015 of 468,931 positions (64.8315%) were unparsed.
 - `syntax_ok` is a lexical check. `grammar_status` is a recovery parse of the prefix plus the proposed token. A true lexical flag is not proof of valid Python grammar. Neither flag replaces the predicted token.
 - `recovery_parse_succeeded` means recovery produced a tree. It does not mean the predicted token is the correct next token.
 - No separate validation split was used to choose n. The highest observed exact-match model on this test set is word n=10.
