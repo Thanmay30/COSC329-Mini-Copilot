@@ -126,6 +126,9 @@ docs/AI_ASSISTANCE.md             assistance disclosure
 docs/REQUIREMENTS_CHECKLIST.md    requirement-to-evidence map
 report/final_report.md            final project report
 report/final_report.pdf           printable report
+report/Thanmay_Gopal_COSC329_Final_Report.pdf  named copy of the report PDF
+FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf  upload copy of the report PDF
+FINAL_SUBMISSION/submission_info.txt  submission note and start commands
 docs/archive/                     earlier development notes, kept for history
 presentation/                     slides and demonstration notes from the presentation stage
 ```
