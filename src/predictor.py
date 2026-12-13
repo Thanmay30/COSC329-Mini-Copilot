@@ -1,4 +1,4 @@
-# FROZEN SHARED CONTRACT. Lead architect owns this file.
+# shared prediction interface for evaluation and the editor
 # Editor code and evaluation code both stop at this interface.
 
 import time

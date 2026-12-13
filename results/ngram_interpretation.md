@@ -25,7 +25,7 @@ Both families were scored on the same 468,931 kept Python tokens from the 364 he
 | letter | 9 | 109786 | 0.234120 | 6.608100 | 0.781895 | 0.390588 |
 | letter | 10 | 114354 | 0.243861 | 6.229450 | 0.789528 | 0.445477 |
 
-Every row has `target` = `python-token` and `predictions` = 468931. Mean latency is 0.000859 ms to 0.002703 ms for the word models and 0.001222 ms to 0.242310 ms for the letter models.
+Every row has `target` = `python-token` and `predictions` = 468931. The latency ranges written here belong to the earlier timing of that run. Later evaluation rewrote `results/evaluation.csv`, and latency changes with the machine. Use the CSV latency column only as a local timing, not as a comparison metric. Accuracy, edit distance, coverage, and backoff in the table above still match the current CSV.
 
 ## Why accuracy moves with n
 

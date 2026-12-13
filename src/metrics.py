@@ -1,4 +1,4 @@
-# FROZEN SHARED CONTRACT. Lead architect owns this file.
+# one edit-distance definition used by every model family
 # One edit-distance definition for every model family.
 
 def levenshtein(left, right):

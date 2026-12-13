@@ -45,6 +45,8 @@ Five-fold cross-validation, a hybrid model, and five simultaneous suggestions be
 
 Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are documented in `data/sources.md` with URLs, licenses, and pinned commits:
 
+Table 1 lists the dataset projects and their split role.
+
 | Folder | Project | Role |
 | --- | --- | --- |
 | project-01 | requests | train |
@@ -144,7 +146,7 @@ Figure 2. After `def add(`, the word model suggests `)`, and the comparison stri
 
 ## 6. Experimental results
 
-Table 1 reports every required configuration. Every row uses 468,931 held-out token positions.
+Table 2 reports every required configuration. Every row uses 468,931 held-out token positions.
 
 | Model | n | Predictions | Correct | Accuracy | Mean edit distance | Coverage | Backoff rate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -196,7 +198,7 @@ Figure 7. Backoff becomes more common as n grows, especially for the word models
 
 Figure 8. On the full test set, 164,561 positions recovered a slot and 304,370 remained unparsed.
 
-The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.7825%, above letter n=10 and below the stronger word models.
+The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.7825%, below letter n=10 at 24.3861% and below the stronger word models.
 
 Letter n=1 has zero complete-token accuracy and zero coverage. Letter n=2 has mean edit distance 23.859348, much larger than the neighboring orders.
 
@@ -206,7 +208,7 @@ The next-character diagnostic is separate. Letter n=10 next-character accuracy i
 
 The testing criteria are listed in `docs/TESTING.md`. Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals `correct / predictions`.
 
-The baseline suite on 12 Dec 2026 ran 70 tests and passed. Additional regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split.
+The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regression checks were added, the suite ran 78 tests and passed. Those checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split. The same 78-test suite was run again during the final release check and passed.
 
 Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.
 

@@ -49,7 +49,7 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p>Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the two-person option and were not required here.</p>
 <h2>3. Dataset</h2>
 <p>Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are documented in <code>data/sources.md</code> with URLs, licenses, and pinned commits:</p>
-<p class="table-caption">Table 2. Dataset projects and their split role.</p>
+<p class="table-caption">Table 1. Dataset projects and their split role.</p>
 <table>
 <thead><tr><th>Folder</th><th>Project</th><th>Role</th></tr></thead>
 <tbody>
@@ -112,7 +112,7 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p class="figure"><img alt="Editor showing the word model suggestion after def add(" src="../docs/screenshots/editor-def-add.png"></p>
 <p class="caption">Figure 2. After <code>def add(</code>, the word model suggests <code>)</code>, and the comparison strip shows the same closer from all three loaded models.</p>
 <h2>6. Experimental results</h2>
-<p class="table-caption">Table 1. Held-out results for all 21 configurations. Every row uses 468,931 token positions.</p>
+<p class="table-caption">Table 2. Held-out results for all 21 configurations. Every row uses 468,931 token positions.</p>
 <table>
 <thead><tr><th>Model</th><th>n</th><th>Predictions</th><th>Correct</th><th>Accuracy</th><th>Mean edit distance</th><th>Coverage</th><th>Backoff rate</th></tr></thead>
 <tbody>
@@ -152,12 +152,12 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p class="caption">Figure 7. Backoff becomes more common as n grows, especially for the word models.</p>
 <p class="figure"><img alt="AST parsed and unparsed positions" src="../results/figures/ast_recovery.png"></p>
 <p class="caption">Figure 8. On the full test set, 164,561 positions recovered a slot and 304,370 remained unparsed.</p>
-<p>The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.7825%, above letter n=10 and below the stronger word models.</p>
+<p>The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.7825%, below letter n=10 at 24.3861% and below the stronger word models.</p>
 <p>Letter n=1 has zero complete-token accuracy and zero coverage. Letter n=2 has mean edit distance 23.859348, much larger than the neighboring orders.</p>
 <p>The next-character diagnostic is separate. Letter n=10 next-character accuracy is 0.627068. That number measures the next character, not the completed token.</p>
 <h2>7. Testing and validation</h2>
 <p>The testing criteria are listed in <code>docs/TESTING.md</code>. Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals <code>correct / predictions</code>.</p>
-<p>The baseline suite on 12 Dec 2026 ran 70 tests and passed. Additional regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split.</p>
+<p>The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regression checks were added, the suite ran 78 tests and passed. Those checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split. The same 78-test suite was run again during the final release check and passed.</p>
 <p>Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.</p>
 <p>A clean clone still needs the restore and training steps because source trees and pickle files are not stored in Git. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.</p>
 <h2>8. Interactive editor experience</h2>

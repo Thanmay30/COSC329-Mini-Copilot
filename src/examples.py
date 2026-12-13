@@ -1,4 +1,4 @@
-# FROZEN SHARED CONTRACT. Lead architect owns this file.
+# shared token positions used by every model family
 # Shared prediction positions. Every model family is scored on these tokens.
 
 import io

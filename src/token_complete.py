@@ -1,4 +1,4 @@
-# FROZEN SHARED CONTRACT. Lead architect owns this file.
+# spell one token from successive character predictions
 # Turns a next-character function into the next Python token.
 # The token boundaries match tokenize.generate_tokens, which is also what the
 # word n-gram model uses. A letter model is not told the true token's length.
