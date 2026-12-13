@@ -2,24 +2,31 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Mini-Copilot final report</title>
 <style>
-body { font-family: Georgia, serif; max-width: 860px; margin: 32px auto; color: #1b1b1b; line-height: 1.45; }
-h1 { font-size: 26px; } h2 { font-size: 20px; margin-top: 28px; } h3 { font-size: 16px; }
-table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 12px 0; }
-th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; }
-img { max-width: 100%; margin: 8px 0; }
-pre { background: #f4f4f4; padding: 10px; white-space: pre-wrap; font-size: 12px; }
+@page { size: letter; margin: 0.7in 0.7in 0.75in 0.7in; }
+body { font-family: Georgia, "Times New Roman", serif; max-width: 860px; margin: 32px auto; color: #111; line-height: 1.45; font-size: 12pt; }
+h1 { font-size: 20pt; line-height: 1.25; margin-bottom: 8px; } h2 { font-size: 14.5pt; margin-top: 22px; page-break-after: avoid; } h3 { font-size: 12.5pt; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 8px 0 12px; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #bbb; padding: 3px 5px; text-align: left; }
+img { max-width: 100%; margin: 6px 0 2px; page-break-inside: avoid; }
+pre { background: #f6f6f6; padding: 8px 10px; white-space: pre-wrap; font-size: 9.5pt; page-break-inside: avoid; }
 code { font-family: Menlo, monospace; font-size: 0.92em; }
-.figure { margin: 12px 0 4px; }
+.figure { margin: 10px 0 2px; page-break-inside: avoid; page-break-after: avoid; }
+.caption { margin-top: 2px; page-break-before: avoid; }
+.table-caption { margin: 10px 0 4px; font-size: 10.5pt; }
 </style></head><body>
 <h1>Mini-Copilot: Comparing Statistical and Syntax-Based Models for Python Code Prediction</h1>
 <p><strong>Thanmay Gopal</strong>  </p>
 <p>COSC 329 — Learning Analytics  </p>
 <p>University of British Columbia Okanagan  </p>
-<p>Individual project</p>
+<p>Individual project  </p>
+<p>December 2026</p>
 <h2>1. Introduction</h2>
 <p>Code completion is useful because a programmer often knows the next construct before finishing every character. This project builds a small Python assistant that predicts the next kept token from the code already typed. It is not a replacement for GitHub Copilot. The predictions come from counts learned on a small set of open-source repositories.</p>
 <p>The project compares three families required by the assignment. Letter n-grams predict the next character and then spell one token. Word n-grams predict the next Python token from the previous tokens. The AST model predicts the next token from syntax features recovered from the current prefix. These methods were chosen because they can be trained on a small dataset, inspected, and compared with the same targets.</p>
 <p>The research question is: how effectively can character-level, token-level, and syntax-based statistical models predict the next Python token, and which approach is most useful in an interactive editor?</p>
+<p>The comparison is an analytics task. Each model is judged by measured outcomes on held-out code: exact-match accuracy, edit distance, coverage, and backoff. Those measurements are what make the later choice of model checkable.</p>
 <h2>2. Project objectives and features</h2>
 <p>The individual option asks for at least ten documented Python projects, a split near 70% training and 30% testing, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.</p>
 <p>The implemented system collects the dataset, trains the models, evaluates them on held-out files, and serves predictions in a local browser editor. The editor can use the word 10-gram, the letter 10-gram, and the AST model.</p>
@@ -42,8 +49,10 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p>Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the two-person option and were not required here.</p>
 <h2>3. Dataset</h2>
 <p>Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are documented in <code>data/sources.md</code> with URLs, licenses, and pinned commits:</p>
+<p class="table-caption">Table 2. Dataset projects and their split role.</p>
 <table>
-<tr><th>Folder</th><th>Project</th><th>Role</th></tr>
+<thead><tr><th>Folder</th><th>Project</th><th>Role</th></tr></thead>
+<tbody>
 <tr><td>project-01</td><td>requests</td><td>train</td></tr>
 <tr><td>project-02</td><td>flask</td><td>train</td></tr>
 <tr><td>project-03</td><td>click</td><td>test</td></tr>
@@ -54,6 +63,7 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <tr><td>project-08</td><td>schedule</td><td>train</td></tr>
 <tr><td>project-09</td><td>python-dotenv</td><td>train</td></tr>
 <tr><td>project-10</td><td>alive-progress</td><td>train</td></tr>
+</tbody>
 </table>
 <p><code>scripts/restore_sources.py</code> checks out those commits. <code>src/prepare_dataset.py</code> copies <code>.py</code> files and keeps each repository entirely in training or entirely in testing. The split is the seven-versus-three project assignment whose file count is closest to 70%.</p>
 <p>The restored split contains 1,248 Python files: 884 training files (70.83%) and 364 testing files (29.17%). The kept-token counts are 412,231 in training (46.78%) and 468,931 in testing (53.22%). The file percentages are therefore not token percentages. The test side has more tokens because the repositories differ in size, and <code>rich</code> is held out.</p>
@@ -98,13 +108,14 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p>Tab inserts the ghost text. Escape hides it and leaves the code unchanged. A prediction that does not continue the characters already typed is shown in the inspector and is not inserted. Older responses are ignored when a newer request has already been made.</p>
 <p>Missing model files and invalid requests return errors instead of invented predictions.</p>
 <p class="figure"><img alt="Empty editor with the word model suggestion on an empty buffer" src="../docs/screenshots/editor-empty.png"></p>
-<p>Figure 1. The editor after loading the trained models. On an empty buffer the word model suggests <code>)</code>, the letter model has no token, and the AST model suggests <code>import</code>.</p>
+<p class="caption">Figure 1. The editor after loading the trained models. On an empty buffer the word model suggests <code>)</code>, the letter model has no token, and the AST model suggests <code>import</code>.</p>
 <p class="figure"><img alt="Editor showing the word model suggestion after def add(" src="../docs/screenshots/editor-def-add.png"></p>
-<p>Figure 2. After <code>def add(</code>, the word model suggests <code>)</code>, and the comparison strip shows the same closer from all three loaded models.</p>
+<p class="caption">Figure 2. After <code>def add(</code>, the word model suggests <code>)</code>, and the comparison strip shows the same closer from all three loaded models.</p>
 <h2>6. Experimental results</h2>
-<p>Every row uses 468,931 held-out token positions.</p>
+<p class="table-caption">Table 1. Held-out results for all 21 configurations. Every row uses 468,931 token positions.</p>
 <table>
-<tr><th>Model</th><th>n</th><th>Predictions</th><th>Correct</th><th>Accuracy</th><th>Mean edit distance</th><th>Coverage</th><th>Backoff rate</th></tr>
+<thead><tr><th>Model</th><th>n</th><th>Predictions</th><th>Correct</th><th>Accuracy</th><th>Mean edit distance</th><th>Coverage</th><th>Backoff rate</th></tr></thead>
+<tbody>
 <tr><td>word</td><td>1</td><td>468931</td><td>37266</td><td>0.079470</td><td>4.922065</td><td>1.000000</td><td>0.000000</td></tr>
 <tr><td>word</td><td>2</td><td>468931</td><td>86726</td><td>0.184944</td><td>4.837639</td><td>1.000000</td><td>0.153502</td></tr>
 <tr><td>word</td><td>3</td><td>468931</td><td>127436</td><td>0.271759</td><td>4.749741</td><td>1.000000</td><td>0.365977</td></tr>
@@ -126,20 +137,21 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <tr><td>letter</td><td>9</td><td>468931</td><td>109786</td><td>0.234120</td><td>6.608100</td><td>0.781895</td><td>0.390588</td></tr>
 <tr><td>letter</td><td>10</td><td>468931</td><td>114354</td><td>0.243861</td><td>6.229450</td><td>0.789528</td><td>0.445477</td></tr>
 <tr><td>AST</td><td>—</td><td>468931</td><td>106834</td><td>0.227825</td><td>4.831043</td><td>1.000000</td><td>0.253378</td></tr>
+</tbody>
 </table>
 <p>The AST row also records 304,370 unparsed positions, a rate of 0.649072.</p>
 <p class="figure"><img alt="Exact-token accuracy versus n" src="../results/figures/accuracy_vs_n.png"></p>
-<p>Figure 3. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.</p>
+<p class="caption">Figure 3. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.</p>
 <p class="figure"><img alt="Mean edit distance versus n" src="../results/figures/edit_distance_vs_n.png"></p>
-<p>Figure 4. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.</p>
+<p class="caption">Figure 4. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.</p>
 <p class="figure"><img alt="Comparison of selected models" src="../results/figures/model_comparison.png"></p>
-<p>Figure 5. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.</p>
+<p class="caption">Figure 5. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.</p>
 <p class="figure"><img alt="Prediction coverage versus n" src="../results/figures/coverage_vs_n.png"></p>
-<p>Figure 6. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.</p>
+<p class="caption">Figure 6. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.</p>
 <p class="figure"><img alt="Backoff rate versus n" src="../results/figures/backoff_vs_n.png"></p>
-<p>Figure 7. Backoff becomes more common as n grows, especially for the word models.</p>
+<p class="caption">Figure 7. Backoff becomes more common as n grows, especially for the word models.</p>
 <p class="figure"><img alt="AST parsed and unparsed positions" src="../results/figures/ast_recovery.png"></p>
-<p>Figure 8. On the full test set, 164,561 positions recovered a slot and 304,370 remained unparsed.</p>
+<p class="caption">Figure 8. On the full test set, 164,561 positions recovered a slot and 304,370 remained unparsed.</p>
 <p>The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.7825%, above letter n=10 and below the stronger word models.</p>
 <p>Letter n=1 has zero complete-token accuracy and zero coverage. Letter n=2 has mean edit distance 23.859348, much larger than the neighboring orders.</p>
 <p>The next-character diagnostic is separate. Letter n=10 next-character accuracy is 0.627068. That number measures the next character, not the completed token.</p>

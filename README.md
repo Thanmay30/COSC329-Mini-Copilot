@@ -125,6 +125,7 @@ docs/AI_ASSISTANCE.md             assistance disclosure
 docs/REQUIREMENTS_CHECKLIST.md    requirement-to-evidence map
 report/final_report.md            final project report
 report/final_report.pdf           printable report
+docs/archive/                     earlier development notes, kept for history
 presentation/                     slides and demonstration notes from the presentation stage
 ```
 
@@ -140,7 +141,7 @@ presentation/                     slides and demonstration notes from the presen
 8. Switch to `ast-syntax`. The inspector shows the AST slot in the notes and the grammar recovery status. A lexical `true` is not the same as a successful grammar recovery.
 9. Use Reset demo to restore the starter source.
 
-Screenshots from the 12 Dec 2026 browser check are in `docs/screenshots/`.
+Screenshots from the 12 Dec 2026 browser check are in `docs/screenshots/`, including the AST suggestion on `for item in `.
 
 ## Results
 
@@ -180,7 +181,7 @@ See `data/sources.md` for the ten repositories, licenses, and commits.
 
 ## Final report
 
-The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`.
+The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`. The same PDF is also saved as `report/Thanmay_Gopal_COSC329_Final_Report.pdf`.
 
 ## AI assistance
 

@@ -3,7 +3,8 @@
 **Thanmay Gopal**  
 COSC 329 — Learning Analytics  
 University of British Columbia Okanagan  
-Individual project
+Individual project  
+December 2026
 
 ## 1. Introduction
 
@@ -12,6 +13,8 @@ Code completion is useful because a programmer often knows the next construct be
 The project compares three families required by the assignment. Letter n-grams predict the next character and then spell one token. Word n-grams predict the next Python token from the previous tokens. The AST model predicts the next token from syntax features recovered from the current prefix. These methods were chosen because they can be trained on a small dataset, inspected, and compared with the same targets.
 
 The research question is: how effectively can character-level, token-level, and syntax-based statistical models predict the next Python token, and which approach is most useful in an interactive editor?
+
+The comparison is an analytics task. Each model is judged by measured outcomes on held-out code: exact-match accuracy, edit distance, coverage, and backoff. Those measurements are what make the later choice of model checkable.
 
 ## 2. Project objectives and features
 
@@ -141,7 +144,7 @@ Figure 2. After `def add(`, the word model suggests `)`, and the comparison stri
 
 ## 6. Experimental results
 
-Every row uses 468,931 held-out token positions.
+Table 1 reports every required configuration. Every row uses 468,931 held-out token positions.
 
 | Model | n | Predictions | Correct | Accuracy | Mean edit distance | Coverage | Backoff rate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

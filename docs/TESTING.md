@@ -32,7 +32,7 @@ Ran 70 tests in 0.065s
 OK
 ```
 
-The final command is the same discovery command. On 12 Dec 2026, after the added checks, the suite ran 78 tests and passed, including the restored-split check.
+The final command is the same discovery command. On 12 Dec 2026, after the added checks, the suite ran 78 tests and passed, including the restored-split check. The same command was run again later that evening and again ran 78 tests with no failures.
 
 ## Test cases
 
