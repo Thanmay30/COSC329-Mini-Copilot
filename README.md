@@ -81,8 +81,9 @@ Training writes:
 
 - `models/word_ngrams.pkl`
 - `models/letter_ngrams.pkl`
-- `models/manifest.json`
 - `models/ast_model.pkl`
+
+`models/manifest.json` is written by `.venv/bin/python -m src.evaluate_ngrams`. The editor needs that file to load the word and letter models. The AST file is loaded when `models/ast_model.pkl` exists.
 
 Evaluation writes `results/evaluation.csv`, `results/letter_character_accuracy.csv`, `results/ast_evaluation.csv`, and the figures in `results/figures/`.
 

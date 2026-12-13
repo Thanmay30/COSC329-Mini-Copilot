@@ -1,0 +1,23 @@
+Student: Thanmay Gopal
+Course: COSC 329 Learning Analytics
+Project: Mini-Copilot
+GitHub: https://github.com/Thanmay30/COSC329-Mini-Copilot
+Branch: main
+Report commit: cd4befd486c664c5bfccd0a74b9a5b1a1c435b94
+
+Start the editor from the repository root after the trained models exist:
+
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python editor/server.py
+
+Open http://127.0.0.1:8765
+
+A fresh clone does not include the downloaded sources or trained model files. Restore and train with the commands in README.md before expecting live predictions.
+
+Submitted files:
+- Thanmay_Gopal_COSC329_Final_Report.pdf
+- submission_info.txt
+- GitHub repository link above
+
+The personal editor notes for word n=10 and letter n=10 are still for the student to complete before the report is treated as finished.
