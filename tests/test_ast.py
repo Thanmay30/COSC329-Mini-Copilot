@@ -2,7 +2,6 @@
 # Every count below was calculated from the tiny sources in that test.
 # Nothing here reads data/processed.
 
-import pickle
 import sys
 import tempfile
 import unittest
@@ -11,7 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.ast_model import AstPredictor, train_on_sources
+from src.ast_model import (
+    AstPredictor,
+    load_model,
+    save_model,
+    train_on_sources,
+    write_evaluation_csv,
+)
 from src.predictor import Prediction
 from src.syntax_recovery import analyze_prefix, continuation_status
 
@@ -28,6 +33,18 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(continuation_status("def add(", ")"), "recovery_parse_failed")
         # x = 1 is a complete statement. Recovery parses it. That is not a claim that 1 was the intended value.
         self.assertEqual(continuation_status("x = ", "1"), "recovery_parse_succeeded")
+        # A proposed identifier must not be discarded as a partial editor token.
+        self.assertEqual(continuation_status("x = foo ", "bar"), "recovery_parse_failed")
+        # Nor can parsing succeed after dropping `else` and inserting `pass`.
+        self.assertEqual(continuation_status("if x:", "else"), "recovery_parse_failed")
+        # A keyword token by itself is not a complete import statement.
+        self.assertEqual(continuation_status("", "import"), "recovery_parse_failed")
+
+    def test_candidate_recovery_for_containers_and_malformed_delimiters(self):
+        self.assertEqual(continuation_status("[1", "]"), "recovery_parse_succeeded")
+        self.assertEqual(continuation_status("{'a': 1", "}"), "recovery_parse_succeeded")
+        self.assertEqual(continuation_status("([)]", "x"), "recovery_parse_failed")
+        self.assertEqual(continuation_status("obj.", "name"), "recovery_parse_succeeded")
     def test_function_definition_slot(self):
         # The trailing colon gets an indented pass, so the cursor stays inside the function.
         self.assertEqual(_state("def add(a, b):").slot, "FunctionDef")
@@ -258,13 +275,29 @@ class CountTests(unittest.TestCase):
         model = train_on_sources(["foo(bar)\n", "foo(bar)\n", "foo(baz)\n"])
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ast_model.pkl"
-            with path.open("wb") as handle:
-                pickle.dump(model, handle)
-            with path.open("rb") as handle:
-                loaded = pickle.load(handle)
+            save_model(model, path)
+            loaded = load_model(path)
         self.assertIsInstance(loaded, AstPredictor)
         self.assertEqual(loaded.model_id, "ast-syntax")
         self.assertEqual(loaded.predict("foo(").text, "bar")
+
+    def test_evaluation_csv_records_unparsed_count_and_rate(self):
+        stats = {
+            "predictions": 4,
+            "correct": 2,
+            "distance_sum": 3,
+            "nonempty": 4,
+            "backoff": 1,
+            "latency_sum": 8.0,
+            "skipped": 0,
+            "unparsed": 3,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ast_evaluation.csv"
+            write_evaluation_csv(stats, path)
+            row = path.read_text().splitlines()
+        self.assertEqual(row[0].split(",")[-2:], ["unparsed", "unparsed_rate"])
+        self.assertEqual(row[1].split(",")[-2:], ["3", "0.750000"])
 
 
 if __name__ == "__main__":

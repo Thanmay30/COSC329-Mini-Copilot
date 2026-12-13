@@ -1,77 +1,45 @@
 # Speaker script
 
-Target: 4 minutes 45 seconds. This script has not been rehearsed out loud. Read the screen if a live suggestion differs.
+Target: about 4 minutes 45 seconds. This script has not been rehearsed by Thanmay; leave time to pause and move between windows. Read the screen if a live output differs.
 
-## 0:00–0:25 Introduction
+## 0:00–0:25 · Introduction (slides 1–2)
 
-[Show slide 1, then slide 2.]
+[Show the title. Say your name clearly.]
 
-I'm Thanmay Gopal. This is Mini-Copilot, for COSC 329. The question is whether a small statistical model can suggest the next Python token without calling a large language model. The input is the code already typed. The output is one next token.
+I'm Thanmay Gopal, and this is Mini-Copilot for COSC 329. I built a small Python autocomplete system that predicts one next token from the code already typed. It compares three statistical approaches, without a hosted language model.
 
-## 0:25–0:55 Dataset
+## 0:25–0:55 · Dataset (slides 3–4)
 
-[Slides 3 and 4.]
+I used ten public Python projects. The split holds out whole repositories: 884 training files and 364 test files, or 70.83 and 29.17 percent by file count. It is not balanced by tokens: the held-out rich project contributes about 52.6 percent of test tokens. That matters when interpreting the score.
 
-I collected ten public Python libraries: requests, Flask, Click, rich, Typer, httpx, attrs, schedule, python-dotenv, and alive-progress. There are 1,248 Python files. The split is by whole repository, so a project is never in both train and test. That gives 884 training files, 70.83 percent, and 364 test files. The token count is not 70/30. Rich is in the test set, and it is about half of the test tokens.
+## 0:55–1:40 · Models (slides 5–7)
 
-## 0:55–1:40 Methods
+A word n-gram counts which token follows earlier tokens. Order ten can use up to nine previous tokens. If that context was not seen, it backs off to a shorter one, then the unigram.
 
-[Slides 5, 6, and 7.]
+The letter model uses recent characters and spells until a token boundary. Its next-character score is a separate diagnostic; our main comparison scores complete tokens.
 
-A word n-gram counts what token usually follows the previous tokens. Order n looks at up to n minus 1 tokens. If that exact history was never seen, backoff drops tokens from the left until a history that was counted, and the last step is the most common token overall.
+The AST model extracts a recovered syntax slot and scanner features from the last 60 lines. It tries closing open brackets and adding a `pass` after a colon. When recovery fails, it still predicts from fallback features. The editor's lexical check only checks token boundaries; it does not prove the guess is correct or that the program is valid.
 
-A letter n-gram does the same thing with characters, then spells until it reaches a token boundary. Being right about the next character is a separate diagnostic. It is not the score I compare.
+## 1:40–2:30 · Evaluation (slides 8–10)
 
-The AST model looks at the last 60 lines. It tries to recover a tree by closing brackets and adding pass after a colon. The features are the node type, the last keyword, the open bracket, whether we are after a dot, and the previous token. If the tree cannot be recovered, the slot is unparsed and it still guesses. The grammar check in the editor does not change that guess, and a guess can be grammatically possible and still be the wrong token.
+All 21 configurations were scored on the same 468,931 held-out token positions. Accuracy means an exact token match. Mean edit distance uses Levenshtein distance, with empty guesses included.
 
-## 1:40–2:30 Results
+On this test set, word order ten has the highest exact-match accuracy: 31.14 percent. Word order five is close at 30.58 percent and has the lowest mean edit distance, 4.662. Moving from five to ten adds only about 0.56 percentage points. The best letter model reaches 24.39 percent token accuracy and has empty predictions at some positions. The AST model reaches 22.78 percent. I did not choose the order using a separate validation set, so these are the highest observed test-set results.
 
-[Slides 8, 9, and 10.]
+## 2:30–4:15 · Editor demonstration (slide 11, then editor)
 
-Every model was scored on the same 468,931 held-out tokens. Accuracy is an exact match. Edit distance is Levenshtein, and a wrong or empty guess stays in the average.
+[Open the editor already running with the three saved models loaded. Reset the buffer. Type `for item in `, including the final space.]
 
-On this test set, the word 10-gram has the highest exact match, 31.14 percent. I did not pick that n on a separate validation split. The word 5-gram is almost as accurate, 30.58 percent, and it has the best edit distance, 4.66. From n equals 5 to n equals 10 the accuracy barely moves. At n equals 10, 94 percent of word predictions back off, because that long a history was not available or was never seen.
+This is the same input for all three models. The word suggestion is `value`; the letter model spells `values`; the AST model says `result`. This is a hand-typed example, so there is no held-out answer label.
 
-The best letter model, n equals 10, is 24.39 percent on whole tokens, and it leaves about 21 percent of positions empty. Letter n equals 1 is zero, because the most common character is a space, so it never starts a token. The 62.7 percent figure is next-character accuracy. I am not ranking it against these token scores.
+[Select `letter-ngram-n10`. Press Tab once.]
 
-The AST model is 22.78 percent, with edit distance 4.83. It loses to the word models from n equals 3 upward. On the full test set, most cursors stayed unparsed. That label is still part of the key, along with the keyword, the bracket, and the previous token. The guess is not thrown away.
+Tab accepts the letter model's suggestion. The side panel shows which model produced it. The letter probability is for its first character, not the whole word.
 
-## 2:30–4:15 Editor
+[Select all, delete, and type `if x ==` with no space after the equals signs.]
 
-[Leave the slides. The editor is already open at http://127.0.0.1:8765. The picker is on word-ngram-n10. The buffer is empty.]
+Here the word model backs off and suggests `0`. The letter model has no suggestion. That is useful to show too: autocomplete can be absent or unhelpful. The AST row suggests `__main__`. Its lexical flag is true, but recovery fails and the slot is unparsed. A tokenizer accepting one token does not make the unfinished comparison valid.
 
-This is the local editor. It loads the saved models. It does not train, and it does not call a language model.
+## 4:15–4:45 · Limitations and close (slides 12–13)
 
-[Leave the buffer empty. Switch the picker to ast-syntax.]
-
-On an empty file, the word comparison says a closing parenthesis. That is the most common training token. The AST ghost says import. The notes say the slot is Module, and grammar recovery succeeded. That is the syntax feature changing the guess. It is not a held-out test label.
-
-[Switch back to word-ngram-n10. Type `for item in ` including the trailing space. Wait until the ghost text settles.]
-
-The input is this prefix. The ghost text is the output. On the check, the word model said value. The comparison strip shows values for the letter model and result for the AST model. These are not labeled correct or incorrect, because this line is not one of the held-out test positions.
-
-[Point at the inspector.]
-
-The probability is the count of that token divided by the counts at the matched context. For the letter model the label says first-character probability, because that number is only the first character. Backoff says whether a shorter context was used.
-
-[Switch the picker to letter-ngram-n10. Wait. Press Tab.]
-
-Tab inserts values, because that is what the letter model spelled and it continues the line.
-
-[Select all and delete. Switch the picker back to word-ngram-n10. Type `if x ==` with no space after the equals signs.]
-
-Here the word model says 0 and backoff is on. The letter model often returns nothing. That empty result is a real miss, and in the experiment an empty guess counts as wrong.
-
-[Stay on `if x ==` and switch the picker to ast-syntax.]
-
-The AST guess here is a quoted __main__. Lexical next token is true, which only means the tokenizer accepted one token. Grammar recovery failed, and the slot is unparsed. That does not mean the guess is forbidden, and it does not mean it is the right token. The line is still unfinished.
-
-## 4:15–4:45 Close
-
-[Slides 12 and 13.]
-
-The models do not predict indentation or comments. The test set is heavier than the training set because rich is held out. The AST recovery does not save most incomplete lines. I would not call 31 percent a finished coding assistant. It is enough to see that a word n-gram with backoff beats both the letter speller and this AST baseline on exact match, and that extra context past n equals 5 adds very little.
-
-The report is due December 13. I'm Thanmay Gopal.
-
-[Stop at 4:45.]
+The models do not predict indentation or comments, and the repository split leaves a token imbalance. This is a small baseline, not a finished coding assistant. Word n-grams did best on exact token matches, while order five had the best edit distance. The final code and report are due December 13 at 11:59 PM. Thank you.

@@ -110,3 +110,32 @@ That fixture’s handler responses are not the corpus numbers above. On that tin
 The section above was written when `models/ast_model.pkl` was not on disk, so that page had no AST column and `syntax_ok` was null. A later session loaded `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax` together.
 
 On an empty buffer the AST model returned `import`, with slot `Module`, lexical next token true, and grammar recovery succeeded. The word model’s comparison value was `)`. On `for item in ` the three tokens were `value`, `values`, and `result`. The AST guess was a lexical token, grammar recovery failed, and the slot was `unparsed`. Those are editor observations, not held-out labels.
+
+## Browser check on 12 Dec 2026
+
+This section records an automated browser session against the trained models at `http://127.0.0.1:8765`. It is not Thanmay Gopal's personal coding reflection.
+
+The page loaded `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax`. On an empty buffer the word model showed ghost text `)`, the letter comparison cell was empty, and the AST comparison cell was `import`. The current empty-buffer AST grammar status is `recovery_parse_failed`. That differs from the earlier note that recovery succeeded, because the later continuation check keeps the proposed token instead of treating a trailing identifier as a partial name.
+
+After `for item in ` was typed, the word model showed ghost text `value`. The comparison strip showed `value`, `values`, and `result`. Switching to the letter model changed the ghost text to `values`. Tab inserted `values`, producing `for item in values` with the caret at the end. Escape then hid a later `values` suggestion and left `for item in ` unchanged.
+
+On `if x ==`, the word model showed ghost text `0` and backoff `yes, order 3`. The letter model showed an empty suggestion, and the comparison cell read `(empty)`. Switching to the AST model on `for item in ` showed ghost text `result`, lexical next token `true`, grammar recovery `recovery_parse_failed`, and slot `unparsed`.
+
+A short function ending in `return total` updated the word suggestion to `=`. Reset restored the demo source `def greet(name):`. After typing `def add(` and switching models while requests were pending, the settled inspector matched `word-ngram-n10` and showed `)`.
+
+## Personal coding exercise
+
+Complete this yourself before submission. Use the same short function with word n=10 and letter n=10.
+
+1. Start the editor and select `word-ngram-n10`.
+2. Type a small function that defines a name, assigns a variable, loops, uses arithmetic, and returns a value.
+3. Note useful suggestions, wrong suggestions, missing suggestions, and whether Tab made insertion easy.
+4. Switch to `letter-ngram-n10` and repeat the same function.
+5. Write which model was more useful and why, including any interruption to the coding flow.
+
+Record the notes here:
+
+- Word n=10 observations:
+- Letter n=10 observations:
+- Preferred model and reason:
+- What still felt missing:
