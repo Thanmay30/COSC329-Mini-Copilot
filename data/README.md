@@ -1,7 +1,18 @@
-This folder is for the dataset.
+# Dataset
 
-- `raw/` contains the downloaded Python project code, one folder per project (`project-01/` through `project-10/`).
-- `processed/` contains the prepared split. `train/` and `test/` do not share a project.
-- `sources.md` lists where every project came from.
+This folder holds the Mini-Copilot dataset.
 
-The 10 projects are collected, and the split has been run. Counted on 1 Dec 2026: 884 training files and 364 test files. Letter and word n-gram code is in `src/`. The AST model and the editor are not built yet.
+- `sources.md` lists the ten public Python repositories, licenses, and pinned commits.
+- `raw/project-01` through `raw/project-10` are the restored checkouts. Git ignores these trees.
+- `processed/train` and `processed/test` are the prepared split. Git ignores the copied source files and keeps `split-info.txt`.
+
+Restore and prepare the data with:
+
+```bash
+.venv/bin/python scripts/restore_sources.py
+.venv/bin/python src/prepare_dataset.py
+```
+
+The split keeps whole projects on one side. The recorded file counts are 1,248 Python files, 884 training files (70.83%), and 364 testing files (29.17%). Training repositories are requests, flask, typer, attrs, schedule, python-dotenv, and alive-progress. Testing repositories are click, rich, and httpx.
+
+Only `.py` files are copied. The tokenizer later drops comments, encoding markers, newlines, indentation, and the end marker. Empty files stay in the file count and contribute no tokens.

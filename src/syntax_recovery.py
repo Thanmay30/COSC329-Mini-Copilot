@@ -327,7 +327,9 @@ def continuation_status(prefix, prediction):
     recovery_parse_failed: it is the next token, and the same recovery used for
     the AST slot still cannot parse the prefix plus that token.
     recovery_parse_succeeded: that recovery produced a tree. The program can
-    still be the wrong program. Success is not correctness.
+    still be the wrong program. Success is not correctness. A trailing space is
+    added before recovery so the proposed token cannot be mistaken for a
+    partial identifier and silently removed by `_prepare`.
     """
     if not prediction:
         return "no_prediction"
@@ -341,7 +343,11 @@ def continuation_status(prefix, prediction):
     if not lexical:
         return "not_a_lexical_token"
     source = (prefix or "") + prediction
-    window = prefix_window(source, len(source), max_lines=MAX_LINES)
+    # `_prepare` intentionally strips a trailing identifier while recovering
+    # an unfinished editor prefix. Here that identifier is the proposed token,
+    # so preserve it by making the token boundary explicit before parsing.
+    source_for_check = source if source.endswith((" ", "\t", "\n", "\r")) else source + " "
+    window = prefix_window(source_for_check, len(source_for_check), max_lines=MAX_LINES)
     slot = _slot_for_window(window, tokenize_prefix(window))
     if slot == "unparsed":
         return "recovery_parse_failed"
