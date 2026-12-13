@@ -42,7 +42,7 @@ Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. There is 
 - Internet access to restore the ten source repositories
 - Enough disk space for the source trees and the trained models. The local trained n-gram files are about 110 MB together.
 
-Dependencies are listed in `requirements.txt`: `rapidfuzz`, `pandas`, `matplotlib`, `tree-sitter`, and `tree-sitter-python`. The running parser uses the Python standard library. Tree-sitter is installed with the project requirements and is not the prediction parser.
+Dependencies are listed in `requirements.txt`: `rapidfuzz`, `pandas`, `matplotlib`, `tree-sitter`, and `tree-sitter-python`. The running parser uses the Python standard library. Tree-sitter is listed with the project requirements and is not the prediction parser.
 
 ## Quick start
 
@@ -151,10 +151,10 @@ All 21 configurations were scored on the same 468,931 held-out tokens.
 - Highest observed exact-match accuracy: word n=10, 0.311395, or 31.1395%, with 146,023 correct predictions.
 - Lowest mean edit distance: word n=5, 4.661888.
 - Best letter complete-token accuracy: letter n=10, 0.243861.
-- AST accuracy: 0.227825, mean edit distance 4.831043.
+- AST accuracy: 0.228238, mean edit distance 4.836707.
 - Word n=10 improved on word n=5 by about 0.56 percentage points.
 - Letter n=1 complete-token accuracy is 0 because the model spells an empty token when the most common next character is whitespace.
-- AST recovery left 304,370 positions unparsed, 64.9072% of the test positions.
+- AST recovery left 304,015 positions unparsed, 64.8315% of the test positions.
 
 The full tables are in `results/evaluation.csv` and `results/ast_evaluation.csv`. The next-character diagnostic is in `results/letter_character_accuracy.csv` and is not comparable with complete-token accuracy. Letter n=10 next-character accuracy is 0.627068.
 

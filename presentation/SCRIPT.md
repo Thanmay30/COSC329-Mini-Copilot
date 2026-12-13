@@ -24,7 +24,7 @@ The AST model extracts a recovered syntax slot and scanner features from the las
 
 All 21 configurations were scored on the same 468,931 held-out token positions. Accuracy means an exact token match. Mean edit distance uses Levenshtein distance, with empty guesses included.
 
-On this test set, word order ten has the highest exact-match accuracy: 31.14 percent. Word order five is close at 30.58 percent and has the lowest mean edit distance, 4.662. Moving from five to ten adds only about 0.56 percentage points. The best letter model reaches 24.39 percent token accuracy and has empty predictions at some positions. The AST model reaches 22.78 percent. I did not choose the order using a separate validation set, so these are the highest observed test-set results.
+On this test set, word order ten has the highest exact-match accuracy: 31.14 percent. Word order five is close at 30.58 percent and has the lowest mean edit distance, 4.662. Moving from five to ten adds only about 0.56 percentage points. The best letter model reaches 24.39 percent token accuracy and has empty predictions at some positions. The AST model reaches 22.82 percent. I did not choose the order using a separate validation set, so these are the highest observed test-set results.
 
 ## 2:30–4:15 · Editor demonstration (slide 11, then editor)
 

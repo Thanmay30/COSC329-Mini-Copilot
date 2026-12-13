@@ -347,7 +347,7 @@
       <div class="grid three" style="margin-top:18px">
         <div class="card"><h3>Letter n-grams</h3><p>n = 1 through 10. Spell one token from characters.</p></div>
         <div class="card"><h3>Word n-grams</h3><p>n = 1 through 10. Predict the next token from earlier tokens.</p></div>
-        <div class="card"><h3>AST model</h3><p>Prefix syntax. Token accuracy 0.2278 on the same test tokens.</p></div>
+        <div class="card"><h3>AST model</h3><p>Prefix syntax. Token accuracy 0.2282 on the same test tokens.</p></div>
       </div>
     </div>
     <footer class="footer">
@@ -531,9 +531,9 @@
         </div>
         <div class="card">
           <h3>Status on 2 Dec 2026</h3>
-          <p>Token accuracy: <b>0.2278</b></p>
-          <p>Mean edit distance: <b>4.8310</b></p>
-          <p class="miss-line">Below word n=10 (0.3114). Recovery remained unparsed for 304,370 / 468,931 test positions (64.91%); the model still predicted.</p>
+          <p>Token accuracy: <b>0.2282</b></p>
+          <p>Mean edit distance: <b>4.8367</b></p>
+          <p class="miss-line">Below word n=10 (0.3114). Recovery remained unparsed for 304,015 / 468,931 test positions (64.83%); the model still predicted.</p>
           <p class="sub"><code>tree-sitter</code> is listed in requirements and is not the parser for this project.</p>
         </div>
       </div>
@@ -605,7 +605,7 @@
               <tr><td>Word n=1</td><td>0.0795</td><td>4.9221</td></tr>
               <tr><td>Word n=5</td><td>0.3058</td><td>4.6619</td></tr>
               <tr><td>Word n=10</td><td>0.3114</td><td>4.6927</td></tr>
-              <tr><td>AST</td><td>0.2278</td><td>4.8310</td></tr>
+              <tr><td>AST</td><td>0.2282</td><td>4.8367</td></tr>
             </tbody>
           </table>
         </div>
@@ -755,7 +755,7 @@
           <h3>Still open</h3>
           <ul>
             <li>AST is scored and loses to the word 10-gram.</li>
-            <li>AST recovery left 64.91% of full-test positions unparsed; fallback still predicted.</li>
+            <li>AST recovery left 64.83% of full-test positions unparsed; fallback still predicted.</li>
             <li>Report is due 13 December.</li>
           </ul>
         </div>

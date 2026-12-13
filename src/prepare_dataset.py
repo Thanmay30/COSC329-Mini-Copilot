@@ -1,4 +1,4 @@
-# once real projects are in data/raw, copy them into a 70/30 split
+# copy restored projects into a split near 70/30 by file count
 # split is by whole project, so one repo never lands in both train and test
 # does not download anything and does not train a model
 

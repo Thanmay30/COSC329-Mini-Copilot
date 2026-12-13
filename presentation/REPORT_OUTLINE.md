@@ -26,7 +26,7 @@ The target is the next kept lexical Python token at each held-out token boundary
 
 Report all 21 rows from `results/evaluation.csv` and `results/ast_evaluation.csv`; include accuracy, mean edit distance, coverage, backoff, and sample count. The strongest exact-match result is word n=10; the lowest mean edit distance is word n=5. Word n=10 backs off on 94.1173% of targets under the CSV's available-context definition. Clarify that a separate phase-3 matched-order histogram uses a different definition and is not the CSV rate. The AST CSV records the full-test unparsed count and rate. State that n was not selected on a validation set.
 
-The phase-3 AST recovery sample is systematic (every 40th token index per file), not random. Its 7,517/11,897 unparsed count (63.2%) is a sample statistic; the separately rerun full count is 304,370/468,931 (64.9072%). Keep their denominators and evidence labels distinct.
+The phase-3 AST recovery sample is systematic (every 40th token index per file), not random. Its 7,504/11,897 unparsed count (63.1%) is a sample statistic; the current full count is 304,015/468,931 (64.8315%). Keep their denominators and evidence labels distinct.
 
 ## 6. Editor experience — complete this yourself
 

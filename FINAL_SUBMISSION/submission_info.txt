@@ -3,8 +3,6 @@ Course: COSC 329 Learning Analytics
 Project: Mini-Copilot
 GitHub: https://github.com/Thanmay30/COSC329-Mini-Copilot
 Branch: main
-Report commit: cd4befd486c664c5bfccd0a74b9a5b1a1c435b94
-Release commit that added this folder: 4cbfc3cd08a2f2582c4fabd974852c338d8625a0
 The latest main commit is the one that contains this note. Check it with git rev-parse HEAD.
 
 Start the editor from the repository root after the trained models exist:

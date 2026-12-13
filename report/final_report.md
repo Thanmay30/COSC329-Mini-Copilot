@@ -104,7 +104,7 @@ The key uses:
 
 Prediction backs off from the full key to the key without the previous token, then to the previous token, then to the unigram.
 
-Incomplete code is recovered before parsing. The recovery uses the last 60 lines of the prefix. It drops a trailing partial name, closes unclosed brackets, and adds an indented `pass` after a trailing colon. It then parses with the standard-library `ast` module. If that fails, it drops lines from the front of the window and tries again. If recovery still fails, the slot is `unparsed` and a prediction is still returned from the remaining features.
+Incomplete code is recovered before parsing. The recovery uses the last 60 lines of the prefix. It drops a trailing partial name, keeps a completed keyword, closes unclosed brackets, and adds an indented `pass` after a trailing colon. It then parses with the standard-library `ast` module. If that fails, it drops lines from the front of the window and tries again. If recovery still fails, the slot is `unparsed` and a prediction is still returned from the remaining features.
 
 `syntax_ok` is true when the tokenizer sees the proposed text as the next token. `grammar_status` first applies that lexical check, then tries to recover and parse the prefix plus the proposed token. The statuses are `no_prediction`, `not_a_lexical_token`, `recovery_parse_failed`, and `recovery_parse_succeeded`. These checks do not replace the predicted token. A successful recovery parse means a tree was produced. It does not mean the prediction is correct. A lexical success together with a failed recovery parse is not proof of valid Python grammar.
 
@@ -170,9 +170,9 @@ Table 2 reports every required configuration. Every row uses 468,931 held-out to
 | letter | 8 | 468931 | 103051 | 0.219757 | 6.733202 | 0.774093 | 0.322653 |
 | letter | 9 | 468931 | 109786 | 0.234120 | 6.608100 | 0.781895 | 0.390588 |
 | letter | 10 | 468931 | 114354 | 0.243861 | 6.229450 | 0.789528 | 0.445477 |
-| AST | — | 468931 | 106834 | 0.227825 | 4.831043 | 1.000000 | 0.253378 |
+| AST | — | 468931 | 107028 | 0.228238 | 4.836707 | 1.000000 | 0.253378 |
 
-The AST row also records 304,370 unparsed positions, a rate of 0.649072.
+The AST row also records 304,015 unparsed positions, a rate of 0.648315.
 
 ![Exact-token accuracy versus n](../results/figures/accuracy_vs_n.png)
 
@@ -196,9 +196,9 @@ Figure 7. Backoff becomes more common as n grows, especially for the word models
 
 ![AST parsed and unparsed positions](../results/figures/ast_recovery.png)
 
-Figure 8. On the full test set, 164,561 positions recovered a slot and 304,370 remained unparsed.
+Figure 8. On the full test set, 164,916 positions recovered a slot and 304,015 remained unparsed.
 
-The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.7825%, below letter n=10 at 24.3861% and below the stronger word models.
+The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.8238%, below letter n=10 at 24.3861% and below the stronger word models.
 
 Letter n=1 has zero complete-token accuracy and zero coverage. Letter n=2 has mean edit distance 23.859348, much larger than the neighboring orders.
 
@@ -208,7 +208,7 @@ The next-character diagnostic is separate. Letter n=10 next-character accuracy i
 
 The testing criteria are listed in `docs/TESTING.md`. Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals `correct / predictions`.
 
-The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regression checks were added, the suite ran 78 tests and passed. Those checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split. The same 78-test suite was run again during the final release check and passed.
+The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regression checks were added, the suite ran 78 tests and passed. Those checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split. The same 78-test suite was run again during the final release check and passed. After a check that completed keywords are not dropped as partial names, the suite ran 79 tests and passed.
 
 Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.
 
@@ -261,7 +261,7 @@ Letter n=2 can continue a short repeated pair. The systematic sample records gue
 
 Syntax features could help because the next token often depends on the surrounding construct. A call often continues with an argument or a closer. A function body often continues a statement. The implemented model does use recovered slots when recovery succeeds. Changing the prefix can change the slot and the prediction. Displaying a slot alone would not prove that the feature helped; the held-out scores are the comparison.
 
-The AST model scored below the strongest word models. Recovery failed on 64.9072% of test positions, so many predictions fell back to weaker features. On the systematic sample, parsed or recovered positions had AST exact-match rate 0.237215, and unparsed positions had rate 0.183983. Parsed contexts were better on that sample, and they were still not as accurate as the full-test word n=10 result. Sparse structural keys, the 60-line window, and heuristic recovery are all plausible limits. The unparsed rate shows a parsing difficulty. It does not by itself prove that parsing failure is the only reason for the lower accuracy.
+The AST model scored below the strongest word models. Recovery failed on 64.8315% of test positions, so many predictions fell back to weaker features. On the systematic sample, parsed or recovered positions had AST exact-match rate 0.240155, and unparsed positions had rate 0.183635. Parsed contexts were better on that sample, and they were still not as accurate as the full-test word n=10 result. Sparse structural keys, the 60-line window, and heuristic recovery are all plausible limits. The unparsed rate shows a parsing difficulty. It does not by itself prove that parsing failure is the only reason for the lower accuracy.
 
 ### Model coverage
 
@@ -289,7 +289,7 @@ The most direct improvements are more repositories, a validation split, interpol
 
 ## 12. Conclusion
 
-The project built a small Python token predictor and compared letter n-grams, word n-grams, and an AST model on the same held-out targets. Word n=10 had the highest observed exact-match accuracy, 31.1395%. Word n=5 had the lowest mean edit distance. The AST model recovered syntax for some prefixes and remained unparsed on 64.9072% of test positions. The editor demonstrates the word model, the letter model, and the AST model with ghost text and model switching. The main limitation is that a small statistical model still misses most exact next tokens, and incomplete code is often hard to parse. The experiment shows that token context is the strongest of the three approaches on this dataset, and that a higher order helps less once backoff is already common.
+The project built a small Python token predictor and compared letter n-grams, word n-grams, and an AST model on the same held-out targets. Word n=10 had the highest observed exact-match accuracy, 31.1395%. Word n=5 had the lowest mean edit distance. The AST model recovered syntax for some prefixes and remained unparsed on 64.8315% of test positions. The editor demonstrates the word model, the letter model, and the AST model with ghost text and model switching. The main limitation is that a small statistical model still misses most exact next tokens, and incomplete code is often hard to parse. The experiment shows that token context is the strongest of the three approaches on this dataset, and that a higher order helps less once backoff is already common.
 
 ## 13. References
 

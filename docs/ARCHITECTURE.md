@@ -54,7 +54,7 @@ Context key, from most specific to least:
 3. `(previous_token,)`
 4. unigram of tokens seen in AST training
 
-`ast_slot` is the type name of the recovered parse, or `unparsed` when recovery fails. `last_keyword` is the last keyword in the prefix. `bracket` is the innermost unclosed bracket, or `none`. `after_dot` is true when the prefix ends at a `.` token. `previous_token` is the last kept token.
+`ast_slot` is the type name of the recovered parse, or `unparsed` when recovery fails. `last_keyword` is the last keyword in the prefix. `bracket` is the innermost unclosed bracket, or `none`. `after_dot` is true when the last kept token is `.` and the prefix does not end in whitespace. `previous_token` is the last kept token. A completed keyword at the end of the prefix is kept. An unfinished name such as `foo(ba` is still dropped before recovery.
 
 Recovery, applied to the last 60 lines of the prefix only:
 

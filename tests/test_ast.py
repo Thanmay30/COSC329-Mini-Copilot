@@ -60,6 +60,17 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(_state("foo(bar").slot, "Call")
         self.assertEqual(_state("values.append(").slot, "Call")
 
+    def test_completed_keyword_is_not_dropped_as_a_partial_name(self):
+        from src.syntax_recovery import _drop_trailing_partial_name
+
+        self.assertEqual(_drop_trailing_partial_name("foo(ba"), "foo(")
+        self.assertEqual(_drop_trailing_partial_name("def f():\n try"), "def f():\n try")
+        self.assertEqual(_drop_trailing_partial_name("if x:\n pass\nelse"), "if x:\n pass\nelse")
+        self.assertEqual(_drop_trailing_partial_name("x = None"), "x = None")
+        # keeping try still leaves an incomplete header, so the slot stays unparsed
+        self.assertEqual(_state("def f():\n try").slot, "unparsed")
+        self.assertEqual(_state("if x:\n pass\nelse").previous, "else")
+
     def test_if_for_while_slots(self):
         self.assertEqual(_state("if cond:").slot, "If")
         self.assertEqual(_state("if cond:\n    ").slot, "If")

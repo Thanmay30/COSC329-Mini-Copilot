@@ -8,7 +8,7 @@ thanmay_gopal.py individual COSC 329 · Learning Analytics · UBC Okanagan Mini-
 
 ## Slide 2
 
-purpose.py 0:00–0:25 Purpose Guess the next Python token. Input The code already typed. The model does not see the answer, later tokens, or a parse of later code. Output One next kept token. Comments, newlines, and indentation are not targets. Letter n-grams n = 1 through 10. Spell one token from characters. Word n-grams n = 1 through 10. Predict the next token from earlier tokens. AST model Prefix syntax. Token accuracy 0.2278 on the same test tokens. Thanmay Gopal COSC 329 · UBC Okanagan ← → 2 / 13
+purpose.py 0:00–0:25 Purpose Guess the next Python token. Input The code already typed. The model does not see the answer, later tokens, or a parse of later code. Output One next kept token. Comments, newlines, and indentation are not targets. Letter n-grams n = 1 through 10. Spell one token from characters. Word n-grams n = 1 through 10. Predict the next token from earlier tokens. AST model Prefix syntax. Token accuracy 0.2282 on the same test tokens. Thanmay Gopal COSC 329 · UBC Okanagan ← → 2 / 13
 
 ## Slide 3
 
@@ -28,7 +28,7 @@ letter_ngram.py · word_ngram.py 0:55–1:40 Letter and word Count tables, n = 1
 
 ## Slide 7
 
-ast_model.py 0:55–1:40 AST · scored 2 Dec 2026 Syntax from the prefix. Same next token. What the model actually uses Last 60 lines. Close brackets. Add pass after a trailing colon. The guess is the most common next token for that slot, keyword, bracket, and previous token. A failed recovery still predicts. The grammar check does not replace the guess, and it is not the accuracy score. Status on 2 Dec 2026 Token accuracy: 0.2278 Mean edit distance: 4.8310 Below word n=10 (0.3114). Recovery remained unparsed for 304,370 / 468,931 test positions (64.91%); the model still predicted. tree-sitter is listed in requirements and is not the parser for this project. Thanmay Gopal COSC 329 · UBC Okanagan ← → 7 / 13
+ast_model.py 0:55–1:40 AST · scored 2 Dec 2026 Syntax from the prefix. Same next token. What the model actually uses Last 60 lines. Close brackets. Add pass after a trailing colon. The guess is the most common next token for that slot, keyword, bracket, and previous token. A failed recovery still predicts. The grammar check does not replace the guess, and it is not the accuracy score. Token accuracy: 0.2282 Mean edit distance: 4.8367 Below word n=10 (0.3114). Recovery remained unparsed for 304,015 / 468,931 test positions (64.83%); the model still predicted. tree-sitter is listed in requirements and is not the parser for this project. Thanmay Gopal COSC 329 · UBC Okanagan ← → 7 / 13
 
 ## Slide 8
 
@@ -36,7 +36,7 @@ metrics.py 1:40–2:30 Evaluation Same files. Same token positions. Accuracy Exa
 
 ## Slide 9
 
-results/ 1:40–2:30 Results Same 468,931 tokens. Word n=10 is the best exact match on this test set. Comparable rerun · 2 Dec 2026 · Python token Model Token accuracy Mean edit distance Letter n=1 0.0000 5.0039 Letter n=10 0.2439 6.2295 Word n=1 0.0795 4.9221 Word n=5 0.3058 4.6619 Word n=10 0.3114 4.6927 AST 0.2278 4.8310 How to read it Highest exact match on this test set word n=10 Best edit distance word n=5 Letter character n=10, diagnostic 0.6271 0.6271 is the next character, not the next token. Word accuracy reproduced the Week 9 figures. Accuracy rises quickly through n=5, then barely moves. At n=10, 94% of word predictions back off to a shorter context. n was not chosen on a separate validation split. Thanmay Gopal COSC 329 · UBC Okanagan ← → 9 / 13
+results/ 1:40–2:30 Results Same 468,931 tokens. Word n=10 is the best exact match on this test set. Comparable rerun · 2 Dec 2026 · Python token Model Token accuracy Mean edit distance Letter n=1 0.0000 5.0039 Letter n=10 0.2439 6.2295 Word n=1 0.0795 4.9221 Word n=5 0.3058 4.6619 Word n=10 0.3114 4.6927 AST 0.2282 4.8367 How to read it Highest exact match on this test set word n=10 Best edit distance word n=5 Letter character n=10, diagnostic 0.6271 0.6271 is the next character, not the next token. Word accuracy reproduced the Week 9 figures. Accuracy rises quickly through n=5, then barely moves. At n=10, 94% of word predictions back off to a shorter context. n was not chosen on a separate validation split. Thanmay Gopal COSC 329 · UBC Okanagan ← → 9 / 13
 
 ## Slide 10
 
@@ -52,4 +52,4 @@ KNOWN_LIMITATIONS.md 4:15–4:45 Limitations What the project does not do. Inden
 
 ## Slide 13
 
-status.py 4:15–4:45 Conclusion In place, and still open. Scored on 2 Dec 2026 10 documented repositories and a project split. All 20 n-gram settings scored on one token target. Highest exact match on this test set: word n=10, accuracy 0.3114. Still open AST is scored and loses to the word 10-gram. AST recovery left 64.91% of full-test positions unparsed; fallback still predicted. Report is due 13 December. Final code and report: 13 December 2026, 11:59 PM. Thanmay Gopal · COSC 329 · individual option Thanmay Gopal COSC 329 · UBC Okanagan ← → 13 / 13
+status.py 4:15–4:45 Conclusion In place, and still open. Scored on 2 Dec 2026 10 documented repositories and a project split. All 20 n-gram settings scored on one token target. Highest exact match on this test set: word n=10, accuracy 0.3114. Still open AST is scored and loses to the word 10-gram. AST recovery left 64.83% of full-test positions unparsed; fallback still predicted. Report is due 13 December. Final code and report: 13 December 2026, 11:59 PM. Thanmay Gopal · COSC 329 · individual option Thanmay Gopal COSC 329 · UBC Okanagan ← → 13 / 13

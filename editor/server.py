@@ -211,7 +211,7 @@ def _value_for(name, record, path_str, model_id):
 
 def call_load_predictor(fn, entry, resolved):
     """
-    Call whatever load_predictor Agent 1 exported.
+    Call the saved-model loader with the model id and file path it accepts.
     The current function takes a model id such as word-ngram-n10.
     """
     sig = inspect.signature(fn)
