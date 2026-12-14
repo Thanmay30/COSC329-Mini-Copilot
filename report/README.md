@@ -17,6 +17,6 @@ The report describes the dataset, the letter and word n-gram models, the AST mod
 
 Word n=10 has the highest observed exact-match accuracy. Letter n=10 is the second model used in the editor comparison. The AST model is also available in the editor.
 
-## Remaining student notes
+## Personal editor notes
 
-Section 8 still needs the student's own editor observations for word n=10 and letter n=10, including which model was more useful and why. Automated browser notes are not a substitute for that personal comparison. If those notes are added to the report, regenerate the PDF and keep the three report copies identical.
+Section 8 records the student's own comparison of word n=10 and letter n=10, including which model was more useful and why. The same notes are in `docs/EDITOR_EXPERIENCE.md`.

@@ -16,9 +16,9 @@ The finalization pass used the release tree, recounted the dataset, rechecked th
 - Live models loaded: `word-ngram-n10`, `letter-ngram-n10`, `ast-syntax`.
 - Browser checks covered comparison, switching, Tab, Escape, empty suggestions, reset, and rapid switching.
 
-## Remaining student action
+## Personal editor notes
 
-Add personal editor observations using the worksheet in `docs/EDITOR_EXPERIENCE.md` and the blank notes in report section 8.
+The personal comparison of word n=10 and letter n=10 is recorded in `docs/EDITOR_EXPERIENCE.md` and report section 8.
 
 ## GitHub layout
 

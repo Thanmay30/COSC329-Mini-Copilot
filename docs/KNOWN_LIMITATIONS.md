@@ -20,4 +20,4 @@ These are limits of the submitted project. They belong in the final report.
 - Week 9 letter "word accuracy" is not comparable to word-model accuracy. It is kept in `results/week9-evaluation.txt` as a record of the earlier measurement.
 - Downloaded dataset trees and trained pickle files are excluded from Git. A fresh clone must restore the pinned sources and rebuild the models before the editor can make real predictions.
 - Latency numbers in the result tables depend on the machine that ran evaluation. Accuracy, edit distance, coverage, and backoff are the comparison metrics.
-- The personal coding reflection in the report is incomplete until Thanmay records his own editor session. Automated checks and browser checks are labeled separately.
+- The personal coding reflection in report section 8 compares word n=10 and letter n=10 on one function. Automated checks and browser checks are labeled separately.
