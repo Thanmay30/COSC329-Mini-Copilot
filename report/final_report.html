@@ -162,7 +162,7 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p>A clean clone still needs the restore and training steps because source trees and pickle files are not stored in Git. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.</p>
 <h2>8. Interactive editor experience</h2>
 <p>I wanted to see how useful the two models would be when writing a normal Python function. I compared word n=10 and letter n=10 on the same small function.</p>
-<p>The word model gave more suggestions. It usually had a prediction while I was typing. Some of those suggestions were not useful. After <code>return</code> it suggested <code>self</code> even though the name I needed was <code>total</code>.</p>
+<p>The word model gave more suggestions. It usually had a prediction while I was typing. Some of those suggestions were not useful.</p>
 <p>The letter model builds a suggestion one character at a time. It was good at some common parts of the code. It suggested <code>in</code> after <code>for item</code>. It could also finish that word after I typed just the letter <code>i</code>. Sometimes it gave no suggestion at all.</p>
 <p>Tab was useful because it only added the missing letters.</p>
 <p>One problem I noticed was that neither model was good at recognizing variable names. Both suggested <code>self</code> after <code>return</code> even though the variable needed was <code>total</code>. The letter model was better in one case. It suggested <code>=</code> after <code>total +</code>.</p>
