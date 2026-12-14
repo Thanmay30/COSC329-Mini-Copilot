@@ -218,7 +218,7 @@ A clean clone still needs the restore and training steps because source trees an
 
 I wanted to see how useful the two models would be when writing a normal Python function. I compared word n=10 and letter n=10 on the same small function.
 
-The word model gave more suggestions. It usually had a prediction while I was typing. Some of those suggestions were not useful. After `return` it suggested `self` even though the name I needed was `total`.
+The word model gave more suggestions. It usually had a prediction while I was typing. Some of those suggestions were not useful.
 
 The letter model builds a suggestion one character at a time. It was good at some common parts of the code. It suggested `in` after `for item`. It could also finish that word after I typed just the letter `i`. Sometimes it gave no suggestion at all.
 
