@@ -216,22 +216,19 @@ A clean clone still needs the restore and training steps because source trees an
 
 ## 8. Interactive editor experience
 
-The assignment asks for the coding experience with the best model and one other model. The observations below come from the recorded developer checks and the 12 Dec 2026 browser session. They are not a substitute for Thanmay Gopal's own session.
+I wanted to see how useful the two models would actually be when writing a normal Python function. I compared word n=10 and letter n=10 on the same function.
 
-On `for item in `, the word 10-gram suggested `value` and the letter 10-gram suggested `values`. Both are usable continuations of that prefix, and they disagree. Tab inserted the letter continuation without duplicating the typed text. Escape dismissed a suggestion and left the code unchanged.
+The word model gave suggestions more often. It usually had a prediction while I was typing. Both models were good at some common parts of the code. Both suggested `in` after `for item`, and they could finish that word after I typed just the letter `i`. Some word suggestions still did not fit the function I was writing.
 
-The word model usually produced a suggestion, including `0` after `if x ==` by backing off. The letter model sometimes produced nothing, which is clearer than inserting a poor token, but it also means the editor stays quiet. Letter suggestions such as `test_script` after `def ` can be long names from the training code rather than a name the current file is about to define.
+The letter model builds a token one character at a time. It was better in one case, because it suggested `=` after `total +`. There were several points where it gave no suggestion at all. Tab was useful because it only added the missing letters. Both models were fast enough in the recorded tests that speed did not seem to be a major issue.
 
-The AST model can expose a recovered slot, but many live prefixes remain unparsed. On `for item in `, it suggested `result` while reporting a failed recovery parse. That is useful as a diagnostic and less reliable as a syntax claim.
+Neither model was good at recognizing variable names. Both suggested `self` after `return` even though the variable needed was `total`. A common part such as `in` was useful while typing. A wrong name was less useful, because I still had to ignore it and type `total` myself. More suggestions did not always make coding easier.
 
-Word n=10 is the more practical default because it covers every evaluated position and has the highest observed exact-match rate. Letter n=10 is the second model used for comparison. It is slower to spell a token and more likely to return nothing or a long near-miss.
+I would choose the word model because it gives suggestions more consistently and it had better overall accuracy. Higher accuracy did not mean every suggestion helped while I was writing. Some word suggestions were still not useful. The letter model sometimes gave no suggestion, so the editor stayed quiet until I typed the next part myself.
 
-Personal notes still to be added by the student:
+I would like the editor to recognize variables that are already being used in the code. Having a few suggestions to choose from would also make the editor more useful.
 
-- Word n=10 observations:
-- Letter n=10 observations:
-- Preferred model and reason:
-- What still felt missing:
+Overall, the models helped with some common parts of the function. They still missed names that depended on the code I had already written. Predicting from earlier patterns helped with short common tokens, and it was weaker when the next word depended on this function.
 
 ## 9. Discussion
 
@@ -269,7 +266,7 @@ Coverage is not accuracy. The word models and the AST model produced a token for
 
 ### Experimental setup limitations
 
-Ten repositories are a small sample of Python code. The repositories differ in size, so the file split is not a token split. Held-out projects contain names that training never saw. Some files are empty, generated, or repetitive. The best n was read from the test results because there was no separate validation set. Exact-token accuracy ignores useful near misses except through the separate edit-distance metric. The personal coding evaluation is still limited until the student's own session is written down.
+Ten repositories are a small sample of Python code. The repositories differ in size, so the file split is not a token split. Held-out projects contain names that training never saw. Some files are empty, generated, or repetitive. The best n was read from the test results because there was no separate validation set. Exact-token accuracy ignores useful near misses except through the separate edit-distance metric. The personal coding notes in section 8 come from comparing word n=10 and letter n=10 on the same function. That comparison is one person's use of the editor. It is not a larger user study.
 
 ### Meaningful future improvements
 
@@ -281,7 +278,7 @@ Word n=10 is the most suitable current default for the editor. It has the highes
 
 ## 10. Limitations
 
-The main limitations are the small repository-level dataset, the difference between file share and token share, backoff without count smoothing, empty or overlong letter predictions, incomplete AST recovery, and diagnostic syntax checks that do not change the chosen token. The editor does not complete strings or comments, and it shows one suggestion at a time. Downloaded sources and trained models must be restored or rebuilt from a fresh clone. The personal reflection is incomplete until the student records it.
+The main limitations are the small repository-level dataset, the difference between file share and token share, backoff without count smoothing, empty or overlong letter predictions, incomplete AST recovery, and diagnostic syntax checks that do not change the chosen token. The editor does not complete strings or comments, and it shows one suggestion at a time. Downloaded sources and trained models must be restored or rebuilt from a fresh clone. The personal comparison is written in section 8. It covers one function and two models.
 
 ## 11. Future work
 

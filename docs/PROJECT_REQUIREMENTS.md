@@ -14,6 +14,6 @@ The individual option requires ten documented code projects, an approximately 70
 | Accuracy and edit distance | `src/metrics.py`, `results/evaluation.csv`, `results/ast_evaluation.csv` | Exact-token accuracy and mean Levenshtein on the same target positions. |
 | Best model and interpretation | `results/README.md`, `presentation/index.html` | Word n=10 has the highest observed exact-match accuracy; word n=5 has lowest mean edit distance. No separate validation split was used to choose n. |
 | Interactive editor with two or more models | `editor/`, `presentation/DEMO_PLAN.md` | Implemented. Fresh clone needs model artifacts rebuilt; browser verification status is in the release audit. |
-| Editor experience | `docs/EDITOR_EXPERIENCE.md` | Records developer-observed outputs. It is not a user study or Thanmay's personal reflection. The student should add their own hands-on observations to the report. |
+| Editor experience | `docs/EDITOR_EXPERIENCE.md` | Records developer-observed outputs and Thanmay's personal comparison of word n=10 and letter n=10. The personal notes are also in report section 8. |
 
 Presentation deadline: December 2, 2026 at 2:00 PM Pacific. Code and report deadline: December 13, 2026 at 11:59 PM Pacific. See the course brief supplied with the handoff for the visible rubric and lecture instructions.

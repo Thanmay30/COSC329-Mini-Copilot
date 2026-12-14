@@ -123,19 +123,20 @@ On `if x ==`, the word model showed ghost text `0` and backoff `yes, order 3`. T
 
 A short function ending in `return total` updated the word suggestion to `=`. Reset restored the demo source `def greet(name):`. After typing `def add(` and switching models while requests were pending, the settled inspector matched `word-ngram-n10` and showed `)`.
 
-## Personal coding exercise
+## Personal coding notes
 
-Complete this yourself before submission. Use the same short function with word n=10 and letter n=10.
+These notes are Thanmay Gopal's own comparison of word n=10 and letter n=10. The sections above are earlier editor checks and are kept separate.
 
-1. Start the editor and select `word-ngram-n10`.
-2. Type a small function that defines a name, assigns a variable, loops, uses arithmetic, and returns a value.
-3. Note useful suggestions, wrong suggestions, missing suggestions, and whether Tab made insertion easy.
-4. Switch to `letter-ngram-n10` and repeat the same function.
-5. Write which model was more useful and why, including any interruption to the coding flow.
+I wanted to see how useful the two models would actually be when writing a normal Python function. I compared word n=10 and letter n=10 on the same function.
 
-Record the notes here:
+The word model gave suggestions more often. It usually had a prediction while I was typing. Both models were good at some common parts of the code. Both suggested `in` after `for item`, and they could finish that word after I typed just the letter `i`. Some word suggestions still did not fit the function I was writing.
 
-- Word n=10 observations:
-- Letter n=10 observations:
-- Preferred model and reason:
-- What still felt missing:
+The letter model builds a token one character at a time. It was better in one case, because it suggested `=` after `total +`. There were several points where it gave no suggestion at all. Tab was useful because it only added the missing letters. Both models were fast enough in the recorded tests that speed did not seem to be a major issue.
+
+Neither model was good at recognizing variable names. Both suggested `self` after `return` even though the variable needed was `total`. A common part such as `in` was useful while typing. A wrong name was less useful, because I still had to ignore it and type `total` myself. More suggestions did not always make coding easier.
+
+I would choose the word model because it gives suggestions more consistently and it had better overall accuracy. Higher accuracy did not mean every suggestion helped while I was writing. Some word suggestions were still not useful. The letter model sometimes gave no suggestion, so the editor stayed quiet until I typed the next part myself.
+
+I would like the editor to recognize variables that are already being used in the code. Having a few suggestions to choose from would also make the editor more useful.
+
+Overall, the models helped with some common parts of the function. They still missed names that depended on the code I had already written. Predicting from earlier patterns helped with short common tokens, and it was weaker when the next word depended on this function.

@@ -16,7 +16,7 @@ Status after the 12 Dec 2026 finalization audit.
 
 ## Partial or remaining
 
-- The personal editor reflection still needs Thanmay Gopal's own notes. The existing experience file records developer and browser observations, and it includes a worksheet for that reflection.
+- The personal editor reflection is recorded in `docs/EDITOR_EXPERIENCE.md` and report section 8. Earlier developer and browser observations remain labeled separately.
 - A fresh GitHub clone does not contain the downloaded repositories or the trained pickle files. The README gives the restore and training commands.
 
 ## Known bugs

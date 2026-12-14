@@ -20,4 +20,4 @@ Submitted files:
 - submission_info.txt
 - GitHub repository link above
 
-The personal editor notes for word n=10 and letter n=10 are still for the student to complete before the report is treated as finished.
+The personal editor notes for word n=10 and letter n=10 are in report section 8.
