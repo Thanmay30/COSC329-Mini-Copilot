@@ -14,5 +14,5 @@
 | Individual results for every n and the AST | `results/evaluation.csv`, `results/ast_evaluation.csv` | Complete |
 | Best-model choice | Word n=10 has the highest observed exact-match accuracy | Complete, with the edit-distance tradeoff noted |
 | Editor with the best model and another model | `editor/` | Complete |
-| Editor experience for two models | `docs/EDITOR_EXPERIENCE.md`, report section 8 | Automated and browser observations are recorded; personal notes remain for the student |
+| Editor experience for two models | `docs/EDITOR_EXPERIENCE.md`, report section 8 | Personal comparison of word n=10 and letter n=10 is recorded |
 | README, tests, and report | `README.md`, `docs/TESTING.md`, `report/` | Complete for submission review |

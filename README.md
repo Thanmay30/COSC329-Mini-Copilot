@@ -30,7 +30,7 @@ Completed:
 
 Partial:
 
-- The personal editor reflection still needs the student's own notes. Browser observations are in `docs/EDITOR_EXPERIENCE.md`.
+- The personal editor reflection for word n=10 and letter n=10 is in `docs/EDITOR_EXPERIENCE.md` and in report section 8.
 
 Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. There is no currently failing unit test in the submitted suite.
 
@@ -120,7 +120,7 @@ results/figures/                  accuracy, edit distance, coverage, comparison,
 results/representative_predictions.md  example live and held-out predictions
 tests/                            unit, metric, recovery, dataset, and editor tests
 docs/TESTING.md                   test cases, criteria, and data
-docs/EDITOR_EXPERIENCE.md         editor observations and the personal worksheet
+docs/EDITOR_EXPERIENCE.md         editor observations and the personal comparison
 docs/KNOWN_LIMITATIONS.md         known limitations
 docs/AI_ASSISTANCE.md             assistance disclosure
 docs/REQUIREMENTS_CHECKLIST.md    requirement-to-evidence map
@@ -186,7 +186,7 @@ See `data/sources.md` for the ten repositories, licenses, and commits.
 
 ## Final report
 
-The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`. The same PDF is also saved as `report/Thanmay_Gopal_COSC329_Final_Report.pdf`. The upload copy is `FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf`, and the accompanying note is `FINAL_SUBMISSION/submission_info.txt`. `report/README.md` describes these report files and the remaining personal editor notes.
+The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`. The same PDF is also saved as `report/Thanmay_Gopal_COSC329_Final_Report.pdf`. The upload copy is `FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf`, and the accompanying note is `FINAL_SUBMISSION/submission_info.txt`. `report/README.md` describes these report files and the personal editor comparison.
 
 ## AI assistance
 
