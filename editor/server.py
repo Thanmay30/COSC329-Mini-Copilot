@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.local_names import editor_choices
 from src.predictor import suggest, suggestion_to_dict
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -417,8 +418,10 @@ def read_source_cursor(body):
 def build_suggestion(predictor, source, cursor):
     """The only prediction path. Partial tokens are stripped by suggest()."""
     prefix = source[:cursor]
-    payload = suggestion_to_dict(suggest(predictor, prefix))
+    suggestion = suggest(predictor, prefix)
+    payload = suggestion_to_dict(suggestion)
     payload["context_preview"] = prefix[-80:]
+    payload["alternatives"] = editor_choices(prefix, suggestion)
     return payload
 
 

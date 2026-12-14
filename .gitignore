@@ -15,7 +15,10 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/split-info.txt
 
-# trained model artifacts are large and can be rebuilt
-models/*.pkl
-models/*.json
+# trained model artifacts can be rebuilt; the submission copy keeps the trained files
 !models/.gitkeep
+!models/word_ngrams.pkl
+!models/letter_ngrams.pkl
+!models/ast_model.pkl
+!models/manifest.json
+!models/SHA256SUMS

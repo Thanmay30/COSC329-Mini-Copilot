@@ -30,6 +30,7 @@ const state = {
   ghost: "",
   dismissed: false,
   suggestion: null,
+  alternatives: [],
   compare: [],
   compareError: "",
   error: "",
@@ -215,6 +216,30 @@ function renderInspector() {
   setField("field-insert", suggestion ? quotedToken(suggestion.insert_text) : "n/a", !suggestion);
   setField("field-notes", suggestion && suggestion.notes ? suggestion.notes : "", false);
   setField("field-context", suggestion ? suggestion.context_preview || "" : "", false);
+  renderAlternatives();
+}
+
+function renderAlternatives() {
+  const box = document.getElementById("alternatives");
+  if (!box) return;
+  box.replaceChildren();
+  const items = state.dismissed ? [] : state.alternatives || [];
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "muted";
+    empty.textContent = "No choices";
+    box.appendChild(empty);
+    return;
+  }
+  items.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "alternative";
+    const label = item.source === "local-name" ? "used name" : "model";
+    button.textContent = (index + 1) + ". " + item.full_token + " · " + label;
+    button.addEventListener("click", () => acceptChoice(item.insert_text));
+    box.appendChild(button);
+  });
 }
 
 function renderLoadErrors() {
@@ -393,11 +418,13 @@ async function refresh(serial) {
       if (!predictResponse.ok || data.error) {
         state.suggestion = null;
         state.ghost = "";
+        state.alternatives = [];
         state.error = data.error || "predict failed with HTTP " + predictResponse.status;
       } else {
         state.suggestion = data;
         state.error = "";
         state.ghost = state.dismissed ? "" : data.insert_text || "";
+        state.alternatives = Array.isArray(data.alternatives) ? data.alternatives : [];
       }
     }
     state.pending = false;
@@ -408,6 +435,7 @@ async function refresh(serial) {
     }
     state.suggestion = null;
     state.ghost = "";
+    state.alternatives = [];
     state.compare = [];
     state.error = err && err.message ? err.message : "request failed";
     state.pending = false;
@@ -431,7 +459,25 @@ function onthe editor toolActivity() {
 function dismissGhost() {
   state.dismissed = true;
   state.ghost = "";
+  state.alternatives = [];
+  render();
+}
+
+function acceptChoice(insert) {
+  if (!insert) return;
+  const start = sourceEl.selectionStart;
+  const end = sourceEl.selectionEnd;
+  const value = sourceEl.value;
+  sourceEl.value = value.slice(0, start) + insert + value.slice(end);
+  const next = start + insert.length;
+  sourceEl.selectionStart = sourceEl.selectionEnd = next;
+  lastSource = sourceEl.value;
+  lastthe editor tool = next;
+  state.ghost = "";
+  state.alternatives = [];
+  state.dismissed = false;
   renderBackdrop();
+  scheduleRefresh();
 }
 
 function acceptGhost() {
@@ -520,6 +566,14 @@ sourceEl.addEventListener("keydown", (event) => {
   if (event.key === "Tab" && state.ghost) {
     event.preventDefault();
     acceptGhost();
+    return;
+  }
+  if (event.altKey && event.key >= "1" && event.key <= "4") {
+    const choice = (state.alternatives || [])[Number(event.key) - 1];
+    if (choice && choice.insert_text) {
+      event.preventDefault();
+      acceptChoice(choice.insert_text);
+    }
   }
 });
 picker.addEventListener("change", () => {

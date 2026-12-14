@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.examples import parse_source, prefix_window, tokenize_prefix
+from src.local_names import editor_choices, local_name_choices
 from src.metrics import levenshtein
 from src.predictor import Prediction, strip_partial, suggest
 from src.token_complete import complete_token
@@ -134,6 +135,30 @@ class SharedContractTests(unittest.TestCase):
         self.assertEqual(suggestion.insert_text, "")
         self.assertFalse(suggestion.matches_partial)
         self.assertEqual(suggestion.full_token, "enumerate")
+
+    def test_local_names_offer_identifiers_already_used(self):
+        source = "def calculate_total(items):\n    total = 0\n    return "
+        choices = local_name_choices(source, "")
+        names = [item["full_token"] for item in choices]
+        self.assertIn("total", names)
+        self.assertNotIn("return", names)
+        continued = local_name_choices(source + "to", "to")
+        self.assertEqual(continued[0]["full_token"], "total")
+        self.assertEqual(continued[0]["insert_text"], "tal")
+
+    def test_editor_choices_keep_the_model_suggestion_first(self):
+        class Fake:
+            model_id = "fake"
+
+            def predict(self, source_prefix):
+                return Prediction(text="self", model_id=self.model_id)
+
+        source = "def calculate_total(items):\n    total = 0\n    return "
+        suggestion = suggest(Fake(), source)
+        choices = editor_choices(source, suggestion)
+        self.assertEqual(choices[0]["full_token"], "self")
+        self.assertEqual(choices[0]["source"], "model")
+        self.assertIn("total", [item["full_token"] for item in choices])
 
     def test_suggest_is_quiet_inside_a_string(self):
         class Fake:

@@ -18,6 +18,7 @@ These are limits of the submitted project. They belong in the final report.
 - No separate validation split was used to choose n. The highest observed exact-match model on this test set is word n=10.
 - No cross-validation and no hybrid model. Those belong to the two-person option.
 - Week 9 letter "word accuracy" is not comparable to word-model accuracy. It is kept in `results/week9-evaluation.txt` as a record of the earlier measurement.
-- Downloaded dataset trees and trained pickle files are excluded from Git. A fresh clone must restore the pinned sources and rebuild the models before the editor can make real predictions.
+- Downloaded dataset trees are excluded from Git. The trained model files are included so the editor can run without retraining. The models can still be rebuilt from the pinned sources.
+- The editor keeps the model prediction as the first choice. Extra choices come from names already used in the current source. The saved models store the winning continuation only, so the extra choices are not second-ranked training tokens.
 - Latency numbers in the result tables depend on the machine that ran evaluation. Accuracy, edit distance, coverage, and backoff are the comparison metrics.
 - The personal coding reflection in report section 8 compares word n=10 and letter n=10 on one function. Automated checks and browser checks are labeled separately.

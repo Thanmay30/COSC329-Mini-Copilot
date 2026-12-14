@@ -32,7 +32,7 @@ Ran 70 tests in 0.065s
 OK
 ```
 
-The final command is the same discovery command. On 12 Dec 2026, after the added checks, the suite ran 78 tests and passed, including the restored-split check. The same command was run again later that evening and again ran 78 tests with no failures. After the keyword-recovery check was added, the suite ran 79 tests and passed.
+The final command is the same discovery command. On 12 Dec 2026, after the added checks, the suite ran 78 tests and passed, including the restored-split check. The same command was run again later that evening and again ran 78 tests with no failures. After the keyword-recovery check was added, the suite ran 79 tests and passed. After the local-name suggestion checks were added, the suite ran 81 tests and passed.
 
 ## Test cases
 

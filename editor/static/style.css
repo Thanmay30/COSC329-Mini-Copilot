@@ -33,6 +33,24 @@ body {
   font-size: 13px;
 }
 
+.alternatives {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 12px;
+}
+
+.alternative {
+  text-align: left;
+  background: #21262d;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-family: var(--mono);
+  cursor: pointer;
+}
+
 .chrome {
   display: flex;
   align-items: center;

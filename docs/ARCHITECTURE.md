@@ -69,7 +69,7 @@ The full test file may be parsed only to locate ground-truth token positions. Th
 
 `syntax_ok` is true when `tokenize_prefix(prefix + prediction)` succeeds far enough to contain the prediction as the next token, and false otherwise. Do not replace the argmax with a different token in the reported experiment. The flag is a measurement, not a hidden rerank.
 
-`tree-sitter` is listed in `requirements.txt` but is not the parser for this project. The standard library is enough, it is already available on this machine, and the recovery rules are easy to explain. Do not add a second parser.
+The parser for this project is the standard-library `ast` module. Tree-sitter is not used. The standard library is enough, and the recovery rules are easy to explain.
 
 ## Editor
 

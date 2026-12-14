@@ -1,0 +1,24 @@
+{
+  "models": [
+    {
+      "model_id": "word-ngram-n10",
+      "family": "word",
+      "n": 10,
+      "path": "word_ngrams.pkl",
+      "target": "python-token",
+      "accuracy": 0.311395,
+      "mean_edit_distance": 4.692678,
+      "best": true
+    },
+    {
+      "model_id": "letter-ngram-n10",
+      "family": "letter",
+      "n": 10,
+      "path": "letter_ngrams.pkl",
+      "target": "python-token",
+      "accuracy": 0.243861,
+      "mean_edit_distance": 6.22945,
+      "best": true
+    }
+  ]
+}

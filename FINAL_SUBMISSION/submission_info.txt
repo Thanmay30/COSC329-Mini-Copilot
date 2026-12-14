@@ -13,7 +13,7 @@ python3.12 -m venv .venv
 
 Open http://127.0.0.1:8765
 
-A fresh clone does not include the downloaded sources or trained model files. Restore and train with the commands in README.md before expecting live predictions.
+The trained model files are included under models/. A fresh clone does not include the downloaded source trees. Those sources are needed only to rebuild the split or the models.
 
 Submitted files:
 - Thanmay_Gopal_COSC329_Final_Report.pdf

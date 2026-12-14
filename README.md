@@ -25,7 +25,7 @@ Completed:
 - AST prediction with recovery for incomplete prefixes
 - Exact-match accuracy and mean Levenshtein distance for all 21 configurations
 - Saved models, result tables, and figures
-- Local editor with model switching, comparison, ghost text, Tab acceptance, and Escape dismissal
+- Local editor with model switching, comparison, ghost text, Tab acceptance, Escape dismissal, and extra choices from names already used in the current source
 - Unit tests and recorded live checks
 
 Partial:
@@ -42,7 +42,7 @@ Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. There is 
 - Internet access to restore the ten source repositories
 - Enough disk space for the source trees and the trained models. The local trained n-gram files are about 110 MB together.
 
-Dependencies are listed in `requirements.txt`: `rapidfuzz`, `pandas`, `matplotlib`, `tree-sitter`, and `tree-sitter-python`. The running parser uses the Python standard library. Tree-sitter is listed with the project requirements and is not the prediction parser.
+Pinned dependencies are in `requirements.txt`: `rapidfuzz==3.14.6` and `matplotlib==3.11.2`. The running parser uses the Python standard library. `rapidfuzz` is used by the edit-distance test. `matplotlib` is used to draw the result figures.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ python3.12 -m venv .venv
 
 Open http://127.0.0.1:8765.
 
-A fresh clone does not include `models/*.pkl` or the downloaded source trees. In that case, restore and train first, using the full reproduction steps below.
+The trained model files are included under `models/`. A fresh clone still does not include the downloaded source trees. Restore those sources only when the split or the models need to be rebuilt.
 
 ## Full reproduction
 
@@ -89,6 +89,20 @@ Evaluation writes `results/evaluation.csv`, `results/letter_character_accuracy.c
 
 Full n-gram evaluation and AST training take several minutes. Do not retrain merely to open the editor when the model files already exist.
 
+## Plan and where each part lives
+
+The original plan is in `docs/project-plan.md`. The finished work maps to that plan as follows.
+
+| Plan step | Where it is |
+| --- | --- |
+| Week 8: ten Python projects, documented sources, and a 70/30 split | `data/sources.md`, `scripts/restore_sources.py`, `src/prepare_dataset.py` |
+| Week 9: letter and word n-grams for n=1 through 10, with backoff | `src/letter_ngram.py`, `src/word_ngram.py`, `src/run_ngram_training.py` |
+| Week 11: accuracy and edit distance for every n | `src/evaluate_ngrams.py`, `src/metrics.py`, `results/evaluation.csv` |
+| Week 12: AST model with recovery for incomplete code | `src/ast_model.py`, `src/syntax_recovery.py`, `results/ast_evaluation.csv` |
+| Week 12: editor with the best model and one other model | `editor/server.py`, `editor/static/` |
+| Week 13: tables, figures, and the model comparison | `results/figures/`, `report/final_report.md` |
+| Week 14: tests, documentation, and the submission report | `tests/`, `docs/TESTING.md`, `FINAL_SUBMISSION/` |
+
 ## File structure
 
 ```text
@@ -113,7 +127,7 @@ src/predictor.py                  shared prediction and suggestion interface
 src/model_store.py                saves and loads predictors for the editor
 editor/server.py                  local editor server and prediction API
 editor/static/                    editor page, styles, and browser behavior
-models/                           trained artifacts after training; pickles are gitignored
+models/                           trained word, letter, and AST files used by the editor
 results/evaluation.csv            letter and word results for every n
 results/ast_evaluation.csv        AST result
 results/figures/                  accuracy, edit distance, coverage, comparison, backoff, recovery
@@ -140,7 +154,7 @@ presentation/                     slides and demonstration notes from the presen
 2. Leave the buffer empty. The word model shows ghost text `)`. The comparison strip shows the word, letter, and AST suggestions.
 3. Type `for item in ` with the trailing space. The word model shows `value`. The comparison strip shows `value`, `values`, and `result`.
 4. Switch the picker to `letter-ngram-n10`. The ghost text changes to `values`.
-5. Press Tab. The editor inserts only the suggestion and moves the caret to the end of the inserted text.
+5. Press Tab. The editor inserts only the suggestion and moves the caret to the end of the inserted text. The Suggestions list also shows names already used in the current source. Alt+1 through Alt+4, or a click, inserts one of those choices.
 6. Type `for item in ` again, wait for the suggestion, and press Escape. The ghost text disappears and the code stays the same.
 7. Type `if x ==` with no trailing space. The word model suggests `0` and the inspector shows backoff. The letter model can return an empty suggestion, which the comparison strip shows as `(empty)`.
 8. Switch to `ast-syntax`. The inspector shows the AST slot in the notes and the grammar recovery status. A lexical `true` is not the same as a successful grammar recovery.

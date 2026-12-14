@@ -230,6 +230,8 @@ I would like the editor to recognize variables that are already being used in th
 
 Overall, the models helped with some common parts of the function. They still missed names that depended on the code I had already written. Predicting from earlier patterns helped with short common tokens, and it was weaker when the next word depended on this function.
 
+Recorded checks on the same kind of prefix match those notes. After `for item `, both word n=10 and letter n=10 suggested `in`. After `return `, both suggested `self`. After `total +`, the letter model suggested `=` and the word model suggested `1`. On the held-out set, word n=10 accuracy is 0.311395 and letter n=10 accuracy is 0.243861. Those scores measure exact next-token matches. They do not measure whether a suggestion fits the names already used in the function being typed.
+
 ## 9. Discussion
 
 ### Why word n-grams perform better
@@ -270,7 +272,7 @@ Ten repositories are a small sample of Python code. The repositories differ in s
 
 ### Meaningful future improvements
 
-A larger and more varied set of repositories would reduce dependence on a few libraries. A separate validation split would let n be chosen without reading the test score. Interpolated n-grams or a documented smoothing method could combine short and long contexts instead of taking only the longest seen context. Better identifier handling could treat unseen names differently from unseen punctuation. Letter generation could stop earlier when a repeated pair starts to run on. Stronger recovery could parse more incomplete calls and headers. Combining token context with recovered syntax, and reranking candidates by grammatical compatibility, could use the syntax checks that currently only describe a prediction. Multiple suggestions, latency measurements, and accuracy by token category would show where the editor helps and where it does not.
+A larger and more varied set of repositories would reduce dependence on a few libraries. A separate validation split would let n be chosen without reading the test score. Interpolated n-grams or a documented smoothing method could combine short and long contexts instead of taking only the longest seen context. Better identifier handling could treat unseen names differently from unseen punctuation. Letter generation could stop earlier when a repeated pair starts to run on. Stronger recovery could parse more incomplete calls and headers. Combining token context with recovered syntax, and reranking candidates by grammatical compatibility, could use the syntax checks that currently only describe a prediction. Latency measurements and accuracy by token category would show where the editor helps and where it does not.
 
 ### Practical interpretation
 
@@ -278,7 +280,7 @@ Word n=10 is the most suitable current default for the editor. It has the highes
 
 ## 10. Limitations
 
-The main limitations are the small repository-level dataset, the difference between file share and token share, backoff without count smoothing, empty or overlong letter predictions, incomplete AST recovery, and diagnostic syntax checks that do not change the chosen token. The editor does not complete strings or comments, and it shows one suggestion at a time. Downloaded sources and trained models must be restored or rebuilt from a fresh clone. The personal comparison is written in section 8. It covers one function and two models.
+The main limitations are the small repository-level dataset, the difference between file share and token share, backoff without count smoothing, empty or overlong letter predictions, incomplete AST recovery, and diagnostic syntax checks that do not change the chosen token. The editor does not complete strings or comments. It keeps the model prediction as the first choice and can also offer names already used in the current source. The trained models are included with the submission, and the downloaded sources can be restored when a rebuild is needed. The personal comparison is written in section 8. It covers one function and two models.
 
 ## 11. Future work
 
