@@ -27,10 +27,7 @@ Completed:
 - Saved models, result tables, and figures
 - Local editor with model switching, comparison, ghost text, Tab acceptance, Escape dismissal, and extra choices from names already used in the current source
 - Unit tests and recorded live checks
-
-Partial:
-
-- The personal editor reflection for word n=10 and letter n=10 is in `docs/EDITOR_EXPERIENCE.md` and in report section 8.
+- Personal editor reflection for word n=10 and letter n=10 in `docs/EDITOR_EXPERIENCE.md` and report section 8
 
 Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. There is no currently failing unit test in the submitted suite.
 
