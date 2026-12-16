@@ -23,6 +23,6 @@ The same audit sample includes actual predictions and targets for all three fami
 
 ## Reproduction and artifact status
 
-The tracked CSVs and charts are full-run outputs. The data source trees and model pickles are excluded from Git. To rebuild from a fresh checkout, use Python 3.12, run `scripts/restore_sources.py`, then `src/prepare_dataset.py`, `src/run_ngram_training.py`, `src/evaluate_ngrams.py`, and `src/ast_model.py` in that order. The latter three commands retrain and overwrite the corresponding ignored models/result tables. Keep the full-run outputs separate from any sample-only audit.
+The tracked CSVs and charts are full-run outputs. Downloaded source trees are excluded from Git. The trained model files under `models/` are included so the editor can run without retraining. To rebuild from a fresh checkout, use Python 3.12, run `scripts/restore_sources.py`, then `src/prepare_dataset.py`, `src/run_ngram_training.py`, `src/evaluate_ngrams.py`, and `src/ast_model.py` in that order. Retraining overwrites the corresponding model files and result tables. Keep the full-run outputs separate from any sample-only audit.
 
-The release audit records which commands were run in the current environment and whether the 21-row run was reproduced there. `models/manifest.json` lists the word and letter models the editor loads. It is written by `src.evaluate_ngrams`, ignored by Git, and does not store file hashes. SHA-256 values for the evaluation files and model pickles are in `results/full_evaluation_manifest.json`.
+`models/manifest.json` lists the word and letter models the editor loads. SHA-256 values for the evaluation files and model pickles are in `results/full_evaluation_manifest.json`.
