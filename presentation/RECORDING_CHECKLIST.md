@@ -24,6 +24,6 @@ Presentation video due in December. Target length: about 4:45. Speaker: Thanmay 
 
 - [ ] Watch the whole video and check the name, audio, feature input and output, and one candid limitation.
 - [ ] Upload the video with public read access and test its link in a private browser window.
-- [ ] Submit the video URL on Canvas before 2:00 PM Pacific on December.
-- [ ] Complete 10 or more project reviews by December midnight.
-- [ ] Finish the project report and code submission by December at 11:59 PM.
+- [ ] Submit the video URL on Canvas before the course video deadline.
+- [ ] Complete 10 or more project reviews by the course peer-review deadline.
+- [ ] Finish the project report and code submission by the course report deadline.

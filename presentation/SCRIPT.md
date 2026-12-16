@@ -42,4 +42,4 @@ Here the word model backs off and suggests `0`. The letter model has no suggesti
 
 ## 4:15-4:45 · Limitations and close (slides 12-13)
 
-The models do not predict indentation or comments, and the repository split leaves a token imbalance. This is a small baseline, not a finished coding assistant. Word n-grams did best on exact token matches, while order five had the best edit distance. The final code and report are due December at 11:59 PM. Thank you.
+The models do not predict indentation or comments, and the repository split leaves a token imbalance. This is a small baseline, not a finished coding assistant. Word n-grams did best on exact token matches, while order five had the best edit distance. Thank you.
