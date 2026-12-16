@@ -29,7 +29,7 @@ Completed:
 - Unit tests and recorded live checks
 - Personal editor reflection for word n=10 and letter n=10 in report section 8
 
-Known limitations are listed below and in `docs/PROJECT_NOTES.md`. The unit tests in this repository pass.
+Bug status: no open blocking bugs. The unit suite has 81 tests and passes. Remaining issues are known model and dataset limits (backoff-only smoothing, letter empty/long tokens, frequent AST unparsed prefixes, no validation split). Those are listed under Known limitations below and in `docs/PROJECT_NOTES.md`.
 
 ## Requirements
 
@@ -144,8 +144,8 @@ presentation/ slides and demonstration notes from the presentation stage
 ## Main feature demonstration
 
 1. Start the editor and open http://127.0.0.1:8765.
-2. Leave the buffer empty. The word model shows ghost text `)`. The comparison strip shows the word, letter, and AST suggestions.
-3. Type `for item in ` with the trailing space. The word model shows `value`. The comparison strip shows `value`, `values`, and `result`.
+2. Clear the buffer and type `def add(`. The word model shows ghost text `)`. The comparison strip shows `)` from word, letter, and AST. This matches Figure 1 in the report.
+3. Clear the buffer and type `for item in ` with the trailing space. The word model shows `value`. The comparison strip shows `value`, `values`, and `result`. This matches Figure 2 in the report.
 4. Switch the picker to `letter-ngram-n10`. The ghost text changes to `values`.
 5. Press Tab. The editor inserts only the suggestion and moves the caret to the end of the inserted text. The Suggestions list also shows names already used in the current source. Alt+1 through Alt+4, or a click, inserts one of those choices.
 6. Type `for item in ` again, wait for the suggestion, and press Escape. The ghost text disappears and the code stays the same.
@@ -153,7 +153,7 @@ presentation/ slides and demonstration notes from the presentation stage
 8. Switch to `ast-syntax`. The inspector shows the AST slot in the notes and the grammar recovery status. A lexical `true` is not the same as a successful grammar recovery.
 9. Use Reset demo to restore the starter source.
 
-Screenshots from the browser check are in `docs/screenshots/`, including the AST suggestion on `for item in `.
+An empty buffer usually suggests `)` from the word model; that is expected unigram behavior, not a crash. Screenshots used in the report are `report/assets/editor-def-add.png` and `report/assets/editor-running-example.png`. Extra browser checks are in `docs/screenshots/`.
 
 ## Results
 

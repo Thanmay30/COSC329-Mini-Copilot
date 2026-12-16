@@ -17,6 +17,8 @@ Pair-project items that are out of scope here: five-fold cross-validation, a hyb
 
 Status: the dataset, all 21 scored models, saved model files, unit tests, local editor, and final report are in place. The unit suite has 81 tests and passes.
 
+Bug status: no open blocking bugs. Remaining gaps are the known limits in section 6 (backoff-only smoothing, letter empty/long tokens, high AST unparsed rate, no validation split), not unfinished required features.
+
 | Requirement | Evidence |
 |---|---|
 | Ten projects, pinned commits | `data/sources.md`, `scripts/restore_sources.py` |
