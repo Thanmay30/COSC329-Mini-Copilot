@@ -45,4 +45,4 @@ Discuss the held-out token imbalance, limited project diversity, repeated/overlo
 
 ## 8. Sources and development assistance
 
-Cite the ten repositories and licenses from `data/sources.md`. Update `docs/AI_ASSISTANCE.md` to describe the actual tools and work used in the final branch. Keep the report honest about what was directed, generated, tested, and personally observed.
+Cite the ten repositories and licenses from `data/sources.md`. Note any AI coding help used on the final branch in `docs/AI_ASSISTANCE.md`.

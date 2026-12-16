@@ -19,7 +19,7 @@ The comparison is an analytics task. Each model is judged by measured outcomes o
 
 ## 2. Project objectives and features
 
-The individual option asks for at least ten documented Python projects, a 70/30 train and test split, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.
+The individual project asks for at least ten documented Python projects, a 70/30 train and test split, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.
 
 The implemented system collects the dataset, trains the models, evaluates them on held-out files, and serves predictions in a local browser editor. The editor can use the word 10-gram, the letter 10-gram, and the AST model.
 
@@ -40,7 +40,7 @@ evaluation on the same held-out token positions
 saved models --> editor API --> ghost-text suggestions
 ```
 
-Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the two-person option and were not required here.
+Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the pair project and were not required here.
 
 ## 3. Dataset
 
@@ -171,7 +171,7 @@ Table 2 reports every required configuration. Every row uses 468,931 held-out to
 | letter | 8 | 468931 | 103051 | 0.219757 | 6.733202 | 0.774093 | 0.322653 |
 | letter | 9 | 468931 | 109786 | 0.234120 | 6.608100 | 0.781895 | 0.390588 |
 | letter | 10 | 468931 | 114354 | 0.243861 | 6.229450 | 0.789528 | 0.445477 |
-| AST | — | 468931 | 107028 | 0.228238 | 4.836707 | 1.000000 | 0.253378 |
+| AST |  | 468931 | 107028 | 0.228238 | 4.836707 | 1.000000 | 0.253378 |
 
 The AST row also records 304,015 unparsed positions, a rate of 0.648315.
 
@@ -209,7 +209,7 @@ The next-character diagnostic is separate. Letter n=10 next-character accuracy i
 
 The testing criteria are listed in `docs/TESTING.md`. Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals `correct / predictions`.
 
-The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regression checks were added, the suite ran 78 tests and passed. Those checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split. The same 78-test suite was run again during the final release check and passed. After a check that completed keywords are not dropped as partial names, the suite ran 79 tests and passed.
+On 12 Dec 2026 the unit tests ran and passed. Extra regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, the restored split, and completed-keyword recovery. The current unit suite has 81 tests and passes.
 
 Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.
 

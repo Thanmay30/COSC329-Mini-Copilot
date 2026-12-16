@@ -1,6 +1,6 @@
 # Known limitations
 
-These are limits of the submitted project. They belong in the final report.
+These are limits of the project. They belong in the final report.
 
 - The model does not predict indentation or comments. Those tokens are removed before counting.
 - The split is 884 training files and 364 testing files (70.83% / 29.17%). Training has 412,231 kept tokens and testing has 468,931. `rich` is held out and contributes a large share of the test tokens.
@@ -17,7 +17,7 @@ These are limits of the submitted project. They belong in the final report.
 - `syntax_ok` is a lexical check, but it does not prove that the resulting code is valid Python. `grammar_status` is a recovery parse of the prefix plus the proposed token. Neither flag replaces the predicted token.
 - `recovery_parse_succeeded` means recovery produced a tree. It does not mean the predicted token is the correct next token.
 - No separate validation split was used to choose n. The highest observed exact-match model on this test set is word n=10.
-- No cross-validation and no hybrid model. Those belong to the two-person option.
+- No cross-validation and no hybrid model. Those belong to the pair project.
 - Week 9 letter "word accuracy" is not comparable to word-model accuracy. It is kept in `results/week9-evaluation.txt` as a record of the earlier measurement.
 - Downloaded dataset trees are excluded from Git. The trained model files are included so the editor can run without retraining. The models can still be rebuilt from the pinned sources.
 - The editor keeps the model prediction as the first choice. Extra choices come from names already used in the current source. The saved models store the winning continuation only, so the extra choices are not second-ranked training tokens.

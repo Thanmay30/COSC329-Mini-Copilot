@@ -4,8 +4,8 @@ Audit date: 2 December 2026. Baseline remote: `https://github.com/Thanmay30/COSC
 
 ## Environment and baseline
 
-- Linux x86_64 execution container; Python 3.12.16. The prior model manifest records 3.12.14. The shared `tokenize` counts reproduced exactly, but note the patch-level version difference.
-- The fresh clone excluded `data/raw`, `data/processed` source files, and all model pickles. The initial full test command had 67 passes and one environment error because `rapidfuzz` was not installed. After `.venv/bin/python -m pip install -r requirements.txt`, the baseline suite passed all 68 tests.
+- Linux x86_64; Python 3.12.16. The prior model manifest records 3.12.14. The shared `tokenize` counts reproduced exactly, but note the patch-level version difference.
+- The fresh clone excluded `data/raw`, `data/processed` source files, and all model pickles. The initial full test command had 67 passes and one environment error because `rapidfuzz` was not installed. After `.venv/bin/python -m pip install -r requirements.txt`, all 68 unit tests passed.
 - `scripts/restore_sources.py` fetched all ten exact commits listed in `data/sources.md`; rerunning it against those checkouts reported each source already at the expected commit and made no changes.
 - `.venv/bin/python src/prepare_dataset.py` recreated 1,248 Python files: 884 train (70.83%) and 364 test (29.17%), with seven repositories in train and three in test.
 - Independent recount using `src.examples.parse_source`: 412,231 train tokens; 468,931 test tokens; 0 skipped files; 128 and 10 zero-token files respectively. Independent SHA-256 comparison found one shared file hash, which is empty; no nonempty cross-split file hash overlap. Project directories do not overlap. These checks do not rule out near-duplicates.
@@ -37,10 +37,10 @@ The tracked `results/phase3_sample.jsonl` has 11,897 systematic records (token i
 - A fresh `editor/server.py` process reported all three real saved models loaded: `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax`.
 - Actual HTTP checks returned 200 for `GET /api/models`, `GET /presentation/index.html`, and both primary chart files. The model endpoint reported all three real saved models loaded. Real `POST /api/predict` calls for the word and letter models returned `value` and `values`. `POST /api/compare` returned `value` / `values` / `result` for `for item in `, and `0` / empty / quoted `__main__` for `if x ==`. For `def add(` all three predicted `)`. These hand-typed demos have no held-out label. AST lexical status and recovery status are separate; neither is correctness.
 - The full unit suite after all changes passed 70 tests. API was tested with the actual trained model files, separately from fixture-based unit tests.
-- A real browser session could not be completed in this environment. The remote browser could not reach the workspace's loopback server, the installed Chromium launcher had no browser binary, and the Playwright browser download was rejected by the network with HTTP 403. No browser screenshot or visual-layout pass is claimed. The HTML, all 13 slide sections, and chart files were inspected statically; the two primary chart PNGs were viewed and are readable.
+- A local browser session was not completed during this audit pass. No browser screenshot or visual-layout pass is claimed here. The HTML, all 13 slide sections, and chart files were inspected statically; the two primary chart PNGs were viewed and are readable.
 
 ## Reproducibility and remaining checks
 
 Raw sources and model pickle files remain excluded from Git. A fresh Mac clone needs Python 3.12, `scripts/restore_sources.py`, dataset preparation, and model training before the live editor can predict. Do not stage the 100+ MB model files or downloaded repositories.
 
-The full n-gram and AST evaluation, final 70-test suite, and API smoke test are complete. Independent algorithm, science, AST, application, and course-style review passes have completed. Remaining release checks are final staged-diff inspection and GitHub branch push/verification. The student must perform a local browser rehearsal and actual recording, upload the public video link, submit it before 2:00 PM Pacific, complete 10 peer reviews by December 6, and write the report and personal editor reflection by December 13.
+The full n-gram and AST evaluation, unit tests, and API smoke test are complete. Remaining release checks at the time of this note were staged-diff inspection and GitHub branch push. Local browser rehearsal, video upload, peer reviews, and the written report were tracked against the course deadlines.

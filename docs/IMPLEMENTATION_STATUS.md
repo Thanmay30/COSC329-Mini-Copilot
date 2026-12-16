@@ -25,4 +25,4 @@ No failing unit test was present in the baseline run of 70 tests. The known limi
 
 ## Individual-option scope
 
-The individual project requires both n-gram families across orders 1–10, an AST model, common accuracy and edit-distance measures, interpretation, and comparison in an editor. Five-fold cross-validation, a hybrid, and five simultaneous suggestions belong to the two-person option.
+The individual project requires both n-gram families across orders 1-10, an AST model, common accuracy and edit-distance measures, interpretation, and comparison in an editor. Five-fold cross-validation, a hybrid, and five simultaneous suggestions belong to the pair project.

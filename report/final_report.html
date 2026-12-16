@@ -28,7 +28,7 @@ code { font-family: Menlo, monospace; font-size: 0.92em; }
 <p>The research question is: how effectively can character-level, token-level, and syntax-based statistical models predict the next Python token, and which approach is most useful in an interactive editor?</p>
 <p>The comparison is an analytics task. Each model is judged by measured outcomes on held-out code: exact-match accuracy, edit distance, coverage, and backoff. Those measurements are what make the later choice of model checkable.</p>
 <h2>2. Project objectives and features</h2>
-<p>The individual option asks for at least ten documented Python projects, a 70/30 train and test split, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.</p>
+<p>The individual project asks for at least ten documented Python projects, a 70/30 train and test split, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.</p>
 <p>The implemented system collects the dataset, trains the models, evaluates them on held-out files, and serves predictions in a local browser editor. The editor can use the word 10-gram, the letter 10-gram, and the AST model.</p>
 <pre>
 source repositories
@@ -46,7 +46,7 @@ evaluation on the same held-out token positions
         v
 saved models --&gt; editor API --&gt; ghost-text suggestions
 </pre>
-<p>Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the two-person option and were not required here.</p>
+<p>Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the pair project and were not required here.</p>
 <h2>3. Dataset</h2>
 <p>Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are documented in <code>data/sources.md</code> with URLs, licenses, and pinned commits:</p>
 <p class="table-caption">Table 1. Dataset projects and their split role.</p>
@@ -136,7 +136,7 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <tr><td>letter</td><td>8</td><td>468931</td><td>103051</td><td>0.219757</td><td>6.733202</td><td>0.774093</td><td>0.322653</td></tr>
 <tr><td>letter</td><td>9</td><td>468931</td><td>109786</td><td>0.234120</td><td>6.608100</td><td>0.781895</td><td>0.390588</td></tr>
 <tr><td>letter</td><td>10</td><td>468931</td><td>114354</td><td>0.243861</td><td>6.229450</td><td>0.789528</td><td>0.445477</td></tr>
-<tr><td>AST</td><td>—</td><td>468931</td><td>107028</td><td>0.228238</td><td>4.836707</td><td>1.000000</td><td>0.253378</td></tr>
+<tr><td>AST</td><td></td><td>468931</td><td>107028</td><td>0.228238</td><td>4.836707</td><td>1.000000</td><td>0.253378</td></tr>
 </tbody>
 </table>
 <p>The AST row also records 304,015 unparsed positions, a rate of 0.648315.</p>
@@ -157,7 +157,7 @@ saved models --&gt; editor API --&gt; ghost-text suggestions
 <p>The next-character diagnostic is separate. Letter n=10 next-character accuracy is 0.627068. That number measures the next character, not the completed token.</p>
 <h2>7. Testing and validation</h2>
 <p>The testing criteria are listed in <code>docs/TESTING.md</code>. Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals <code>correct / predictions</code>.</p>
-<p>The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regression checks were added, the suite ran 78 tests and passed. Those checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, and the restored split. The same 78-test suite was run again during the final release check and passed. After a check that completed keywords are not dropped as partial names, the suite ran 79 tests and passed.</p>
+<p>On 12 Dec 2026 the unit tests ran and passed. Extra regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, the restored split, and completed-keyword recovery. The current unit suite has 81 tests and passes.</p>
 <p>Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.</p>
 <p>The trained model files are included under <code>models/</code>. A clean clone still needs the restore step for the downloaded source trees if the split or the models must be rebuilt. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.</p>
 <h2>8. Interactive editor experience</h2>

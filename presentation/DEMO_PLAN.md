@@ -1,6 +1,6 @@
 # Live editor demonstration
 
-Target 90–105 seconds. The outputs below must be checked against a fresh editor process immediately before recording. They come from trained repository models, not a scripted preview.
+Target 90-105 seconds. The outputs below must be checked against a fresh editor process immediately before recording. They come from trained repository models, not a scripted preview.
 
 ## Start and check
 
