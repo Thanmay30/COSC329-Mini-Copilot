@@ -28,7 +28,7 @@ letter_ngram.py · word_ngram.py 0:55–1:40 Letter and word Count tables, n = 1
 
 ## Slide 7
 
-ast_model.py 0:55–1:40 AST · scored 2 Dec 2026 Syntax from the prefix. Same next token. What the model actually uses Last 60 lines. Close brackets. Add pass after a trailing colon. The guess is the most common next token for that slot, keyword, bracket, and previous token. A failed recovery still predicts. The grammar check does not replace the guess, and it is not the accuracy score. Token accuracy: 0.2282 Mean edit distance: 4.8367 Below word n=10 (0.3114). Recovery remained unparsed for 304,015 / 468,931 test positions (64.83%); the model still predicted. tree-sitter is listed in requirements and is not the parser for this project. Thanmay Gopal COSC 329 · UBC Okanagan ← → 7 / 13
+ast_model.py 0:55–1:40 AST · scored 2 Dec 2026 Syntax from the prefix. Same next token. What the model actually uses Last 60 lines. Close brackets. Add pass after a trailing colon. The guess is the most common next token for that slot, keyword, bracket, and previous token. A failed recovery still predicts. The grammar check does not replace the guess, and it is not the accuracy score. Token accuracy: 0.2282 Mean edit distance: 4.8367 Below word n=10 (0.3114). Recovery remained unparsed for 304,015 / 468,931 test positions (64.83%); the model still predicted. The parser for this project is the standard-library ast module. Tree-sitter is not used. Thanmay Gopal COSC 329 · UBC Okanagan ← → 7 / 13
 
 ## Slide 8
 
