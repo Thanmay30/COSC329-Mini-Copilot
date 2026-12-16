@@ -48,7 +48,7 @@ editor/ 2:30-4:15 Editor demonstration · API checked Type the prefix. Read the 
 
 ## Slide 12
 
-KNOWN_LIMITATIONS.md 4:15-4:45 Limitations What the project does not do. Indentation and comments are removed before counting, so they are not predicted. The test set is heavier in bytes because rich is held out. Backoff does not discount counts. Add-k smoothing is not a second system. Letter n=1 token accuracy is 0. The most common character is a space. Spelled tokens are capped at 80 characters. The AST window is the last 60 lines. That limit is also what the editor is designed to use. A guess that does not continue the characters already typed is shown and not inserted. No cross-validation and no hybrid model. Those are outside this individual project. Thanmay Gopal COSC 329 · UBC Okanagan ← → 12 / 13
+docs/PROJECT_NOTES.md 4:15-4:45 Limitations What the project does not do. Indentation and comments are removed before counting, so they are not predicted. The test set is heavier in bytes because rich is held out. Backoff does not discount counts. Add-k smoothing is not a second system. Letter n=1 token accuracy is 0. The most common character is a space. Spelled tokens are capped at 80 characters. The AST window is the last 60 lines. That limit is also what the editor is designed to use. A guess that does not continue the characters already typed is shown and not inserted. No cross-validation and no hybrid model. Those are outside this individual project. Thanmay Gopal COSC 329 · UBC Okanagan ← → 12 / 13
 
 ## Slide 13
 

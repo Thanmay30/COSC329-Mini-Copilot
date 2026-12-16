@@ -18,7 +18,7 @@ The project compares three families required by the assignment. Letter n-grams p
 
 The research question is: how effectively can character-level, token-level, and syntax-based statistical models predict the next Python token, and which approach is most useful in an interactive editor?
 
-The comparison is an analytics task. Each model is judged by measured outcomes on held-out code: exact-match accuracy, edit distance, coverage, and backoff. Those measurements are what make the later choice of model checkable.
+Each model is judged by measured outcomes on held-out code: exact-match accuracy, edit distance, coverage, and backoff. Those measurements are what make the later choice of model checkable.
 
 ## 2. Project objectives and features
 
@@ -228,7 +228,7 @@ Neither model was good at recognizing variable names. Both suggested `self` afte
 
 I would choose the word model because it gives suggestions more consistently and it had better overall accuracy. Higher accuracy did not mean every suggestion helped while I was writing. Some word suggestions were still not useful. The letter model sometimes gave no suggestion, so the editor stayed quiet until I typed the next part myself.
 
-I would like the editor to recognize variables that are already being used in the code. Having a few suggestions to choose from would also make the editor more useful.
+The editor can also list names already used in the current source as extra choices. That helped a little, but the main ghost text still came from the model first. After `return`, the model still preferred `self` over `total`, so I still had to ignore the ghost text and type the right name myself.
 
 Overall, the models helped with some common parts of the function. They still missed names that depended on the code I had already written. Predicting from earlier patterns helped with short common tokens, and it was weaker when the next word depended on this function.
 
@@ -306,7 +306,7 @@ The project built a small Python token predictor and compared letter n-grams, wo
 10. python-dotenv, BSD-3-Clause: https://github.com/theskumar/python-dotenv
 11. alive-progress, MIT: https://github.com/rsalmei/alive-progress
 12. Python `tokenize` and `ast` modules, used by the implementation.
-13. Development assistance: AI coding tools were used for drafting, debugging, and editing. The author set the requirements, checked the measured results against the evaluation scripts, and kept the personal editor comparison as an original write-up. The trained models were not replaced with a hosted language model.
+13. Development assistance: I used AI coding tools for drafting, debugging, and editing. I set the requirements, checked the measured results against the evaluation scripts, and wrote the personal editor comparison myself. The trained models were not replaced with a hosted language model.
 
 ## Appendix: reproduction outline
 

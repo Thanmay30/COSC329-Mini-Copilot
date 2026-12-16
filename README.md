@@ -1,6 +1,6 @@
 # COSC 329 Mini-Copilot
 
-**Thanmay Gopal · COSC 329 Learning Analytics · UBC Okanagan · individual project**
+**Thanmay Gopal, COSC 329 Learning Analytics, UBC Okanagan, individual project**
 
 Mini-Copilot is a small Python code completion project for COSC 329. It predicts the next kept token from the code already typed, using letter n-grams, word n-grams, and an AST model trained on open-source Python repositories.
 

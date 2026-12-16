@@ -8,13 +8,10 @@
  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
  "python": "3.12.16",
  "packages": {
- "rapidfuzz": "3.14.7",
- "pandas": "3.1.2",
- "matplotlib": "3.11.2",
- "numpy": "2.5.5",
- "tree-sitter": "0.27.0",
- "tree-sitter-python": "0.25.0"
- }
+ "rapidfuzz": "3.14.6",
+ "matplotlib": "3.11.2"
+ },
+ "runtime_note": "Editor and evaluation use the Python standard library plus requirements.txt. pandas and tree-sitter are not required."
  },
  "dataset": {
  "projects": 10,
@@ -86,6 +83,6 @@
  "Latency varies by environment and is not interpreted as a hardware-neutral performance claim.",
  "The 11897-row phase-3 sample is systematic and is not a random estimate."
  ],
- "model_pickles_tracked_by_git": false,
+ "model_pickles_tracked_by_git": true,
  "date_note": "AST scores were refreshed after completed keywords were kept during recovery. N-gram scores are unchanged."
 }
