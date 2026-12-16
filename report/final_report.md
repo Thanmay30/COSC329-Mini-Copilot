@@ -19,7 +19,7 @@ The comparison is an analytics task. Each model is judged by measured outcomes o
 
 ## 2. Project objectives and features
 
-The individual option asks for at least ten documented Python projects, a split near 70% training and 30% testing, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.
+The individual option asks for at least ten documented Python projects, a 70/30 train and test split, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.
 
 The implemented system collects the dataset, trains the models, evaluates them on held-out files, and serves predictions in a local browser editor. The editor can use the word 10-gram, the letter 10-gram, and the AST model.
 
@@ -63,7 +63,7 @@ Table 1 lists the dataset projects and their split role.
 
 `scripts/restore_sources.py` checks out those commits. `src/prepare_dataset.py` copies `.py` files and keeps each repository entirely in training or entirely in testing. The split is the seven-versus-three project assignment whose file count is closest to 70%.
 
-The restored split contains 1,248 Python files: 884 training files (70.83%) and 364 testing files (29.17%). The kept-token counts are 412,231 in training (46.78%) and 468,931 in testing (53.22%). The file percentages are therefore not token percentages. The test side has more tokens because the repositories differ in size, and `rich` is held out.
+The restored split contains 1,248 Python files: 884 training files (70.83%) and 364 testing files (29.17%). The kept-token counts are 412,231 in training (46.78%) and 468,931 in testing (53.22%). The test side has more tokens because the repositories differ in size, and `rich` is held out.
 
 A recount on 12 Dec 2026 confirmed those file and token counts, zero skipped files, and no overlapping project folders. One file hash is shared across the split, and the shared files are empty. That check does not rule out near-duplicates.
 
@@ -107,7 +107,7 @@ Prediction backs off from the full key to the key without the previous token, th
 
 Incomplete code is recovered before parsing. The recovery uses the last 60 lines of the prefix. It drops a trailing partial name, keeps a completed keyword, closes unclosed brackets, and adds an indented `pass` after a trailing colon. It then parses with the standard-library `ast` module. If that fails, it drops lines from the front of the window and tries again. If recovery still fails, the slot is `unparsed` and a prediction is still returned from the remaining features.
 
-`syntax_ok` is true when the tokenizer sees the proposed text as the next token. `grammar_status` first applies that lexical check, then tries to recover and parse the prefix plus the proposed token. The statuses are `no_prediction`, `not_a_lexical_token`, `recovery_parse_failed`, and `recovery_parse_succeeded`. These checks do not replace the predicted token. A successful recovery parse means a tree was produced. It does not mean the prediction is correct. A lexical success together with a failed recovery parse is not proof of valid Python grammar.
+`syntax_ok` is true when the tokenizer sees the proposed text as the next token, but it does not prove that the resulting code is valid Python. `grammar_status` first applies that lexical check, then tries to recover and parse the prefix plus the proposed token. The statuses are `no_prediction`, `not_a_lexical_token`, `recovery_parse_failed`, and `recovery_parse_succeeded`. These checks do not replace the predicted token. A successful recovery parse means a tree was produced, but it does not mean the prediction is correct.
 
 Example: `values = [1, 2` recovers as a `List`. Adding `]` succeeds recovery. Adding `)` fails recovery. `for item in ` currently remains `unparsed`, so a later suggestion on that prefix can be a lexical token even when recovery fails.
 
@@ -269,7 +269,7 @@ Coverage is not accuracy. The word models and the AST model produced a token for
 
 ### Experimental setup limitations
 
-Ten repositories are a small sample of Python code. The repositories differ in size, so the file split is not a token split. Held-out projects contain names that training never saw. Some files are empty, generated, or repetitive. The best n was read from the test results because there was no separate validation set. Exact-token accuracy ignores useful near misses except through the separate edit-distance metric. The personal coding notes in section 8 come from comparing word n=10 and letter n=10 on the same function. That comparison is one person's use of the editor. It is not a larger user study.
+Ten repositories are a small sample of Python code. The repositories differ in size, so the file share (70.83%/29.17%) and the token share (46.78%/53.22%) diverge. Held-out projects contain names that training never saw. Some files are empty, generated, or repetitive. The best n was read from the test results because there was no separate validation set. Exact-token accuracy ignores useful near misses except through the separate edit-distance metric. The personal coding notes in section 8 come from comparing word n=10 and letter n=10 on the same function. That comparison is one person's use of the editor. It is not a larger user study.
 
 ### Meaningful future improvements
 

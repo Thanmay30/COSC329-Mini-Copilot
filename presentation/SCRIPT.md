@@ -10,7 +10,7 @@ I'm Thanmay Gopal, and this is Mini-Copilot for COSC 329. I built a small Python
 
 ## 0:25–0:55 · Dataset (slides 3–4)
 
-I used ten public Python projects. The split holds out whole repositories: 884 training files and 364 test files, or 70.83 and 29.17 percent by file count. It is not balanced by tokens: the held-out rich project contributes about 52.6 percent of test tokens. That matters when interpreting the score.
+I used ten public Python projects. The split holds out whole repositories: 884 training files and 364 test files, or 70.83 and 29.17 percent by file count. The held-out rich project contributes about 52.6 percent of test tokens, which matters when interpreting the score.
 
 ## 0:55–1:40 · Models (slides 5–7)
 

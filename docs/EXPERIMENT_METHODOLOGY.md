@@ -25,7 +25,7 @@ Recounted on 1 Dec 2026 from `data/processed`:
 
 The split is by repository. No project directory appears on both sides. The only byte-identical files across the split are empty `__init__.py` files and one empty script. They carry no code.
 
-File count is near 70/30. Byte count is not. Training files are about 2.99 MB and test files are about 3.32 MB, because `rich` (project-04) is in the test set and contains large Unicode tables. Report both figures. Do not claim a 70/30 byte split.
+The file split is 884/364 (70.83%/29.17%). Training files are about 2.99 MB and test files are about 3.32 MB, because `rich` (project-04) is in the test set and contains large Unicode tables. Report both figures.
 
 Training logs show 756 non-empty token sequences and 758 non-empty character sequences out of 884 files. The gap is empty files and files with only comments. Those files are not errors. `week9-training.txt` reports zero tokenizer failures.
 

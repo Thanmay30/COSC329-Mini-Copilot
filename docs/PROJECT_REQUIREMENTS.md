@@ -7,7 +7,7 @@ The individual option requires ten documented code projects, an approximately 70
 | Requirement | Evidence in this repository | Status / caveat |
 |---|---|---|
 | Ten Python projects and sources | `data/sources.md`, pinned commits; `scripts/restore_sources.py` | Complete; downloaded trees are ignored by Git. |
-| 70/30 train/test | `src/prepare_dataset.py`, `data/processed/split-info.txt` | 884/364 files (70.83/29.17), separated by project. Token counts are 412,231/468,931, so this is not 70/30 by tokens. |
+| 70/30 train/test | `src/prepare_dataset.py`, `data/processed/split-info.txt` | 884/364 files (70.83%/29.17%), separated by project. Token counts are 412,231 training and 468,931 testing. |
 | Unseen context handling | `src/word_ngram.py`, `src/letter_ngram.py` | Longest-seen-context backoff; no add-k smoothing. |
 | Letter and word n=1–10 | `src/letter_ngram.py`, `src/word_ngram.py`, `results/evaluation.csv` | Twenty comparable full-token result rows. |
 | AST prediction and recovery | `src/ast_model.py`, `src/syntax_recovery.py` | Implemented; standard-library parser and recovery heuristics. Some prefixes remain unparsed. |

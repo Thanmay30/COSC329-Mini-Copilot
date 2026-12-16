@@ -13,7 +13,7 @@ The best observed exact-match result is word n=10 (31.1395%); the lowest mean ed
 
 ## Dataset split and caveats
 
-Ten pinned public repositories are documented in `data/sources.md`. The repository-level split is 884 train files and 364 test files (70.83/29.17). The recorded kept-token counts are 412,231 train and 468,931 test, so the token share is 46.8/53.2. `rich` contributes about 52.6% of the test tokens. The split separates projects, not token mass, and exact-hash checks do not rule out every near duplicate.
+Ten pinned public repositories are documented in `data/sources.md`. The repository-level split is 884 train files and 364 test files (70.83%/29.17%). The recorded kept-token counts are 412,231 train and 468,931 test (46.8%/53.2%). `rich` contributes about 52.6% of the test tokens. Exact-hash checks do not rule out every near duplicate.
 
 The word n=10 result reports 94.1173% backoff under the CSV definition: a shorter matched order than the available prefix could support. A separate histogram in `results/phase3_audit.json` gives 94.45995% below order 10 because its denominator also counts early-file positions where order 10 was impossible. Do not treat those percentages as interchangeable.
 
