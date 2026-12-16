@@ -1,5 +1,4 @@
 .venv/
-.cursor/
 .env
 COSC329-Mini-Copilot/
 __pycache__/

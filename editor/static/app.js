@@ -21,7 +21,7 @@ const modelOrder = document.getElementById("model-order");
 let requestSerial = 0;
 let predictTimer = 0;
 let lastSource = "";
-let lastthe editor tool = 0;
+let lastCaret = 0;
 
 const state = {
   models: [],
@@ -443,12 +443,12 @@ async function refresh(serial) {
   }
 }
 
-function onthe editor toolActivity() {
+function onCaretActivity() {
   const source = sourceEl.value;
   const cursor = cursorIndex();
-  if (source === lastSource && cursor === lastthe editor tool) return;
+  if (source === lastSource && cursor === lastCaret) return;
   lastSource = source;
-  lastthe editor tool = cursor;
+  lastCaret = cursor;
   state.dismissed = false;
   state.ghost = "";
   state.error = "";
@@ -472,7 +472,7 @@ function acceptChoice(insert) {
   const next = start + insert.length;
   sourceEl.selectionStart = sourceEl.selectionEnd = next;
   lastSource = sourceEl.value;
-  lastthe editor tool = next;
+  lastCaret = next;
   state.ghost = "";
   state.alternatives = [];
   state.dismissed = false;
@@ -490,7 +490,7 @@ function acceptGhost() {
   const next = start + insert.length;
   sourceEl.selectionStart = sourceEl.selectionEnd = next;
   lastSource = sourceEl.value;
-  lastthe editor tool = next;
+  lastCaret = next;
   state.ghost = "";
   state.dismissed = false;
   renderBackdrop();
@@ -512,7 +512,7 @@ async function loadDemo() {
     const end = data.source.length;
     sourceEl.selectionStart = sourceEl.selectionEnd = end;
     lastSource = data.source;
-    lastthe editor tool = end;
+    lastCaret = end;
     state.dismissed = false;
     state.ghost = "";
     state.suggestion = null;
@@ -549,13 +549,13 @@ async function loadModels() {
   }
 }
 
-sourceEl.addEventListener("input", onthe editor toolActivity);
-sourceEl.addEventListener("keyup", onthe editor toolActivity);
-sourceEl.addEventListener("click", onthe editor toolActivity);
+sourceEl.addEventListener("input", onCaretActivity);
+sourceEl.addEventListener("keyup", onCaretActivity);
+sourceEl.addEventListener("click", onCaretActivity);
 sourceEl.addEventListener("scroll", syncScroll);
 document.addEventListener("selectionchange", () => {
   if (document.activeElement !== sourceEl) return;
-  onthe editor toolActivity();
+  onCaretActivity();
 });
 sourceEl.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
