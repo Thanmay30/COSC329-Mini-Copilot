@@ -1,6 +1,6 @@
 # Mini-Copilot release audit
 
-Audit date: 2 December 2026. Baseline remote: `https://github.com/Thanmay30/COSC329-Mini-Copilot.git`. The release work began from remote `main` at `0734b593a27dfa907f1231b1bb279af6b3fcf9e2`, not the older `a398e33` commit mentioned in the handoff. The project was clean at baseline. Work is isolated on `work/mini-copilot-release-20261202`.
+Audit date: 2 December 2026. Baseline remote: `https://github.com/Thanmay30/COSC329-Mini-Copilot.git`. The release work began from remote `main` at `0734b593a27dfa907f1231b1bb279af6b3fcf9e2`. The project was clean at baseline. Work is isolated on `work/mini-copilot-release-20261202`.
 
 ## Environment and baseline
 

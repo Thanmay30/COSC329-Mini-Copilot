@@ -16,4 +16,4 @@ The individual option requires ten documented code projects, an approximately 70
 | Interactive editor with two or more models | `editor/`, `presentation/DEMO_PLAN.md` | Implemented. Fresh clone needs model artifacts rebuilt; browser verification status is in the release audit. |
 | Editor experience | `docs/EDITOR_EXPERIENCE.md` | Records developer-observed outputs and Thanmay's personal comparison of word n=10 and letter n=10. The personal notes are also in report section 8. |
 
-Presentation deadline: December 2, 2026 at 2:00 PM Pacific. Code and report deadline: December 13, 2026 at 11:59 PM Pacific. See the course brief supplied with the handoff for the visible rubric and lecture instructions.
+Presentation deadline: December 2, 2026 at 2:00 PM Pacific. Code and report deadline: December 13, 2026 at 11:59 PM Pacific. See the course project page for the visible rubric and lecture instructions.

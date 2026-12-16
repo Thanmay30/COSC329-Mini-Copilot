@@ -2,9 +2,9 @@
 
 **Thanmay Gopal · COSC 329 Learning Analytics · UBC Okanagan · individual project**
 
-Mini-Copilot predicts the next kept Python token from the code before the cursor. It was built for the individual option of the course project: a small coding assistant that compares traditional prediction methods rather than a hosted language model.
+Mini-Copilot is a small Python code completion project for COSC 329. It predicts the next kept token from the code already typed, using letter n-grams, word n-grams, and an AST model trained on open-source Python repositories.
 
-The research question is how well character-level, token-level, and syntax-based statistical models predict the next Python token, and which of those models is most useful in a small editor.
+The research question is how well those models predict the next Python token, and which one is most useful in a small editor.
 
 The three model families are:
 
@@ -19,7 +19,7 @@ Repository: https://github.com/Thanmay30/COSC329-Mini-Copilot
 Completed:
 
 - Ten documented Python projects, pinned commits, and a restore script
-- Repository-level train/test split near 70/30 by file count
+- Repository-level train/test split of 884/364 files (70.83%/29.17%)
 - Letter and word n-gram models for n = 1 through 10
 - Longest-seen-context backoff for unseen contexts
 - AST prediction with recovery for incomplete prefixes
@@ -29,7 +29,7 @@ Completed:
 - Unit tests and recorded live checks
 - Personal editor reflection for word n=10 and letter n=10 in `docs/EDITOR_EXPERIENCE.md` and report section 8
 
-Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. There is no currently failing unit test in the submitted suite.
+Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. The unit tests in this repository pass.
 
 ## Requirements
 
@@ -141,7 +141,6 @@ report/final_report.pdf           printable report
 report/Thanmay_Gopal_COSC329_Final_Report.pdf  named copy of the report PDF
 FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf  upload copy of the report PDF
 FINAL_SUBMISSION/submission_info.txt  submission note and start commands
-docs/archive/                     earlier development notes, kept for history
 presentation/                     slides and demonstration notes from the presentation stage
 ```
 
@@ -183,11 +182,12 @@ The test cases, expected behavior, data, and criteria are in `docs/TESTING.md`.
 
 ## Known limitations
 
-- The split is near 70/30 by files, not by tokens.
-- Backoff handles unseen contexts. The models do not use Laplace smoothing.
+- The split is 884 training files and 364 testing files (70.83% / 29.17%).
+- Backoff handles unseen contexts.
+- The models do not use Laplace smoothing.
 - Letter models can emit empty or overly long tokens.
 - AST recovery often fails on incomplete editor prefixes.
-- `syntax_ok` checks that the prediction is the next lexical token. It does not prove that the resulting code is valid Python.
+- `syntax_ok` checks that the prediction is the next lexical token, but it does not prove that the resulting code is valid Python.
 - The editor does not complete text inside strings or comments.
 - The best n was observed on the test set. There is no separate validation split.
 

@@ -22,4 +22,4 @@ The personal comparison of word n=10 and letter n=10 is recorded in `docs/EDITOR
 
 ## GitHub layout
 
-The public repository root is the project root. Downloaded sources and trained pickles stay out of Git and are restored or rebuilt with the README commands.
+The public repository root is the project root. Downloaded sources stay out of Git and are restored with the README commands. The trained model files are included under `models/`.

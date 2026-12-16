@@ -28,7 +28,7 @@ Report all 21 rows from `results/evaluation.csv` and `results/ast_evaluation.csv
 
 The phase-3 AST recovery sample is systematic (every 40th token index per file), not random. Its 7,504/11,897 unparsed count (63.1%) is a sample statistic; the current full count is 304,015/468,931 (64.8315%). Keep their denominators and evidence labels distinct.
 
-## 6. Editor experience — complete this yourself
+## 6. Editor experience
 
 Compare word n=10 and letter n=10 on the same short function or loop. Record one helpful suggestion, one miss or empty suggestion, whether Tab acceptance felt clear, and which model felt more useful and why. Keep observations separate from the numeric benchmark.
 

@@ -1,7 +1,8 @@
 # Mini-Copilot: Comparing Statistical and Syntax-Based Models for Python Code Prediction
 
 **Thanmay Gopal**  
-COSC 329 — Learning Analytics  
+COSC 329 Learning Analytics  
+
 University of British Columbia Okanagan  
 Individual project  
 December 2026
