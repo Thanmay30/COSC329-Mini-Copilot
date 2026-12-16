@@ -428,7 +428,7 @@ def build_suggestion(predictor, source, cursor):
 def public_demo(data):
     if not isinstance(data, dict) or not isinstance(data.get("source"), str):
         raise ValueError("editor/demo_reset.json must be an object with a string source")
-    # Suggestion fields in the file are ignored. The model has to produce them.
+    # Keep only source; ignore any suggestion fields in the demo file.
     return {"source": data["source"]}
 
 

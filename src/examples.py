@@ -1,4 +1,3 @@
-# shared token positions used by every model family
 # Shared prediction positions. Every model family is scored on these tokens.
 
 import io
@@ -6,7 +5,7 @@ import tokenize
 from dataclasses import dataclass
 from pathlib import Path
 
-# Must stay identical to src.word_ngram.SKIP_TYPES. tests/test_shared.py checks that.
+# Keep identical to src.word_ngram.SKIP_TYPES. tests/test_shared.py checks that.
 SKIP_TYPES = {
     tokenize.ENCODING,
     tokenize.COMMENT,
@@ -54,7 +53,7 @@ def parse_source(text):
     Strict parse for evaluation of a complete file.
     Returns None if tokenization raises, so a broken file is skipped rather than
     partially scored. Positions are ground truth for where a prediction happens.
-    The model must later be shown only text[:start], never the token itself.
+    Callers score using only text[:start].
     """
     if text is None:
         return None

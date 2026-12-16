@@ -1,5 +1,4 @@
-# shared prediction interface for evaluation and the editor
-# Editor code and evaluation code both stop at this interface.
+# Shared prediction interface for evaluation and the editor.
 
 import time
 from dataclasses import dataclass, replace

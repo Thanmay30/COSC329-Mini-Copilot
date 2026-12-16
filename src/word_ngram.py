@@ -92,7 +92,7 @@ def build_ngram_model(sequences, n):
 
 
 def most_common_item(counter):
-    # higher count wins. if counts tie, the token text decides, so the choice is stable
+    # Higher count wins. If counts tie, the token text decides, so the choice is stable.
     return max(counter.items(), key=lambda item: (item[1], item[0]))[0]
 
 

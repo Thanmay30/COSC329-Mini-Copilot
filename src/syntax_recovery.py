@@ -151,7 +151,6 @@ def _pass_suffix(source):
 def _prepare(source, tokens=None):
     """Apply the recovery edits. The cursor is the end of the real code, before closers and `pass`."""
     # No bracket and no colon means recovery cannot insert closers or `pass`.
-    # Skipping the tokenizer here does not change the recovered text.
     if tokens is None and "(" not in source and "[" not in source and "{" not in source and ":" not in source:
         trimmed = _drop_trailing_partial_name(source)
         return trimmed, len(trimmed)
@@ -330,9 +329,8 @@ def continuation_status(prefix, prediction):
     recovery_parse_failed: it is the next token, and the same recovery used for
     the AST slot still cannot parse the prefix plus that token.
     recovery_parse_succeeded: that recovery produced a tree. The program can
-    still be the wrong program. Success is not correctness. A trailing space is
-    added before recovery so the proposed token cannot be mistaken for a
-    partial identifier and silently removed by `_prepare`.
+    still be wrong. A trailing space is added before recovery so the proposed
+    token cannot be mistaken for a partial identifier and removed by `_prepare`.
     """
     if not prediction:
         return "no_prediction"

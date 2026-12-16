@@ -31,7 +31,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(continuation_status("a=", "="), "not_a_lexical_token")
         # A closing paren is the next token, and the def header still has no body.
         self.assertEqual(continuation_status("def add(", ")"), "recovery_parse_failed")
-        # x = 1 is a complete statement. Recovery parses it. That is not a claim that 1 was the intended value.
+        # `x = 1` parses; the status means recovery worked, not that `1` is correct.
         self.assertEqual(continuation_status("x = ", "1"), "recovery_parse_succeeded")
         # A proposed identifier must not be discarded as a partial editor token.
         self.assertEqual(continuation_status("x = foo ", "bar"), "recovery_parse_failed")
@@ -67,7 +67,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(_drop_trailing_partial_name("def f():\n try"), "def f():\n try")
         self.assertEqual(_drop_trailing_partial_name("if x:\n pass\nelse"), "if x:\n pass\nelse")
         self.assertEqual(_drop_trailing_partial_name("x = None"), "x = None")
-        # keeping try still leaves an incomplete header, so the slot stays unparsed
+        # Keeping try still leaves an incomplete header, so the slot stays unparsed.
         self.assertEqual(_state("def f():\n try").slot, "unparsed")
         self.assertEqual(_state("if x:\n pass\nelse").previous, "else")
 

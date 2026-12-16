@@ -1,6 +1,6 @@
 # AST next-token model.
 # The same kept Python token as the word n-grams, counted under a syntactic key.
-# Counts come only from prefixes. The argmax is never replaced when syntax_ok is false.
+# Counts come only from prefixes. syntax_ok is diagnostic and does not change the argmax.
 
 import os
 import pickle
@@ -187,7 +187,7 @@ class AstPredictor:
 
 
 def _syntax_ok(prefix, text):
-    """True when the tokenizer sees `text` as the next token. Not a rerank."""
+    """True when the tokenizer sees `text` as the next token."""
     if not text:
         return False
     base = tokenize_prefix(prefix)
