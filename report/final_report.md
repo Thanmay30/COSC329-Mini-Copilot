@@ -148,6 +148,10 @@ Figure 1. The editor after loading the trained models. On an empty buffer the wo
 
 Figure 2. After `def add(`, the word model suggests `)`, and the comparison strip shows the same closer from all three loaded models.
 
+![Editor running on for item in with word, letter, and AST suggestions](assets/editor-running-example.png)
+
+Figure 3. A live run of the editor on `for item in `. The word model suggests `value` as ghost text. The comparison strip shows `value` (word), `values` (letter), and `result` (AST).
+
 ## 6. Experimental results
 
 Table 2 reports every required configuration. Every row uses 468,931 held-out token positions.
@@ -180,27 +184,27 @@ The AST row also records 304,015 unparsed positions, a rate of 0.648315.
 
 ![Exact-token accuracy versus n](assets/accuracy_vs_n.png)
 
-Figure 3. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.
+Figure 4. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.
 
 ![Mean edit distance versus n](assets/edit_distance_vs_n.png)
 
-Figure 4. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.
+Figure 5. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.
 
 ![Comparison of selected models](assets/model_comparison.png)
 
-Figure 5. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.
+Figure 6. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.
 
 ![Prediction coverage versus n](assets/coverage_vs_n.png)
 
-Figure 6. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.
+Figure 7. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.
 
 ![Backoff rate versus n](assets/backoff_vs_n.png)
 
-Figure 7. Backoff becomes more common as n grows, especially for the word models.
+Figure 8. Backoff becomes more common as n grows, especially for the word models.
 
 ![AST parsed and unparsed positions](assets/ast_recovery.png)
 
-Figure 8. On the full test set, 164,916 positions recovered a slot and 304,015 remained unparsed.
+Figure 9. On the full test set, 164,916 positions recovered a slot and 304,015 remained unparsed.
 
 The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.8238%, below letter n=10 at 24.3861% and below the stronger word models.
 

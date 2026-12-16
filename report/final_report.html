@@ -102,6 +102,8 @@ saved models --&gt; editor API --&gt; ghost-text suggestions</pre>
 <p class="caption"><em>Figure 1. The editor after loading the trained models. On an empty buffer the word model suggests <code>)</code>, the letter model has no token, and the AST model suggests <code>import</code>.</em></p>
 <div class="figure"><img src="assets/editor-def-add.png" alt="Editor showing the word model suggestion after def add("></div>
 <p class="caption"><em>Figure 2. After <code>def add(</code>, the word model suggests <code>)</code>, and the comparison strip shows the same closer from all three loaded models.</em></p>
+<div class="figure"><img src="assets/editor-running-example.png" alt="Editor running on for item in with word, letter, and AST suggestions"></div>
+<p class="caption"><em>Figure 3. A live run of the editor on <code>for item in </code>. The word model suggests <code>value</code> as ghost text. The comparison strip shows <code>value</code> (word), <code>values</code> (letter), and <code>result</code> (AST).</em></p>
 <h2>6. Experimental results</h2>
 <p class="caption"><em>Table 2 reports every required configuration. Every row uses 468,931 held-out token positions.</em></p>
 <table>
@@ -131,17 +133,17 @@ saved models --&gt; editor API --&gt; ghost-text suggestions</pre>
 </tbody></table>
 <p>The AST row also records 304,015 unparsed positions, a rate of 0.648315.</p>
 <div class="figure"><img src="assets/accuracy_vs_n.png" alt="Exact-token accuracy versus n"></div>
-<p class="caption"><em>Figure 3. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.</em></p>
+<p class="caption"><em>Figure 4. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.</em></p>
 <div class="figure"><img src="assets/edit_distance_vs_n.png" alt="Mean edit distance versus n"></div>
-<p class="caption"><em>Figure 4. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.</em></p>
+<p class="caption"><em>Figure 5. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.</em></p>
 <div class="figure"><img src="assets/model_comparison.png" alt="Comparison of selected models"></div>
-<p class="caption"><em>Figure 5. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.</em></p>
+<p class="caption"><em>Figure 6. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.</em></p>
 <div class="figure"><img src="assets/coverage_vs_n.png" alt="Prediction coverage versus n"></div>
-<p class="caption"><em>Figure 6. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.</em></p>
+<p class="caption"><em>Figure 7. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.</em></p>
 <div class="figure"><img src="assets/backoff_vs_n.png" alt="Backoff rate versus n"></div>
-<p class="caption"><em>Figure 7. Backoff becomes more common as n grows, especially for the word models.</em></p>
+<p class="caption"><em>Figure 8. Backoff becomes more common as n grows, especially for the word models.</em></p>
 <div class="figure"><img src="assets/ast_recovery.png" alt="AST parsed and unparsed positions"></div>
-<p class="caption"><em>Figure 8. On the full test set, 164,916 positions recovered a slot and 304,015 remained unparsed.</em></p>
+<p class="caption"><em>Figure 9. On the full test set, 164,916 positions recovered a slot and 304,015 remained unparsed.</em></p>
 <p>The highest observed exact-match accuracy is word n=10 at 31.1395%. The lowest mean edit distance is word n=5 at 4.661888. Word n=10 is 0.56 percentage points above word n=5. Letter n=10 reaches 24.3861%. The AST model reaches 22.8238%, below letter n=10 at 24.3861% and below the stronger word models.</p>
 <p>Letter n=1 has zero complete-token accuracy and zero coverage. Letter n=2 has mean edit distance 23.859348, much larger than the neighboring orders.</p>
 <p>The next-character diagnostic is separate. Letter n=10 next-character accuracy is 0.627068. That number measures the next character, not the completed token.</p>
