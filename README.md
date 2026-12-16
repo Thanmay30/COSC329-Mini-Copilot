@@ -27,9 +27,9 @@ Completed:
 - Saved models, result tables, and figures
 - Local editor with model switching, comparison, ghost text, Tab acceptance, Escape dismissal, and extra choices from names already used in the current source
 - Unit tests and recorded live checks
-- Personal editor reflection for word n=10 and letter n=10 in `docs/EDITOR_EXPERIENCE.md` and report section 8
+- Personal editor reflection for word n=10 and letter n=10 in report section 8
 
-Known limitations are listed below and in `docs/KNOWN_LIMITATIONS.md`. The unit tests in this repository pass.
+Known limitations are listed below and in `docs/PROJECT_NOTES.md`. The unit tests in this repository pass.
 
 ## Requirements
 
@@ -88,7 +88,7 @@ Full n-gram evaluation and AST training take several minutes. Do not retrain mer
 
 ## Plan and where each part lives
 
-The original plan is in `docs/project-plan.md`. The finished work maps to that plan as follows.
+The finished work maps to the course weeks as follows. More detail is in `docs/PROJECT_NOTES.md`.
 
 | Plan step | Where it is |
 | --- | --- |
@@ -98,50 +98,47 @@ The original plan is in `docs/project-plan.md`. The finished work maps to that p
 | Week 12: AST model with recovery for incomplete code | `src/ast_model.py`, `src/syntax_recovery.py`, `results/ast_evaluation.csv` |
 | Week 12: editor with the best model and one other model | `editor/server.py`, `editor/static/` |
 | Week 13: tables, figures, and the model comparison | `results/figures/`, `report/final_report.md` |
-| Week 14: tests, documentation, and the submission report | `tests/`, `docs/TESTING.md`, `FINAL_SUBMISSION/` |
+| Week 14: tests, documentation, and the submission report | `tests/`, `docs/PROJECT_NOTES.md`, `FINAL_SUBMISSION/` |
 
 ## File structure
 
 ```text
-README.md                         project overview, setup, and demonstration
-requirements.txt                  Python dependencies
-data/sources.md                   dataset URLs, licenses, and commits
-data/README.md                    dataset layout and restore notes
-data/processed/split-info.txt     recorded file counts for the split
-scripts/restore_sources.py        restores the ten pinned repositories
-scripts/plot_model_comparison.py  draws comparison and coverage figures
-src/prepare_dataset.py            copies Python files into the train/test split
-src/word_ngram.py                 word n-gram counts, backoff, and prediction
-src/letter_ngram.py               letter n-gram counts and character prediction
-src/token_complete.py             turns character predictions into one token
-src/run_ngram_training.py         trains and saves the n-gram models
-src/evaluate_ngrams.py            scores letter and word models
-src/ast_model.py                  trains, saves, and scores the AST model
-src/syntax_recovery.py            recovers a syntax slot from an incomplete prefix
-src/examples.py                   shared token positions for evaluation
-src/metrics.py                    Levenshtein edit distance
-src/predictor.py                  shared prediction and suggestion interface
-src/model_store.py                saves and loads predictors for the editor
-editor/server.py                  local editor server and prediction API
-editor/static/                    editor page, styles, and browser behavior
-models/                           trained word, letter, and AST files used by the editor
-results/evaluation.csv            letter and word results for every n
-results/ast_evaluation.csv        AST result
-results/figures/                  accuracy, edit distance, coverage, comparison, backoff, recovery
-results/representative_predictions.md  example live and held-out predictions
-tests/                            unit, metric, recovery, dataset, and editor tests
-docs/TESTING.md                   test cases, criteria, and data
-docs/EDITOR_EXPERIENCE.md         editor observations and the personal comparison
-docs/KNOWN_LIMITATIONS.md         known limitations
-docs/AI_ASSISTANCE.md             assistance disclosure
-docs/REQUIREMENTS_CHECKLIST.md    requirement-to-evidence map
-report/README.md                  describes the report sources and PDF copies
-report/final_report.md            final project report
-report/final_report.pdf           printable report
-report/Thanmay_Gopal_COSC329_Final_Report.pdf  named copy of the report PDF
-FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf  upload copy of the report PDF
-FINAL_SUBMISSION/submission_info.txt  submission note and start commands
-presentation/                     slides and demonstration notes from the presentation stage
+README.md project overview, setup, and demonstration
+requirements.txt Python dependencies
+data/sources.md dataset URLs, licenses, and commits
+data/README.md dataset layout and restore notes
+data/processed/split-info.txt recorded file counts for the split
+scripts/restore_sources.py restores the ten pinned repositories
+scripts/plot_model_comparison.py draws comparison and coverage figures
+src/prepare_dataset.py copies Python files into the train/test split
+src/word_ngram.py word n-gram counts, backoff, and prediction
+src/letter_ngram.py letter n-gram counts and character prediction
+src/token_complete.py turns character predictions into one token
+src/run_ngram_training.py trains and saves the n-gram models
+src/evaluate_ngrams.py scores letter and word models
+src/ast_model.py trains, saves, and scores the AST model
+src/syntax_recovery.py recovers a syntax slot from an incomplete prefix
+src/examples.py shared token positions for evaluation
+src/metrics.py Levenshtein edit distance
+src/predictor.py shared prediction and suggestion interface
+src/model_store.py saves and loads predictors for the editor
+editor/server.py local editor server and prediction API
+editor/static/ editor page, styles, and browser behavior
+models/ trained word, letter, and AST files used by the editor
+results/evaluation.csv letter and word results for every n
+results/ast_evaluation.csv AST result
+results/figures/ accuracy, edit distance, coverage, comparison, backoff, recovery
+results/representative_predictions.md example live and held-out predictions
+tests/ unit, metric, recovery, dataset, and editor tests
+docs/PROJECT_NOTES.md requirements, methods, tests, editor notes, and limits
+docs/AI_ASSISTANCE.md assistance disclosure
+report/README.md describes the report sources and PDF copies
+report/final_report.md final project report
+report/final_report.pdf printable report
+report/Thanmay_Gopal_COSC329_Final_Report.pdf named copy of the report PDF
+FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf upload copy of the report PDF
+FINAL_SUBMISSION/submission_info.txt submission note and start commands
+presentation/ slides and demonstration notes from the presentation stage
 ```
 
 ## Main feature demonstration
@@ -156,7 +153,7 @@ presentation/                     slides and demonstration notes from the presen
 8. Switch to `ast-syntax`. The inspector shows the AST slot in the notes and the grammar recovery status. A lexical `true` is not the same as a successful grammar recovery.
 9. Use Reset demo to restore the starter source.
 
-Screenshots from the 12 Dec 2026 browser check are in `docs/screenshots/`, including the AST suggestion on `for item in `.
+Screenshots from the browser check are in `docs/screenshots/`, including the AST suggestion on `for item in `.
 
 ## Results
 
@@ -178,7 +175,7 @@ The full tables are in `results/evaluation.csv` and `results/ast_evaluation.csv`
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The test cases, expected behavior, data, and criteria are in `docs/TESTING.md`.
+The test cases, expected behavior, data, and criteria are summarized in `docs/PROJECT_NOTES.md`.
 
 ## Known limitations
 

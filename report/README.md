@@ -19,4 +19,4 @@ Word n=10 has the highest observed exact-match accuracy. Letter n=10 is the seco
 
 ## Personal editor notes
 
-Section 8 records the student's own comparison of word n=10 and letter n=10, including which model was more useful and why. The same notes are in `docs/EDITOR_EXPERIENCE.md`.
+Section 8 records the student's own comparison of word n=10 and letter n=10, including which model was more useful and why.

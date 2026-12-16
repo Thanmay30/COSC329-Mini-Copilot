@@ -4,7 +4,7 @@ These records are examples, not a replacement for the full-test metrics.
 
 ## Live editor prefixes
 
-The following values were returned by the trained models on 12 Dec 2026. They have no held-out label.
+The following values were returned by the trained models. They have no held-out label.
 
 | Prefix | Word n=10 | Letter n=10 | AST |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ The following values were returned by the trained models on 12 Dec 2026. They ha
 
 `results/phase3_sample.jsonl` stores 11,897 systematic held-out positions, taking token indices divisible by 40 in each test file. Each row includes the file, token index, expected token, word prediction, letter prediction, AST prediction, correctness, and edit distance.
 
-An independent recomputation on 12 Dec 2026 found no mismatch between the stored correctness flags or edit distances and a fresh calculation from the stored strings.
+An independent recomputation found no mismatch between the stored correctness flags or edit distances and a fresh calculation from the stored strings.
 
 On that sample:
 

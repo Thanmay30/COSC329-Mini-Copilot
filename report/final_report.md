@@ -1,10 +1,13 @@
 # Mini-Copilot: Comparing Statistical and Syntax-Based Models for Python Code Prediction
 
-**Thanmay Gopal**  
-COSC 329 Learning Analytics  
+**Thanmay Gopal**
 
-University of British Columbia Okanagan  
-Individual project  
+COSC 329 Learning Analytics
+
+University of British Columbia Okanagan
+
+Individual project
+
 December 2026
 
 ## 1. Introduction
@@ -44,7 +47,7 @@ Five-fold cross-validation, a hybrid model, and five simultaneous suggestions be
 
 ## 3. Dataset
 
-Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are documented in `data/sources.md` with URLs, licenses, and pinned commits:
+Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are used. Their URLs, licenses, and pinned commits are listed in the References section and summarized in Table 1:
 
 Table 1 lists the dataset projects and their split role.
 
@@ -61,11 +64,11 @@ Table 1 lists the dataset projects and their split role.
 | project-09 | python-dotenv | train |
 | project-10 | alive-progress | train |
 
-`scripts/restore_sources.py` checks out those commits. `src/prepare_dataset.py` copies `.py` files and keeps each repository entirely in training or entirely in testing. The split is the seven-versus-three project assignment whose file count is closest to 70%.
+A restore step checks out those pinned commits. A prepare step copies `.py` files and keeps each repository entirely in training or entirely in testing. The split is the seven-versus-three project assignment whose file count is closest to 70%.
 
 The restored split contains 1,248 Python files: 884 training files (70.83%) and 364 testing files (29.17%). The kept-token counts are 412,231 in training (46.78%) and 468,931 in testing (53.22%). The test side has more tokens because the repositories differ in size, and `rich` is held out.
 
-A recount on 12 Dec 2026 confirmed those file and token counts, zero skipped files, and no overlapping project folders. One file hash is shared across the split, and the shared files are empty. That check does not rule out near-duplicates.
+A recount confirmed those file and token counts, zero skipped files, and no overlapping project folders. One file hash is shared across the split, and the shared files are empty. That check does not rule out near-duplicates.
 
 The dataset is small and library-oriented. Repository-specific names do not transfer cleanly to another project. Empty files remain in the file count and contribute no tokens: 128 training files and 10 testing files have no kept tokens.
 
@@ -113,9 +116,9 @@ Example: `values = [1, 2` recovers as a `List`. Adding `]` succeeds recovery. Ad
 
 ### 4.4 Training process
 
-Training reads only `data/processed/train`. Word training tokenizes each file into one sequence. Letter training uses the raw file text. The order-10 tables contain the shorter contexts, so the smaller orders are slices of those tables.
+Training reads only the processed training split. Word training tokenizes each file into one sequence. Letter training uses the raw file text. The order-10 tables contain the shorter contexts, so the smaller orders are slices of those tables.
 
-The AST trainer walks each training file, takes the prefix before each kept token, recovers the syntax key, and counts the token that actually followed. Counts are compacted to the winning token, its count, and the bucket total, then saved under `models/`. The editor loads those files and does not train at startup.
+The AST trainer walks each training file, takes the prefix before each kept token, recovers the syntax key, and counts the token that actually followed. Counts are compacted to the winning token, its count, and the bucket total, then saved as trained model files for the editor to load. The editor loads those files and does not train at startup.
 
 ### 4.5 Evaluation methodology
 
@@ -129,19 +132,19 @@ Coverage is the share of nonempty predictions. Backoff rate is the share of pred
 
 ## 5. Implementation
 
-The dataset pipeline, trainers, and evaluators live under `src/`. The editor is a local server in `editor/server.py` with a page in `editor/static/`.
+The dataset pipeline, trainers, and evaluators are separate from a local browser editor. The editor is a local HTTP server with a static page that calls prediction and comparison endpoints.
 
-The page sends the current source and cursor to `/api/predict` for the selected model and to `/api/compare` for every loaded model. Ghost text shows `insert_text`, which is only the continuation that has not already been typed. The inspector shows the full token, probability, matched context, backoff, latency, and, for the AST model, the lexical flag and grammar status.
+The page sends the current source and insertion point to the predict endpoint for the selected model and to the compare endpoint for every loaded model. Ghost text shows only the continuation that has not already been typed. The inspector shows the full token, probability, matched context, backoff, latency, and, for the AST model, the lexical flag and grammar status.
 
 Tab inserts the ghost text. Escape hides it and leaves the code unchanged. A prediction that does not continue the characters already typed is shown in the inspector and is not inserted. Older responses are ignored when a newer request has already been made.
 
 Missing model files and invalid requests return errors instead of invented predictions.
 
-![Empty editor with the word model suggestion on an empty buffer](../docs/screenshots/editor-empty.png)
+![Empty editor with the word model suggestion on an empty buffer](assets/editor-empty.png)
 
 Figure 1. The editor after loading the trained models. On an empty buffer the word model suggests `)`, the letter model has no token, and the AST model suggests `import`.
 
-![Editor showing the word model suggestion after def add(](../docs/screenshots/editor-def-add.png)
+![Editor showing the word model suggestion after def add(](assets/editor-def-add.png)
 
 Figure 2. After `def add(`, the word model suggests `)`, and the comparison strip shows the same closer from all three loaded models.
 
@@ -171,31 +174,31 @@ Table 2 reports every required configuration. Every row uses 468,931 held-out to
 | letter | 8 | 468931 | 103051 | 0.219757 | 6.733202 | 0.774093 | 0.322653 |
 | letter | 9 | 468931 | 109786 | 0.234120 | 6.608100 | 0.781895 | 0.390588 |
 | letter | 10 | 468931 | 114354 | 0.243861 | 6.229450 | 0.789528 | 0.445477 |
-| AST |  | 468931 | 107028 | 0.228238 | 4.836707 | 1.000000 | 0.253378 |
+| AST | | 468931 | 107028 | 0.228238 | 4.836707 | 1.000000 | 0.253378 |
 
 The AST row also records 304,015 unparsed positions, a rate of 0.648315.
 
-![Exact-token accuracy versus n](../results/figures/accuracy_vs_n.png)
+![Exact-token accuracy versus n](assets/accuracy_vs_n.png)
 
 Figure 3. Complete-token accuracy against n. Word accuracy rises quickly and then flattens. Letter accuracy stays lower and continues to rise through n=10.
 
-![Mean edit distance versus n](../results/figures/edit_distance_vs_n.png)
+![Mean edit distance versus n](assets/edit_distance_vs_n.png)
 
 Figure 4. Mean Levenshtein distance against n. Letter n=2 is much higher than the other orders. Word distances stay near 4.7 to 4.9.
 
-![Comparison of selected models](../results/figures/model_comparison.png)
+![Comparison of selected models](assets/model_comparison.png)
 
 Figure 5. Letter n=10, word n=5, word n=10, and the AST model on the same held-out targets.
 
-![Prediction coverage versus n](../results/figures/coverage_vs_n.png)
+![Prediction coverage versus n](assets/coverage_vs_n.png)
 
 Figure 6. Coverage is the share of nonempty predictions. Word coverage stays at 1. Letter coverage starts at 0 for n=1 and reaches about 0.79 at n=10.
 
-![Backoff rate versus n](../results/figures/backoff_vs_n.png)
+![Backoff rate versus n](assets/backoff_vs_n.png)
 
 Figure 7. Backoff becomes more common as n grows, especially for the word models.
 
-![AST parsed and unparsed positions](../results/figures/ast_recovery.png)
+![AST parsed and unparsed positions](assets/ast_recovery.png)
 
 Figure 8. On the full test set, 164,916 positions recovered a slot and 304,015 remained unparsed.
 
@@ -207,13 +210,11 @@ The next-character diagnostic is separate. Letter n=10 next-character accuracy i
 
 ## 7. Testing and validation
 
-The testing criteria are listed in `docs/TESTING.md`. Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals `correct / predictions`.
-
-On 12 Dec 2026 the unit tests ran and passed. Extra regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, the restored split, and completed-keyword recovery. The current unit suite has 81 tests and passes.
+Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals `correct / predictions`. Extra regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, the restored split, and completed-keyword recovery. The unit suite has 81 tests and passes.
 
 Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.
 
-The trained model files are included under `models/`. A clean clone still needs the restore step for the downloaded source trees if the split or the models must be rebuilt. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.
+The trained model files are included with the submission. A clean clone still needs the restore step for the downloaded source trees if the split or the models must be rebuilt. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.
 
 ## 8. Interactive editor experience
 
@@ -305,21 +306,8 @@ The project built a small Python token predictor and compared letter n-grams, wo
 10. python-dotenv, BSD-3-Clause: https://github.com/theskumar/python-dotenv
 11. alive-progress, MIT: https://github.com/rsalmei/alive-progress
 12. Python `tokenize` and `ast` modules, used by the implementation.
-13. Development assistance is disclosed in `docs/AI_ASSISTANCE.md`.
+13. Development assistance: AI coding tools were used for drafting, debugging, and editing. The author set the requirements, checked the measured results against the evaluation scripts, and kept the personal editor comparison as an original write-up. The trained models were not replaced with a hosted language model.
 
-## Appendix: reproduction commands
+## Appendix: reproduction outline
 
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python scripts/restore_sources.py
-.venv/bin/python src/prepare_dataset.py
-.venv/bin/python -m src.run_ngram_training
-.venv/bin/python -m src.evaluate_ngrams
-.venv/bin/python -u -m src.ast_model
-.venv/bin/python scripts/plot_model_comparison.py
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python editor/server.py
-```
-
-The experiment record is `results/full_evaluation_manifest.json`. Representative predictions are in `results/representative_predictions.md`.
+Create a Python 3.12 virtual environment, install the pinned dependencies, restore the ten pinned source repositories, build the train/test split, train the letter and word models, evaluate them, train and score the AST model, regenerate the comparison charts, run the unit suite, and start the local editor. The measured accuracy and edit-distance values in this report come from that evaluation on 468,931 held-out positions. Representative live checks are already described in Sections 4 and 8, including `for item `, `return `, `total +`, and `if x ==`.

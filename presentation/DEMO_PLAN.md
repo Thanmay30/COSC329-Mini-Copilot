@@ -15,10 +15,10 @@ Confirm the terminal lists `word-ngram-n10`, `letter-ngram-n10`, and `ast-syntax
 ## Main sequence
 
 1. Click **Reset**. Click in the editor and type `for item in `, including the trailing space. Wait for the prediction. Read the ghost text and comparison rows.
-   - Checked through the real API on 2 Dec: word / letter / AST outputs are `value` / `values` / `result`. AST slot is `unparsed`; lexical tokenization accepts `result`, but recovery does not parse the candidate.
-   - This hand-typed prefix has no ground-truth label.
+ - Checked through the real API: word / letter / AST outputs are `value` / `values` / `result`. AST slot is `unparsed`; lexical tokenization accepts `result`, but recovery does not parse the candidate.
+ - This hand-typed prefix has no ground-truth label.
 2. Open the model picker, choose `letter-ngram-n10`, and point to the model name and first-character probability label. Press **Tab** once to accept `values` if that is the current insert text. If the UI does not show an insertable continuation, do not press Tab.
-3. Focus the editor, press **Command+A**, then **Delete**. Type `if x ==` with no space after `==`. Checked through the real API on 2 Dec: word n=10 suggests `0` after backoff, letter n=10 returns no token, and AST predicts a quoted `__main__` token. AST shows `syntax_ok: true` only because lexical tokenization accepts the token; its recovered slot is `unparsed` and grammar recovery fails. Describe `0` and `__main__` as weak guesses.
+3. Focus the editor, press **Command+A**, then **Delete**. Type `if x ==` with no space after `==`. Checked through the real API: word n=10 suggests `0` after backoff, letter n=10 returns no token, and AST predicts a quoted `__main__` token. AST shows `syntax_ok: true` only because lexical tokenization accepts the token; its recovered slot is `unparsed` and grammar recovery fails. Describe `0` and `__main__` as weak guesses.
 4. Optional if time remains: press **Command+A**, **Delete**, and type `def add(`. All three models suggest `)`. Say that this is an observed completion, not a correctness guarantee; the recovered slot remains `unparsed`.
 
 ## What to explain
@@ -35,8 +35,8 @@ If the page fails but the server is running with all three models loaded, show a
 
 ```bash
 curl -s -X POST http://127.0.0.1:8765/api/compare \
-  -H 'Content-Type: application/json' \
-  -d '{"source":"for item in "}' | python3 -m json.tool
+ -H 'Content-Type: application/json' \
+ -d '{"source":"for item in "}' | python3 -m json.tool
 ```
 
 This calls the live trained models; it is not a scripted display. Read only the suggestions the command returns. If the server or its models are unavailable, do not show a unit-test fixture or type expected outputs into the editor. Say plainly that the live model is unavailable in this take. Return to the slides and explain the recorded results with their provenance. Before recording, try the pinned restore/rebuild commands in `README.md`; model files are intentionally not tracked in Git.

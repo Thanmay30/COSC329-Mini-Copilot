@@ -1,6 +1,6 @@
 # Recording checklist
 
-Presentation video due 2 December 2026 at 2:00 PM Pacific. Target length: about 4:45. Speaker: Thanmay Gopal.
+Presentation video due in December. Target length: about 4:45. Speaker: Thanmay Gopal.
 
 ## Before recording
 
@@ -24,6 +24,6 @@ Presentation video due 2 December 2026 at 2:00 PM Pacific. Target length: about 
 
 - [ ] Watch the whole video and check the name, audio, feature input and output, and one candid limitation.
 - [ ] Upload the video with public read access and test its link in a private browser window.
-- [ ] Submit the video URL on Canvas before 2:00 PM Pacific on December 2.
-- [ ] Complete 10 or more project reviews by December 6 midnight.
-- [ ] Finish the project report and code submission by December 13 at 11:59 PM.
+- [ ] Submit the video URL on Canvas before 2:00 PM Pacific on December.
+- [ ] Complete 10 or more project reviews by December midnight.
+- [ ] Finish the project report and code submission by December at 11:59 PM.

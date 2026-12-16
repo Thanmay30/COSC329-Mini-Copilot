@@ -308,7 +308,7 @@ function renderChrome() {
   modelOrder.textContent = order;
   const bits = [];
   bits.push(state.pending ? "updating" : "ready");
-  bits.push("cursor " + cursorIndex());
+  bits.push("caret " + cursorIndex());
   if (state.error) bits.push("error");
   statusEl.textContent = bits.join(" · ");
 }

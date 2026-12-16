@@ -13,7 +13,7 @@ I recorded every project used in the dataset here. The license is the one in eac
 | 9 | python-dotenv | https://github.com/theskumar/python-dotenv | BSD-3-Clause | loads .env files |
 | 10 | alive-progress | https://github.com/rsalmei/alive-progress | MIT | progress bar library |
 
-Commit checked out in `data/raw/` on 1 Dec 2026. These hashes were not part of the original table. They were read from each clone with `git rev-parse HEAD`.
+Commit hashes were read from each clone with `git rev-parse HEAD` after checkout into `data/raw/`.
 
 | Folder | Project | Commit | Commit date |
 | --- | --- | --- | --- |

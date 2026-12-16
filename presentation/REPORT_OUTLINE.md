@@ -1,6 +1,6 @@
 # Final report outline
 
-Use this structure for the December 13 report. The result tables and code are already in the repository; write the methods in your own words and add your own editor observations. Do not describe the developer's scripted checks as a user study.
+Use this structure for the December report. The result tables and code are already in the repository; write the methods in your own words and add your own editor observations. Do not describe the developer's scripted checks as a user study.
 
 ## 1. Purpose and steps
 
@@ -34,10 +34,10 @@ Compare word n=10 and letter n=10 on the same short function or loop. Record one
 
 | Prefix you typed | Model | Output shown | Helpful, unhelpful, or absent? | Why? |
 |---|---|---|---|---|
-|  |  |  |  |  |
-|  |  |  |  |  |
+| | | | | |
+| | | | | |
 
-The developer-observed cases in `docs/EDITOR_EXPERIENCE.md` are examples for rehearsal, not personal experience to copy as your own.
+The developer-observed cases in the project notes are examples for rehearsal, not personal experience to copy as your own.
 
 ## 7. Limitations and future work
 

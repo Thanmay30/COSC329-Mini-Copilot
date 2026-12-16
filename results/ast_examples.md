@@ -28,10 +28,10 @@ import click
 
 
 class Config:
-    """The config in this example only holds aliases."""
+ """The config in this example only holds aliases."""
 
-    def __init__(self):
-        self
+ def __init__(self):
+ self
 ```
 
 ## 2. Inside a call
@@ -84,10 +84,10 @@ import click
 
 
 class Config:
-    """The config in this example only holds aliases."""
+ """The config in this example only holds aliases."""
 
-    def __init__(self):
-        self.
+ def __init__(self):
+ self.
 ```
 
 ## 4. Unparsed prefix
