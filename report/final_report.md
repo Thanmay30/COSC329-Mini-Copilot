@@ -212,7 +212,7 @@ The baseline suite on 12 Dec 2026 ran 70 tests and passed. After the extra regre
 
 Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.
 
-A clean clone still needs the restore and training steps because source trees and pickle files are not stored in Git. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.
+The trained model files are included under `models/`. A clean clone still needs the restore step for the downloaded source trees if the split or the models must be rebuilt. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.
 
 ## 8. Interactive editor experience
 
