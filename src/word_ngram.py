@@ -157,6 +157,59 @@ def predict_next_token(model, context_tokens):
     return text if text else None
 
 
+def vocabulary_from_model(model):
+    """Distinct tokens seen as unigram outcomes during training."""
+    unigram = model["tables"][0].get(())
+    if not unigram:
+        return set()
+    if isinstance(unigram, tuple):
+        # compact form is not used for the unigram table in this project
+        return set()
+    return set(unigram.keys())
+
+
+def add_k_probability(count, total, vocab_size, k=1.0):
+    """
+    Laplace / add-k probability for one outcome.
+
+    An unseen token uses count=0 and still receives mass k / (total + k * vocab_size).
+    This is the new-word smoothing path. Published Table 2 still uses MLE argmax with
+    backoff; add-k does not change the argmax among tokens that already have counts.
+    """
+    if k < 0:
+        raise ValueError("k must be non-negative")
+    if total < 0 or count < 0:
+        raise ValueError("count and total must be non-negative")
+    if vocab_size < 1:
+        raise ValueError("vocab_size must be at least 1")
+    return (count + k) / (total + k * vocab_size)
+
+
+def unseen_token_add_k_probability(model, context_tokens, k=1.0):
+    """
+    Probability mass assigned to a token that never appeared in training.
+
+    Uses the same backoff context that MLE would match, then applies add-k with
+    vocabulary size |V|+1 so the reserved unseen outcome is included.
+    """
+    guess = predict_next_token_detail(model, context_tokens)
+    if guess.order_used <= 0:
+        return None
+    order = model["n"]
+    length = guess.order_used - 1
+    if length == 0:
+        key = ()
+    else:
+        key = tuple(context_tokens[-length:])
+    bucket = model["tables"][length].get(key)
+    if not bucket:
+        return None
+    _, _, total = _winner_count_total(bucket)
+    vocab = vocabulary_from_model(model)
+    vocab_size = max(len(vocab) + 1, 1)
+    return add_k_probability(0, total, vocab_size, k=k)
+
+
 def context_count(model):
     # how many different histories of length n-1 were stored
     return len(model["tables"][model["n"] - 1])

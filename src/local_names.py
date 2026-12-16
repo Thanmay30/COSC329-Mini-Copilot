@@ -2,6 +2,8 @@
 
 import re
 
+from src.predictor import cursor_in_string_or_comment
+
 KEYWORDS = {
     "False", "None", "True", "and", "as", "assert", "async", "await", "break",
     "class", "continue", "def", "del", "elif", "else", "except", "finally",
@@ -55,6 +57,8 @@ def local_name_choices(source_prefix, partial, limit=3):
 
 def editor_choices(source_prefix, suggestion, limit=4):
     """Model suggestion first, then names already used in this source."""
+    if cursor_in_string_or_comment(source_prefix or ""):
+        return []
     choices = []
     seen = set()
     full = suggestion.full_token or ""

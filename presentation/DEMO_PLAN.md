@@ -39,7 +39,7 @@ curl -s -X POST http://127.0.0.1:8765/api/compare \
  -d '{"source":"for item in "}' | python3 -m json.tool
 ```
 
-This calls the live trained models; it is not a scripted display. Read only the suggestions the command returns. If the server or its models are unavailable, do not show a unit-test fixture or type expected outputs into the editor. Say plainly that the live model is unavailable in this take. Return to the slides and explain the recorded results with their provenance. Before recording, try the pinned restore/rebuild commands in `README.md`; model files are intentionally not tracked in Git.
+This calls the live trained models; it is not a scripted display. Read only the suggestions the command returns. If the server or its models are unavailable, do not show a unit-test fixture or type expected outputs into the editor. Say plainly that the live model is unavailable in this take. Return to the slides and explain the recorded results with their provenance. Before recording, try the pinned restore/rebuild commands in `README.md`. The trained model files are tracked under `models/` so the editor can start without retraining.
 
 ## Rehearsal observations
 

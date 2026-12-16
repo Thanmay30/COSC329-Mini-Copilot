@@ -15,7 +15,7 @@ Individual project scope:
 
 Pair-project items that are out of scope here: five-fold cross-validation, a hybrid model, and five simultaneous suggestions.
 
-Status: the dataset, all 21 scored models, saved model files, unit tests, local editor, and final report are in place. The unit suite has 81 tests and passes.
+Status: the dataset, all 21 scored models, saved model files, unit tests, local editor, and final report are in place. The unit suite has 83 tests and passes.
 
 Bug status: no open blocking bugs. Remaining gaps are the known limits in section 6 (backoff-only smoothing, letter empty/long tokens, high AST unparsed rate, no validation split), not unfinished required features.
 
@@ -29,7 +29,7 @@ Bug status: no open blocking bugs. Remaining gaps are the known limits in sectio
 | Accuracy and edit distance | Same held-out next-token target for all 21 rows |
 | Best model | Word n=10 on exact match (31.1395%) |
 | Editor comparison | Word n=10 and letter n=10 in the report |
-| Tests | `tests/`, 81 passing |
+| Tests | `tests/`, 83 passing |
 
 ## 2. Dataset and evaluation method
 
@@ -71,7 +71,7 @@ Personal comparison for the report used word n=10 and letter n=10 on one functio
 
 - Indentation and comments are not predicted
 - File share (70.83%/29.17%) and token share (46.78%/53.22%) diverge
-- Backoff only; no add-k or Laplace smoothing
+- Published tables use MLE with backoff; add-k mass for unseen tokens is implemented but does not change MLE winners among seen tokens
 - Letter n=1 can spell an empty token; letter n=2 can emit long repeated runs
 - AST recovery left 304,015 of 468,931 test positions unparsed (64.8315%)
 - `syntax_ok` is lexical only and does not prove valid Python

@@ -16,40 +16,21 @@ Code completion is useful because a programmer often knows the next construct be
 
 The project compares three families required by the assignment. Letter n-grams predict the next character and then spell one token. Word n-grams predict the next Python token from the previous tokens. The AST model predicts the next token from syntax features recovered from the current prefix. These methods were chosen because they can be trained on a small dataset, inspected, and compared with the same targets.
 
-The research question is: how effectively can character-level, token-level, and syntax-based statistical models predict the next Python token, and which approach is most useful in an interactive editor?
+The research question is: how effectively can character-level, token-level, and syntax-based statistical models predict the next Python token, and which approach is most useful in an interactive editor? On this test set, word n=10 had the highest exact-match accuracy (31.1395%).
 
-Each model is judged by measured outcomes on held-out code: exact-match accuracy, edit distance, coverage, and backoff. Those measurements are what make the later choice of model checkable.
+Each model is judged by exact-match accuracy, edit distance, coverage, and backoff on the same held-out tokens.
 
 ## 2. Project objectives and features
 
-The individual project asks for at least ten documented Python projects, a 70/30 train and test split, letter and word n-grams for n = 1 through 10, an AST predictor that can handle incomplete code, accuracy and edit-distance results for every configuration, a justified choice of the best model, and an editor comparison of that model with one other model.
+The individual option needs ten documented projects, a 70/30 split, letter and word n-grams for n = 1 through 10, an AST predictor with incomplete-code recovery, accuracy and edit distance for every configuration, a justified best model, and an editor comparison of that model with one other model.
 
-The implemented system collects the dataset, trains the models, evaluates them on held-out files, and serves predictions in a local browser editor. The editor can use the word 10-gram, the letter 10-gram, and the AST model.
+Pipeline: restore sources → repository-disjoint split → train letter, word, and AST models → score the same held-out tokens → load the saved models in a local browser editor.
 
-```text
-source repositories
-        |
-        v
-train/test split by repository
-        |
-        +--> letter n-grams, n=1..10
-        +--> word n-grams, n=1..10
-        +--> AST counts from recovered prefix features
-        |
-        v
-evaluation on the same held-out token positions
-        |
-        v
-saved models --> editor API --> ghost-text suggestions
-```
-
-Five-fold cross-validation, a hybrid model, and five simultaneous suggestions belong to the pair project and were not required here.
+Pair-only items (5-fold CV, hybrid model, top-5 suggestions) are out of scope here.
 
 ## 3. Dataset
 
-Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are used. Their URLs, licenses, and pinned commits are listed in the References section and summarized in Table 1:
-
-Table 1 lists the dataset projects and their split role.
+Python was chosen because the project is written in Python and the standard library can tokenize and parse it. Ten public repositories are used. URLs, licenses, and pinned commits are in `data/sources.md`. Table 1 summarizes the split roles.
 
 | Folder | Project | Role |
 | --- | --- | --- |
@@ -70,7 +51,7 @@ The restored split contains 1,248 Python files: 884 training files (70.83%) and 
 
 A recount confirmed those file and token counts, zero skipped files, and no overlapping project folders. One file hash is shared across the split, and the shared files are empty. That check does not rule out near-duplicates.
 
-The dataset is small and library-oriented. Repository-specific names do not transfer cleanly to another project. Empty files remain in the file count and contribute no tokens: 128 training files and 10 testing files have no kept tokens.
+The dataset is small and library-oriented. Repository-specific names do not transfer cleanly to another project. Files with no kept tokens still count in the file split: 128 training files and 10 testing files contribute zero tokens. Of those, 126 training files are zero-byte files; the rest tokenize but yield no kept tokens after comments and indentation are dropped.
 
 ## 4. Methodology
 
@@ -82,7 +63,7 @@ For order n, the model counts the next token after each observed context of leng
 
 The probability shown for a prediction is the winning count divided by the total count at the matched context. It is an empirical frequency, not a calibrated confidence.
 
-If the longer context was never seen, the model backs off to a shorter context and finally to the unigram. This is the smoothing used for unseen contexts. The implementation does not add Laplace or add-k mass to unseen tokens. Backoff can reuse a shorter history that occurred in training. It cannot invent an identifier that never appeared as a training token.
+If the longer context was never seen, the model backs off to a shorter context and finally to the unigram. Backoff is the smoothing used for unseen histories. For unseen words, the code also implements Laplace add-k probability mass for a reserved novel outcome (`src.word_ngram.add_k_probability` and `unseen_token_add_k_probability`). Published Table 2 still reports MLE argmax with backoff, because add-k does not change the winner among tokens that already have counts. A token that never appeared in training still cannot become an exact-match hit.
 
 Example: after `for item in`, an order-10 word model may match a shorter history such as the tokens ending in `in`, then choose the most common next token from that table.
 
@@ -98,19 +79,19 @@ Letter probabilities describe the first generated character only. They should no
 
 An abstract syntax tree represents the grammatical structure of a program. The AST model counts the next token under a syntax key built only from the prefix.
 
-The key uses:
+The syntax key uses five features together:
 
-- the recovered AST slot, such as `FunctionDef`, `Call`, `If`, `For`, or `unparsed`
-- the last keyword in the prefix
-- the innermost unclosed bracket
-- whether the prefix ends at a dot
-- the previous kept token
+1. recovered AST slot (`FunctionDef`, `Call`, `If`, `For`, `unparsed`, …)
+2. last keyword in the prefix
+3. innermost unclosed bracket
+4. whether the prefix ends at a dot
+5. previous kept token
 
-Prediction backs off from the full key to the key without the previous token, then to the previous token, then to the unigram.
+Prediction backs off from the full key to the key without the previous token, then to the previous token, then to the unigram. Ties use the same rule as the word model: higher count, then lexicographically greater token.
 
-Incomplete code is recovered before parsing. The recovery uses the last 60 lines of the prefix. It drops a trailing partial name, keeps a completed keyword, closes unclosed brackets, and adds an indented `pass` after a trailing colon. It then parses with the standard-library `ast` module. If that fails, it drops lines from the front of the window and tries again. If recovery still fails, the slot is `unparsed` and a prediction is still returned from the remaining features.
+Recovery is separate from the later candidate checks. Recovery uses the last 60 lines of the prefix: drop a trailing partial name, keep a completed keyword, close unclosed brackets, add indented `pass` after a trailing colon, then `ast.parse`. If that fails, leading lines are dropped and the parse is tried again. If recovery still fails, the slot is `unparsed` and a prediction is still returned from the remaining features.
 
-`syntax_ok` is true when the tokenizer sees the proposed text as the next token, but it does not prove that the resulting code is valid Python. `grammar_status` first applies that lexical check, then tries to recover and parse the prefix plus the proposed token. The statuses are `no_prediction`, `not_a_lexical_token`, `recovery_parse_failed`, and `recovery_parse_succeeded`. These checks do not replace the predicted token. A successful recovery parse means a tree was produced, but it does not mean the prediction is correct.
+After a token is chosen, two diagnostics describe it without replacing it. `syntax_ok` is true when the tokenizer sees the proposed text as the next lexical token, but that does not prove the resulting code is valid Python. `grammar_status` then tries to recover and parse the prefix plus the proposed token (`no_prediction`, `not_a_lexical_token`, `recovery_parse_failed`, `recovery_parse_succeeded`).
 
 Example: `values = [1, 2` recovers as a `List`. Adding `]` succeeds recovery. Adding `)` fails recovery. `for item in ` currently remains `unparsed`, so a later suggestion on that prefix can be a lexical token even when recovery fails.
 
@@ -210,29 +191,21 @@ The next-character diagnostic is separate. Letter n=10 next-character accuracy i
 
 ## 7. Testing and validation
 
-Unit tests check tokenization, counts, backoff, edit distance, recovery, and editor API behavior. A restored-split test checks file counts, project separation, and nonempty hash separation. Metric checks confirm the stored accuracy equals `correct / predictions`. Extra regression checks cover the assignment edit-distance examples, letter n=1 empty completion, letter n=2 repeated generation, recovered slots, candidate compliance, the restored split, and completed-keyword recovery. The unit suite has 81 tests and passes.
+Criteria: unit assertions must pass; restored-split counts must match `data/processed/split-info.txt`; stored accuracy must equal `correct / predictions`; live API prefixes in Section 8 must match the loaded models.
 
-Live API checks loaded the three trained models and reproduced the documented prefixes. Browser checks confirmed ghost text, model switching, Tab acceptance, Escape dismissal, empty suggestions, reset, and settlement after rapid switching.
+The suite in `tests/` covers tokenization, counts, backoff, add-k mass for unseen tokens, edit distance, recovery, editor API behavior, string/comment quiet mode, and restored-split separation. After `scripts/restore_sources.py` and `src/prepare_dataset.py`, the suite has 83 tests and passes. Quick start can skip restore when `models/` already contains the shipped pickles; rebuild still needs the source trees.
 
-The trained model files are included with the submission. A clean clone still needs the restore step for the downloaded source trees if the split or the models must be rebuilt. Passing unit tests does not establish predictive accuracy. Accuracy is the measured experimental result.
+Live checks used the real server. Tab acceptance requires the editor textarea to be focused (not the model picker). Alternatives clear while a refresh is pending so an old Alt+1 choice cannot insert a stale suffix. Passing unit tests does not establish predictive accuracy; accuracy is the measured experimental result in Table 2.
 
 ## 8. Interactive editor experience
 
-I wanted to see how useful the two models would actually be when writing a normal Python function. I compared word n=10 and letter n=10 on the same function.
+I compared word n=10 and letter n=10 while writing one summing function in the local editor. Exact prefixes below use a trailing space where it matters.
 
-The word model gave suggestions more often. It usually had a prediction while I was typing. Both models were good at some common parts of the code. Both suggested `in` after `for item`, and they could finish that word after I typed just the letter `i`. Some word suggestions still did not fit the function I was writing.
+After `for item ` (space), both models suggested `in`. After typing `i`, Tab inserted only the missing `n`. After `total +`, the letter model suggested `=` (useful for `+=`) while the word model suggested `1`. After `return ` (space), both models suggested `self` even though the name I needed was `total`.
 
-The letter model builds a token one character at a time. It was better in one case, because it suggested `=` after `total +`. There were several points where it gave no suggestion at all. Tab was useful because it only added the missing letters. Both models were fast enough in the recorded tests that speed did not seem to be a major issue.
+The ghost text always comes from the selected model. The Suggestions list can also show names already used in the current source (for example `total` as a used-name choice). That list is separate from the ghost text, so accepting the main suggestion still inserted `self` unless I picked the local name instead.
 
-Neither model was good at recognizing variable names. Both suggested `self` after `return` even though the variable needed was `total`. A common part such as `in` was useful while typing. A wrong name was less useful, because I still had to ignore it and type `total` myself. More suggestions did not always make coding easier.
-
-I would choose the word model because it gives suggestions more consistently and it had better overall accuracy. Higher accuracy did not mean every suggestion helped while I was writing. Some word suggestions were still not useful. The letter model sometimes gave no suggestion, so the editor stayed quiet until I typed the next part myself.
-
-The editor can also list names already used in the current source as extra choices. That helped a little, but the main ghost text still came from the model first. After `return`, the model still preferred `self` over `total`, so I still had to ignore the ghost text and type the right name myself.
-
-Overall, the models helped with some common parts of the function. They still missed names that depended on the code I had already written. Predicting from earlier patterns helped with short common tokens, and it was weaker when the next word depended on this function.
-
-Recorded checks on the same kind of prefix match those notes. After `for item `, both word n=10 and letter n=10 suggested `in`. After `return `, both suggested `self`. After `total +`, the letter model suggested `=` and the word model suggested `1`. On the held-out set, word n=10 accuracy is 0.311395 and letter n=10 accuracy is 0.243861. Those scores measure exact next-token matches. They do not measure whether a suggestion fits the names already used in the function being typed.
+I prefer the word model for everyday typing because it suggested more often and it has higher held-out exact-match accuracy (0.311395 vs 0.243861 for letter n=10). The letter model was quieter and sometimes empty, but it won on the `+=` case. Exact-match scores do not measure whether a suggestion fits the names already defined in the function.
 
 ## 9. Discussion
 
@@ -260,9 +233,13 @@ Letter n=2 can continue a short repeated pair. The systematic sample records gue
 
 ### AST performance
 
-Syntax features could help because the next token often depends on the surrounding construct. A call often continues with an argument or a closer. A function body often continues a statement. The implemented model does use recovered slots when recovery succeeds. Changing the prefix can change the slot and the prediction. Displaying a slot alone would not prove that the feature helped; the held-out scores are the comparison.
+Syntax features could help because the next token often depends on the surrounding construct. On the full test set, AST exact-match accuracy is 0.228238, below word n=10 at 0.311395.
 
-The AST model scored below the strongest word models. Recovery failed on 64.8315% of test positions, so many predictions fell back to weaker features. On the systematic sample, parsed or recovered positions had AST exact-match rate 0.240155, and unparsed positions had rate 0.183635. Parsed contexts were better on that sample, and they were still not as accurate as the full-test word n=10 result. Sparse structural keys, the 60-line window, and heuristic recovery are all plausible limits. The unparsed rate shows a parsing difficulty. It does not by itself prove that parsing failure is the only reason for the lower accuracy.
+Recovery failure and AST feature backoff are different events. Recovery left 304,015 of 468,931 positions unparsed (64.8315%). Separately, the AST backoff rate is 0.253378, which counts shorter feature keys, not failed parses.
+
+On the systematic sample of 11,897 positions, recovered prefixes had AST accuracy 0.240155 and word n=10 accuracy 0.250398 on those same recovered rows. Unparsed prefixes had AST accuracy 0.183635 and word n=10 accuracy 0.307702. Word n=10 still leads AST when both are scored on the recovered subset alone, so the gap is not only from comparing recovered AST rows to the full-test word score. Sparse keys, the 60-line window, and heuristic recovery remain plausible limits. These figures show an association; they do not prove how much a different parser would help.
+
+A claim that n above 10 would keep helping is only a hypothesis here. The word backoff rate is already 94.1173% at n=10, so longer exact contexts are rarely used.
 
 ### Model coverage
 
@@ -272,42 +249,54 @@ Coverage is not accuracy. The word models and the AST model produced a token for
 
 Ten repositories are a small sample of Python code. The repositories differ in size, so the file share (70.83%/29.17%) and the token share (46.78%/53.22%) diverge. Held-out projects contain names that training never saw. Some files are empty, generated, or repetitive. The best n was read from the test results because there was no separate validation set. Exact-token accuracy ignores useful near misses except through the separate edit-distance metric. The personal coding notes in section 8 come from comparing word n=10 and letter n=10 on the same function. That comparison is one person's use of the editor. It is not a larger user study.
 
-### Meaningful future improvements
-
-A larger and more varied set of repositories would reduce dependence on a few libraries. A separate validation split would let n be chosen without reading the test score. Interpolated n-grams or a documented smoothing method could combine short and long contexts instead of taking only the longest seen context. Better identifier handling could treat unseen names differently from unseen punctuation. Letter generation could stop earlier when a repeated pair starts to run on. Stronger recovery could parse more incomplete calls and headers. Combining token context with recovered syntax, and reranking candidates by grammatical compatibility, could use the syntax checks that currently only describe a prediction. Latency measurements and accuracy by token category would show where the editor helps and where it does not.
-
 ### Practical interpretation
 
-Word n=10 is the most suitable current default for the editor. It has the highest observed exact-match accuracy, complete coverage, and low latency in the live checks. Word n=5 is close in accuracy and slightly better in mean edit distance, so it remains a reasonable alternative. Letter n=10 is useful as the second model because it shows a different kind of prediction, but it is less reliable for complete tokens. The AST model adds syntax information and still scores lower on this test set. The highest exact-match model on these held-out repositories is not automatically the best model for every user or every codebase.
+Word n=10 is the default for the editor because it has the highest exact-match accuracy and complete coverage. Word n=5 is close and slightly better on mean edit distance. Letter n=10 is the second interactive model. The AST model adds syntax information and still scores lower on this test set.
 
 ## 10. Limitations
 
-The main limitations are the small repository-level dataset, the difference between file share and token share, backoff without count smoothing, empty or overlong letter predictions, incomplete AST recovery, and diagnostic syntax checks that do not change the chosen token. The editor does not complete strings or comments. It keeps the model prediction as the first choice and can also offer names already used in the current source. The trained models are included with the submission, and the downloaded sources can be restored when a rebuild is needed. The personal comparison is written in section 8. It covers one function and two models.
+The main limits are the small repository-level dataset, file share versus token share, MLE table results that do not promote novel tokens to exact matches, empty or overlong letter predictions, incomplete AST recovery, and diagnostic syntax checks that do not change the chosen token. The editor does not complete strings or comments. There is no separate validation split for choosing n.
 
 ## 11. Future work
 
-The most direct improvements are more repositories, a validation split, interpolated contexts, earlier stopping for runaway letter generation, stronger incomplete-code recovery, and a syntax-aware reranker that still reports when recovery is indeterminate. Accuracy by token category would show whether keywords, names, and punctuation behave differently. A short controlled editor study would measure usefulness more directly than exact-match accuracy alone.
+Useful next steps are more repositories, a validation split, earlier stopping for runaway letter generation, stronger incomplete-code recovery, and scoring accuracy by token category (names versus operators).
 
 ## 12. Conclusion
 
-The project built a small Python token predictor and compared letter n-grams, word n-grams, and an AST model on the same held-out targets. Word n=10 had the highest observed exact-match accuracy, 31.1395%. Word n=5 had the lowest mean edit distance. The AST model recovered syntax for some prefixes and remained unparsed on 64.8315% of test positions. The editor demonstrates the word model, the letter model, and the AST model with ghost text and model switching. The main limitation is that a small statistical model still misses most exact next tokens, and incomplete code is often hard to parse. The experiment shows that token context is the strongest of the three approaches on this dataset, and that a higher order helps less once backoff is already common.
+Word n=10 reached 31.1395% exact-match accuracy versus 30.5798% for word n=5, a gain of 0.56 points with a slightly higher mean edit distance. That tradeoff is why the editor defaults to word n=10. The same editor still missed local names such as `total` after `return `, where both n-gram models preferred `self`. Token context beat letter spelling and AST features on this dataset, and raising n helped less once backoff was already common.
 
 ## 13. References
 
 1. Course project description: https://cmps-people.ok.ubc.ca/bowenhui/analytics/project.html
-2. requests, Apache-2.0: https://github.com/psf/requests
-3. flask, BSD-3-Clause: https://github.com/pallets/flask
-4. click, BSD-3-Clause: https://github.com/pallets/click
-5. rich, MIT: https://github.com/Textualize/rich
-6. typer, MIT: https://github.com/fastapi/typer
-7. httpx, BSD-3-Clause: https://github.com/encode/httpx
-8. attrs, MIT: https://github.com/python-attrs/attrs
-9. schedule, MIT: https://github.com/dbader/schedule
-10. python-dotenv, BSD-3-Clause: https://github.com/theskumar/python-dotenv
-11. alive-progress, MIT: https://github.com/rsalmei/alive-progress
-12. Python `tokenize` and `ast` modules, used by the implementation.
-13. Development assistance: I used AI coding tools for drafting, debugging, and editing. I set the requirements, checked the measured results against the evaluation scripts, and wrote the personal editor comparison myself. The trained models were not replaced with a hosted language model.
+2. Dataset pins (URLs, licenses, commits): `data/sources.md` in this repository
+3. requests (Apache-2.0): https://github.com/psf/requests
+4. flask (BSD-3-Clause): https://github.com/pallets/flask
+5. click (BSD-3-Clause): https://github.com/pallets/click
+6. rich (MIT): https://github.com/Textualize/rich
+7. typer (MIT): https://github.com/fastapi/typer
+8. httpx (BSD-3-Clause): https://github.com/encode/httpx
+9. attrs (MIT): https://github.com/python-attrs/attrs
+10. schedule (MIT): https://github.com/dbader/schedule
+11. python-dotenv (BSD-3-Clause): https://github.com/theskumar/python-dotenv
+12. alive-progress (MIT): https://github.com/rsalmei/alive-progress
+13. Python `tokenize` and `ast` modules
+14. Development assistance: I used AI coding tools for drafting documentation and the report, debugging the n-gram evaluator, AST recovery, and editor, and extending tests. I chose the requirements, checked measured scores against the evaluation scripts and CSVs, and wrote the Section 8 editor comparison myself. The trained models were not replaced with a hosted language model. Details are in `docs/AI_ASSISTANCE.md`.
 
-## Appendix: reproduction outline
+## Appendix: reproduction commands
 
-Create a Python 3.12 virtual environment, install the pinned dependencies, restore the ten pinned source repositories, build the train/test split, train the letter and word models, evaluate them, train and score the AST model, regenerate the comparison charts, run the unit suite, and start the local editor. The measured accuracy and edit-distance values in this report come from that evaluation on 468,931 held-out positions. Representative live checks are already described in Sections 4 and 8, including `for item `, `return `, `total +`, and `if x ==`.
+Expected counts after restore and prepare: 884 train files, 364 test files, 412,231 train tokens, 468,931 test tokens.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/restore_sources.py
+.venv/bin/python src/prepare_dataset.py
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m src.run_ngram_training
+.venv/bin/python -m src.evaluate_ngrams
+.venv/bin/python -u -m src.ast_model
+.venv/bin/python scripts/plot_model_comparison.py
+.venv/bin/python editor/server.py
+```
+
+Open http://127.0.0.1:8765. The measured accuracy and edit-distance values in this report come from that evaluation on 468,931 held-out positions.

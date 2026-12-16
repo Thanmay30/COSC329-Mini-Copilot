@@ -29,7 +29,7 @@ Completed:
 - Unit tests and recorded live checks
 - Personal editor reflection for word n=10 and letter n=10 in report section 8
 
-Bug status: no open blocking bugs. The unit suite has 81 tests and passes. Remaining issues are known model and dataset limits (backoff-only smoothing, letter empty/long tokens, frequent AST unparsed prefixes, no validation split). Those are listed under Known limitations below and in `docs/PROJECT_NOTES.md`.
+Bug status: no open blocking bugs. The unit suite has 83 tests and passes. Remaining issues are known model and dataset limits (MLE tables still cannot exact-match novel tokens, letter empty/long tokens, frequent AST unparsed prefixes, no validation split). Those are listed under Known limitations below and in `docs/PROJECT_NOTES.md`.
 
 ## Requirements
 
@@ -147,7 +147,7 @@ presentation/ slides and demonstration notes from the presentation stage
 2. Clear the buffer and type `def add(`. The word model shows ghost text `)`. The comparison strip shows `)` from word, letter, and AST. This matches Figure 1 in the report.
 3. Clear the buffer and type `for item in ` with the trailing space. The word model shows `value`. The comparison strip shows `value`, `values`, and `result`. This matches Figure 2 in the report.
 4. Switch the picker to `letter-ngram-n10`. The ghost text changes to `values`.
-5. Press Tab. The editor inserts only the suggestion and moves the caret to the end of the inserted text. The Suggestions list also shows names already used in the current source. Alt+1 through Alt+4, or a click, inserts one of those choices.
+5. Click inside the editor textarea so it is focused (not the model picker), then press Tab. The editor inserts only the suggestion. The Suggestions list also shows names already used in the current source. Alt+1 through Alt+4 inserts one of those choices only after the latest refresh finishes, and never inside a string or comment.
 6. Type `for item in ` again, wait for the suggestion, and press Escape. The ghost text disappears and the code stays the same.
 7. Type `if x ==` with no trailing space. The word model suggests `0` and the inspector shows backoff. The letter model can return an empty suggestion, which the comparison strip shows as `(empty)`.
 8. Switch to `ast-syntax`. The inspector shows the AST slot in the notes and the grammar recovery status. A lexical `true` is not the same as a successful grammar recovery.
@@ -181,7 +181,7 @@ The test cases, expected behavior, data, and criteria are summarized in `docs/PR
 
 - The split is 884 training files and 364 testing files (70.83% / 29.17%).
 - Backoff handles unseen contexts.
-- The models do not use Laplace smoothing.
+- Published accuracy tables use MLE with backoff. Add-k probability for unseen tokens is implemented and tested, but it does not change the MLE winner among tokens already seen in training.
 - Letter models can emit empty or overly long tokens.
 - AST recovery often fails on incomplete editor prefixes.
 - `syntax_ok` checks that the prediction is the next lexical token, but it does not prove that the resulting code is valid Python.

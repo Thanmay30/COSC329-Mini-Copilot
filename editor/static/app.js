@@ -451,8 +451,11 @@ function onCaretActivity() {
   lastCaret = cursor;
   state.dismissed = false;
   state.ghost = "";
+  state.alternatives = [];
+  state.suggestion = null;
   state.error = "";
   renderBackdrop();
+  renderAlternatives();
   scheduleRefresh();
 }
 
@@ -463,8 +466,24 @@ function dismissGhost() {
   render();
 }
 
+function caretAllowsInsert() {
+  const start = sourceEl.selectionStart;
+  const end = sourceEl.selectionEnd;
+  if (typeof start !== "number" || start !== end) return false;
+  const after = sourceEl.value.slice(start);
+  if (!after) return true;
+  const ch = after[0];
+  // Do not splice a suggestion into the middle of an existing name or number.
+  if ((ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z") || ch === "_" || (ch >= "0" && ch <= "9")) {
+    return false;
+  }
+  return true;
+}
+
 function acceptChoice(insert) {
   if (!insert) return;
+  if (state.pending) return;
+  if (!caretAllowsInsert()) return;
   const start = sourceEl.selectionStart;
   const end = sourceEl.selectionEnd;
   const value = sourceEl.value;
@@ -483,6 +502,8 @@ function acceptChoice(insert) {
 function acceptGhost() {
   const insert = state.ghost;
   if (!insert) return;
+  if (state.pending) return;
+  if (!caretAllowsInsert()) return;
   const start = sourceEl.selectionStart;
   const end = sourceEl.selectionEnd;
   const value = sourceEl.value;
@@ -563,12 +584,17 @@ sourceEl.addEventListener("keydown", (event) => {
     dismissGhost();
     return;
   }
-  if (event.key === "Tab" && state.ghost) {
+  if (event.key === "Tab" && state.ghost && document.activeElement === sourceEl) {
     event.preventDefault();
     acceptGhost();
     return;
   }
   if (event.altKey && event.key >= "1" && event.key <= "4") {
+    if (state.pending) {
+      event.preventDefault();
+      return;
+    }
+    if (document.activeElement !== sourceEl) return;
     const choice = (state.alternatives || [])[Number(event.key) - 1];
     if (choice && choice.insert_text) {
       event.preventDefault();
@@ -580,6 +606,7 @@ picker.addEventListener("change", () => {
   state.activeModel = picker.value;
   state.dismissed = false;
   state.ghost = "";
+  state.alternatives = [];
   state.suggestion = null;
   state.error = "";
   render();

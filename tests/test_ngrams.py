@@ -22,11 +22,14 @@ from src.model_store import (
 )
 from src.token_complete import complete_token
 from src.word_ngram import (
+    add_k_probability,
     build_ngram_model,
     load_training_files,
     predict_next_token,
     predict_next_token_detail,
     tokenize_python,
+    unseen_token_add_k_probability,
+    vocabulary_from_model,
 )
 
 # Hand counts for this corpus, read left to right within each sequence only:
@@ -264,6 +267,20 @@ class NgramTests(unittest.TestCase):
         self.assertIsNone(guess.probability)
         self.assertEqual(predict_next_token(empty, ["a"]), None)
         self.assertIsNone(predict_next_char_detail(empty, "a").probability)
+
+    def test_add_k_gives_mass_to_an_unseen_token(self):
+        model = build_ngram_model(HAND_SEQUENCES, n=3)
+        vocab = vocabulary_from_model(model)
+        self.assertIn("go", vocab)
+        self.assertNotIn("brand_new_name", vocab)
+        # Unigram bucket: total 10, |V|=5, add-1 with |V|+1 for the reserved unseen outcome.
+        p_unseen = add_k_probability(0, 10, len(vocab) + 1, k=1.0)
+        self.assertGreater(p_unseen, 0.0)
+        self.assertAlmostEqual(p_unseen, 1.0 / (10 + 6))
+        # Matched backoff context still exposes add-k mass for a novel token.
+        p_context = unseen_token_add_k_probability(model, ["go", "left"], k=1.0)
+        self.assertIsNotNone(p_context)
+        self.assertGreater(p_context, 0.0)
 
 
 if __name__ == "__main__":

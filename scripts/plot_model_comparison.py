@@ -64,6 +64,42 @@ def main():
     fig.savefig(destination, dpi=160, bbox_inches="tight")
     print("wrote", destination)
 
+    fig, axis = plt.subplots(figsize=(8, 4.5))
+    for family, label in (("word", "word token"), ("letter", "letter token")):
+        series = sorted((row for row in ngram_rows if row["family"] == family), key=lambda row: int(row["n"]))
+        axis.plot(
+            [int(row["n"]) for row in series],
+            [float(row["backoff_rate"]) for row in series],
+            marker="o",
+            label=label,
+        )
+    axis.set_title("Backoff rate · 468,931 held-out targets")
+    axis.set_xlabel("n")
+    axis.set_ylabel("backed-off predictions / targets")
+    axis.set_xticks(range(1, 11))
+    axis.set_ylim(-0.02, 1.02)
+    axis.grid(alpha=0.25)
+    axis.legend()
+    destination = RESULTS / "figures" / "backoff_vs_n.png"
+    fig.tight_layout()
+    fig.savefig(destination, dpi=160, bbox_inches="tight")
+    print("wrote", destination)
+
+    ast_row = next(row for row in rows if row["family"] == "ast")
+    unparsed = int(float(ast_row.get("unparsed", 0)))
+    total = int(float(ast_row["predictions"]))
+    recovered = max(total - unparsed, 0)
+    fig, axis = plt.subplots(figsize=(7, 4))
+    axis.bar(["recovered slot", "unparsed"], [recovered, unparsed])
+    axis.set_title("AST recovery on the full test set")
+    axis.set_ylabel("held-out positions")
+    axis.grid(axis="y", alpha=0.25)
+    axis.set_axisbelow(True)
+    destination = RESULTS / "figures" / "ast_recovery.png"
+    fig.tight_layout()
+    fig.savefig(destination, dpi=160, bbox_inches="tight")
+    print("wrote", destination)
+
 
 if __name__ == "__main__":
     main()

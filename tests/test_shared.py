@@ -171,6 +171,18 @@ class SharedContractTests(unittest.TestCase):
         self.assertEqual(suggestion.insert_text, "")
         self.assertFalse(suggestion.prediction.covered)
 
+    def test_editor_choices_are_empty_inside_strings_and_comments(self):
+        class Fake:
+            model_id = "fake"
+
+            def predict(self, source_prefix):
+                return Prediction(text="note", model_id=self.model_id)
+
+        string_suggestion = suggest(Fake(), 'msg = "hel')
+        self.assertEqual(editor_choices('msg = "hel', string_suggestion), [])
+        comment_suggestion = suggest(Fake(), "x = 1  # note")
+        self.assertEqual(editor_choices("x = 1  # note", comment_suggestion), [])
+
     def test_prefix_window_keeps_the_last_lines_only(self):
         text = "one\ntwo\nthree\nfour"
         window = prefix_window(text, len(text), max_lines=2)
