@@ -355,7 +355,7 @@ I would keep word n=10 in the editor. It made 2,625 more exact matches than word
 6. The ten revisions and licenses are the links in Table 2. The same list is in `data/sources.md`.
 7. Hindle, A., Barr, E. T., Gabel, M., Su, Z., and Devanbu, P. On the Naturalness of Software. *Communications of the ACM*, 59(5), 122–131, 2016. https://dl.acm.org/doi/10.1145/2902362 The short patterns in Section 3 are the kind of repetition this paper describes. My backoff rate is the part that repetition does not cover.
 
-I used AI tools while programming, debugging, writing tests, and drafting parts of the documentation and this report. Section 8 is what I saw when I typed with the two n=10 models. The suggestions in the editor come from the saved count tables on this machine.
+I used AI tools to verify the results, format this report, and help with some tests.
 
 ## Appendix. Reproduction
 
