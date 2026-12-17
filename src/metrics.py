@@ -1,3 +1,9 @@
+"""Unit-cost Levenshtein distance used for the mean edit distance.
+
+An insertion, a deletion, and a substitution each cost 1. An exact match costs 0.
+"""
+
+
 def levenshtein(left, right):
     """classic levenshtein distance. insert, delete, and substitute each cost 1."""
     if left is None:

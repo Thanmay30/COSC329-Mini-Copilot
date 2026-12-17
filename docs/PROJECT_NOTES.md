@@ -81,6 +81,8 @@ Personal comparison for the report used word n=10 and letter n=10 on one functio
 
 ## 7. Week plan map
 
+The original plan is [`project-plan.md`](project-plan.md). The table is where each planned step ended up.
+
 | Focus | Main paths |
 |---|---|
 | Dataset and split | `data/sources.md`, `src/prepare_dataset.py` |

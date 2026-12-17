@@ -1,3 +1,8 @@
+"""Train and score the syntax model.
+
+The context is a key built from the recovered syntax of the prefix, not from the raw tokens. The chosen token is the most frequent continuation of that key. The editor loads the saved file as ast-syntax.
+"""
+
 import os
 import pickle
 import sys

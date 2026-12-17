@@ -1,3 +1,8 @@
+"""Score the saved letter and word models on the held-out files.
+
+Every order from 1 to 10 is scored on the same next-token positions. Accuracy is the number of exact matches divided by all positions. The mean edit distance includes wrong predictions and empty predictions.
+"""
+
 import csv
 import time
 from pathlib import Path

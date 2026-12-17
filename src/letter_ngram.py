@@ -1,3 +1,8 @@
+"""Letter n-gram counts for the next character.
+
+Prediction uses the same backoff as the word model. A token is spelled by asking for the next character until whitespace, a token boundary, or the character cap. The probability shown in the editor is the probability of the first character, not of the finished token.
+"""
+
 from collections import Counter
 from pathlib import Path
 

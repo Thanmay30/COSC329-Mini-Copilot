@@ -1,3 +1,8 @@
+"""Read a syntax slot from an incomplete prefix.
+
+The caret is the end of the code that was actually typed. Recovery can close open brackets and insert a pass so the parser returns a tree. The slot is the syntax node that contains the caret. A failed recovery is reported, and it does not replace the predicted token.
+"""
+
 import ast
 import keyword
 import warnings

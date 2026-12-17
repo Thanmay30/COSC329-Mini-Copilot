@@ -1,6 +1,6 @@
 # Final report
 
-This folder holds the COSC 329 Mini-Copilot final report for Thanmay Gopal.
+This folder holds the COSC 329 Mini-Copilot final report for Thanmay Gopal. The original week-by-week plan is `docs/project-plan.md`.
 
 ## Files
 

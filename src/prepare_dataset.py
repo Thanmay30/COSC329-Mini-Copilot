@@ -1,3 +1,8 @@
+"""Copy the restored projects into a training set and a test set.
+
+Each project stays entirely on one side. With the ten pinned projects, the split keeps the combination of seven projects whose Python-file count is closest to 70 percent. A tie goes to the combination that comes first by folder name. The copied trees are data/processed/train and data/processed/test.
+"""
+
 import itertools
 import shutil
 import sys

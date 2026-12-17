@@ -1,3 +1,8 @@
+"""Objects shared by the editor and the three models.
+
+A prediction is the next token, together with the order that was used, the probability, and whether a shorter context had to be used. A suggestion is the part of that token that Tab inserts after the letters already typed.
+"""
+
 import time
 from dataclasses import dataclass, replace
 from typing import Protocol

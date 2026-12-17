@@ -1,3 +1,8 @@
+"""Word n-gram counts for the next kept Python token.
+
+Each context length up to n has its own table. Prediction starts at the longest context that was seen and walks down to the unigram. The chosen token is the one with the highest count, and an equal count goes to the later string. When the saved word model stores a vocabulary size, the probability shown for that token is add-one, with one extra category for a word that never appeared in training. That extra count does not change which token is chosen.
+"""
+
 import io
 import tokenize
 from collections import Counter
@@ -82,6 +87,7 @@ def build_ngram_model(sequences, n):
 
 
 def most_common_item(counter):
+    """Highest count wins. An equal count goes to the later string."""
     return max(counter.items(), key=lambda item: (item[1], item[0]))[0]
 
 

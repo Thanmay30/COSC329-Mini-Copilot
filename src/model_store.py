@@ -1,3 +1,8 @@
+"""Save the n-gram tables in a smaller form and load them for the editor.
+
+Each context keeps the winning token, that token's count, and the bucket total. A shorter order is read from the order-10 tables, so the lower orders are not trained again. The word file also stores how many distinct training tokens were seen. The add-one probability uses that size.
+"""
+
 import json
 import pickle
 import re

@@ -1,3 +1,8 @@
+"""Turn next-character predictions into one Python token.
+
+The true length of the token is not an input. Generation stops at whitespace outside a string, at a tokenizer boundary, or at 80 characters.
+"""
+
 import io
 import tokenize
 

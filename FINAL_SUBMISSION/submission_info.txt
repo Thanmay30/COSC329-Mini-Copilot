@@ -21,3 +21,4 @@ Submitted files:
 - GitHub repository link above
 
 The personal editor notes for word n=10 and letter n=10 are in report section 8.
+The original week-by-week plan is docs/project-plan.md.

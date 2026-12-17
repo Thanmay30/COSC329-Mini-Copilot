@@ -1,3 +1,8 @@
+"""Train the letter and word models on data/processed/train and save them under models/.
+
+Both models are saved at order 10. A shorter order is read from the front of those tables, so it is not trained or saved on its own.
+"""
+
 from pathlib import Path
 
 from src.letter_ngram import build_letter_model, context_count as letter_contexts

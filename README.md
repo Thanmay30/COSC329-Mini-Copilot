@@ -88,7 +88,7 @@ Full n-gram evaluation and AST training take several minutes. Do not retrain mer
 
 ## Plan and where each part lives
 
-The finished work maps to the course weeks as follows. More detail is in `docs/PROJECT_NOTES.md`.
+The original week-by-week plan is [`docs/project-plan.md`](docs/project-plan.md). The finished work maps to those weeks as follows. More detail is in `docs/PROJECT_NOTES.md`.
 
 | Plan step | Where it is |
 | --- | --- |
@@ -114,6 +114,7 @@ src/prepare_dataset.py copies Python files into the train/test split
 src/word_ngram.py word n-gram counts, backoff, and prediction
 src/letter_ngram.py letter n-gram counts and character prediction
 src/token_complete.py turns character predictions into one token
+src/local_names.py extra choices from names already used in the current source
 src/run_ngram_training.py trains and saves the n-gram models
 src/evaluate_ngrams.py scores letter and word models
 src/ast_model.py trains, saves, and scores the AST model
@@ -130,10 +131,13 @@ results/ast_evaluation.csv AST result
 results/figures/ accuracy, edit distance, coverage, comparison, backoff, recovery
 results/representative_predictions.md example live and held-out predictions
 tests/ unit, metric, recovery, dataset, and editor tests
+docs/project-plan.md original week-by-week plan
 docs/PROJECT_NOTES.md requirements, methods, tests, editor notes, and limits
 docs/AI_ASSISTANCE.md assistance disclosure
+docs/screenshots/ extra editor checks that are not the report figures
 report/README.md describes the report sources and PDF copies
 report/final_report.md final project report
+report/final_report.html printable source for the PDF
 report/final_report.pdf printable report
 report/Thanmay_Gopal_COSC329_Final_Report.pdf named copy of the report PDF
 FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf upload copy of the report PDF
@@ -181,7 +185,7 @@ The test cases, expected behavior, data, and criteria are summarized in `docs/PR
 
 ## Known limitations
 
-- The split is 884 training files and 364 testing files (70.83% / 29.17%).
+- The file split is 884 training files and 364 testing files (70.83% / 29.17%). The token split is not the same: training has 412,231 kept tokens and testing has 468,931, and rich is a large part of the test set.
 - Backoff handles unseen contexts.
 - Published accuracy tables use the most frequent continuation, with backoff. The word model reports an add-one probability for that token, including one unseen-word category. The extra count does not change the winner, and it does not spell an identifier that never occurred in training.
 - Letter models can emit empty or overly long tokens.

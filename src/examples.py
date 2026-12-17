@@ -1,3 +1,8 @@
+"""Shared token positions for a complete file and for a live prefix.
+
+Comments, newlines, indentation, and the end marker are dropped. A complete file that fails to tokenize is skipped. A live prefix keeps the tokens that were read before the error at the end.
+"""
+
 import io
 import tokenize
 from dataclasses import dataclass
