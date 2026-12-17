@@ -133,7 +133,6 @@ results/representative_predictions.md example live and held-out predictions
 tests/ unit, metric, recovery, dataset, and editor tests
 docs/project-plan.md original week-by-week plan
 docs/PROJECT_NOTES.md requirements, methods, tests, editor notes, and limits
-docs/AI_ASSISTANCE.md assistance disclosure
 docs/screenshots/ extra editor checks that are not the report figures
 report/README.md describes the report sources and PDF copies
 report/final_report.md final project report
@@ -201,7 +200,3 @@ See `data/sources.md` for the ten repositories, licenses, and commits.
 ## Final report
 
 The report is `report/final_report.md`, with a PDF copy at `report/final_report.pdf`. The same PDF is also saved as `report/Thanmay_Gopal_COSC329_Final_Report.pdf`. The upload copy is `FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf`, and the accompanying note is `FINAL_SUBMISSION/submission_info.txt`. `report/README.md` describes these report files and the personal editor comparison.
-
-## AI assistance
-
-Development assistance is disclosed in `docs/AI_ASSISTANCE.md`.

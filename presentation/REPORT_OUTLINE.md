@@ -43,6 +43,6 @@ The developer-observed cases in the project notes are examples for rehearsal, no
 
 Discuss the held-out token imbalance, limited project diversity, repeated/overlong character completions, poor low-order letter results, frequent short-context fallback at high word orders, parser recovery limits, lack of indentation/comment prediction, and lack of a separate validation set. Potential improvements include a balanced repository/token study, better recovery or an error-tolerant parser, alternatives to greedy character spelling, and a separate validation set.
 
-## 8. Sources and development assistance
+## 8. Sources
 
-Cite the ten repositories and licenses from `data/sources.md`. The assistance note is `docs/AI_ASSISTANCE.md`.
+Cite the ten repositories and licenses from `data/sources.md`.

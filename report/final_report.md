@@ -385,8 +385,6 @@ The change I would prioritise is making the suggestion depend on that function. 
 6. The ten revisions and licenses are the links in Table 2. The same list is in `data/sources.md`.
 7. Hindle, A., Barr, E. T., Gabel, M., Su, Z., and Devanbu, P. On the Naturalness of Software. *Communications of the ACM*, 59(5), 122–131, 2016. https://dl.acm.org/doi/10.1145/2902362 Section 9 uses this for the repetition in local Python patterns. The citation is the journal version, not the earlier preprint.
 
-I used AI tools to verify the results, format this report, and help with some tests.
-
 ## Appendix. Reproduction
 
 ### A.1 Software and revision

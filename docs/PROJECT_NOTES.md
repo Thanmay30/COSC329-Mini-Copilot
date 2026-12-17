@@ -1,6 +1,6 @@
 # Mini-Copilot project notes
 
-Single working notes file for requirements, status, methods, tests, editor checks, and limits. The graded write-up is `report/final_report.pdf`. Development assistance is disclosed in `AI_ASSISTANCE.md`.
+Single working notes file for requirements, status, methods, tests, editor checks, and limits. The graded write-up is `report/final_report.pdf`.
 
 ## 1. Requirements and status
 
