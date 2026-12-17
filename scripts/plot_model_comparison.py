@@ -1,4 +1,4 @@
-"""Regenerate the compact comparison figure from the full-token CSV rows."""
+"""regenerate the compact comparison figure from the full-token csv rows."""
 
 import csv
 from pathlib import Path

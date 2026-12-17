@@ -1,6 +1,3 @@
-# Editor handler tests. The fixture model stays in this file.
-# The demo server loads models/manifest.json and does not import this corpus.
-
 import json
 import pickle
 import sys
@@ -29,7 +26,7 @@ CORPUS = "for item in range:\ndef add(a, b):\nif x == y:\n"
 
 
 class FixtureWordPredictor:
-    """Small word model wrapper. Defined here so the demo server never sees it."""
+    """small word model wrapper. defined here so the demo server never sees it."""
 
     def __init__(self, model, model_id):
         self.model = model

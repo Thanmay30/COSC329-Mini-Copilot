@@ -1,6 +1,3 @@
-# Extra checks for metrics, letter-token generation, and the restored split.
-# Dataset checks skip when the ignored source trees have not been restored.
-
 import hashlib
 import sys
 import unittest

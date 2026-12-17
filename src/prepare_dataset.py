@@ -1,7 +1,3 @@
-# copy restored projects into a 70/30 file-count split
-# split is by whole project, so one repo never lands in both train and test
-# does not download anything and does not train a model
-
 import itertools
 import shutil
 import sys
@@ -36,9 +32,9 @@ def python_files(project_dir):
 
 def choose_split(counted):
     """
-    Keep 7 whole projects for training.
-    Try every combination and keep the one whose .py count is closest to 70%.
-    A tie goes to the combination that comes first by folder name.
+    keep 7 whole projects for training.
+    try every combination and keep the one whose .py count is closest to 70%.
+    a tie goes to the combination that comes first by folder name.
     """
     if len(counted) != MIN_PROJECTS:
         stop(
@@ -192,7 +188,6 @@ def main():
             + "% training, which is not close to 70%. stopped before rewriting the split."
         )
 
-    # only clear the old split after the checks pass
     clear_output_dir(TRAIN_DIR)
     clear_output_dir(TEST_DIR)
 

@@ -1,12 +1,12 @@
 """
-Local offline editor for Mini-Copilot.
+local offline editor for mini-copilot.
 
-Start from the repository root:
+start from the repository root:
 
     .venv/bin/python editor/server.py
 
-The page listens on http://127.0.0.1:8765.
-Models come from models/manifest.json. This process does not train.
+the page listens on http://127.0.0.1:8765.
+models come from models/manifest.json. this process doesn't train.
 """
 
 import inspect
@@ -61,7 +61,7 @@ CONTENT_TYPES = {
 
 
 class EditorState:
-    """Loaded predictors plus the errors the API should show for the rest."""
+    """loaded predictors plus the errors the api should show for the rest."""
 
     def __init__(self):
         self.entries = []
@@ -127,7 +127,7 @@ def public_entry(model_id, family, n, path, loaded, error, best):
 
 
 def entry_id(entry):
-    """Manifest rows from model_store use model_id. Accept id as well."""
+    """manifest rows from model_store use model_id. accept id as well."""
     if isinstance(entry.get("id"), str) and entry["id"]:
         return entry["id"]
     if isinstance(entry.get("model_id"), str) and entry["model_id"]:
@@ -148,7 +148,6 @@ def candidate_paths(root, raw_path):
     if raw.is_absolute():
         yield raw
         return
-    # A path with .. is only joined to the root, then rejected if it leaves.
     if ".." in raw.parts:
         yield root / raw
         return
@@ -212,8 +211,8 @@ def _value_for(name, record, path_str, model_id):
 
 def call_load_predictor(fn, entry, resolved):
     """
-    Call the saved-model loader with the model id and file path it accepts.
-    The current function takes a model id such as word-ngram-n10.
+    call the saved-model loader with the model id and file path it accepts.
+    the current function takes a model id such as word-ngram-n10.
     """
     sig = inspect.signature(fn)
     params = [
@@ -416,7 +415,7 @@ def read_source_cursor(body):
 
 
 def build_suggestion(predictor, source, cursor):
-    """The only prediction path. Partial tokens are stripped by suggest()."""
+    """the only prediction path. partial tokens are stripped by suggest()."""
     prefix = source[:cursor]
     suggestion = suggest(predictor, prefix)
     payload = suggestion_to_dict(suggestion)
@@ -428,7 +427,6 @@ def build_suggestion(predictor, source, cursor):
 def public_demo(data):
     if not isinstance(data, dict) or not isinstance(data.get("source"), str):
         raise ValueError("editor/demo_reset.json must be an object with a string source")
-    # Keep only source; ignore any suggestion fields in the demo file.
     return {"source": data["source"]}
 
 

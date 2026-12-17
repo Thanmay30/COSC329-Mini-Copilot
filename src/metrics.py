@@ -1,7 +1,5 @@
-# One edit-distance definition for every model family.
-
 def levenshtein(left, right):
-    """Classic Levenshtein distance. Insert, delete, and substitute each cost 1."""
+    """classic levenshtein distance. insert, delete, and substitute each cost 1."""
     if left is None:
         left = ""
     if right is None:

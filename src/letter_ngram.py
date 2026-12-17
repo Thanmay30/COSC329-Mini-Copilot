@@ -1,8 +1,3 @@
-# letter n-gram model
-# each character is a token, including spaces and newlines, because those are part of the source
-# the counting idea matches the word model: a context maps to a Counter of next characters
-# backoff drops characters from the left until a context that was actually counted is found
-
 from collections import Counter
 from pathlib import Path
 
@@ -59,9 +54,9 @@ def predict_next_char(model, context_text):
 
 def predict_word(model, context_text, max_chars=40):
     """
-    Keep predicting characters until whitespace or max_chars.
-    One character of edit distance is only 0 or 1, so a word-sized guess is what we compare later.
-    The true word length is not used here.
+    keep predicting characters until whitespace or max_chars.
+    one character of edit distance is only 0 or 1, so a word-sized guess is what we compare later.
+    the true word length isn't used here.
     """
     built = []
     context = context_text

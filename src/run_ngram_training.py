@@ -1,7 +1,3 @@
-# trains letter and word models for n = 1..10 on data/processed/train only
-# the n=10 tables already contain every shorter context, so each smaller n is that prefix
-# this does not read the test set and does not score accuracy
-
 from pathlib import Path
 
 from src.letter_ngram import build_letter_model, context_count as letter_contexts

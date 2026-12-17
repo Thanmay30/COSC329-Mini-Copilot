@@ -1,7 +1,3 @@
-# Turns a next-character function into the next Python token.
-# The token boundaries match tokenize.generate_tokens, which is also what the
-# word n-gram model uses. A letter model is not told the true token's length.
-
 import io
 import tokenize
 
@@ -38,7 +34,7 @@ def _covers_exactly_one_token(source):
 
 
 def is_number_prefix(source):
-    """True when source is a number or a proper prefix of one, such as '1e+' or '0x'."""
+    """true when source is a number or a proper prefix of one, such as '1e+' or '0x'."""
     if not source or not source[0].isdigit():
         return False
     if _covers_exactly_one_token(source) and _kept_tokens(source)[0][0].type == tokenize.NUMBER:
@@ -67,7 +63,7 @@ def _plain_string_shape(source):
 
 
 def is_unclosed_plain_string(source):
-    """A regular string that has not closed yet. f-strings are excluded on purpose."""
+    """a regular string that has not closed yet. f-strings are excluded on purpose."""
     if not _plain_string_shape(source):
         return False
     _tokens, error = _kept_tokens(source)
@@ -80,7 +76,7 @@ def is_unclosed_plain_string(source):
 
 
 def _could_extend(candidate):
-    """True when some next character would collapse candidate into one token."""
+    """true when some next character would collapse candidate into one token."""
     if candidate == "..":
         return True
     for extra in "\"'=<>.+-*/&|@":
@@ -113,7 +109,7 @@ def _should_append(built, char):
 
 
 def _finalize(built):
-    """If generation stepped one character past a real token, keep the first token."""
+    """if generation stepped one character past a real token, keep the first token."""
     if not built or built == "..":
         return built
     if is_number_prefix(built) and not _covers_exactly_one_token(built):
@@ -126,13 +122,13 @@ def _finalize(built):
 
 def complete_token(next_char, prefix, max_context=DEFAULT_MAX_CONTEXT, max_chars=MAX_TOKEN_CHARS):
     """
-    Spell one token from a next-character callback.
+    spell one token from a next-character callback.
 
-    next_char(context_tail) -> one character, or "" / None to stop.
-    Only the last max_context characters are passed to the callback, which is
+    next_char(context_tail) -> one character, or "" / none to stop.
+    only the last max_context characters are passed to the callback, which is
     enough for a letter n-gram of order max_context + 1.
 
-    The true token length is never an input. Generation stops at whitespace
+    the true token length is never an input. generation stops at whitespace
     outside a string, at a tokenizer boundary, or at max_chars.
     """
     if max_context < 0:

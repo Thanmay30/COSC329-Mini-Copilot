@@ -1,7 +1,3 @@
-# compact n-gram tables and the predictors the editor loads
-# each context keeps only the winning symbol, its count, and the bucket total
-# that is enough for the same argmax, the same backoff, and the same probability
-
 import json
 import pickle
 import re
@@ -29,7 +25,7 @@ LETTER_NOTE = (
 
 
 def compact_model(model, consume=False):
-    """Copy a Counter model into (winner, winner_count, total) buckets."""
+    """copy a counter model into (winner, winner_count, total) buckets."""
     tables = []
     source = model["tables"]
     best = model.get("best")
@@ -62,7 +58,7 @@ def compact_model(model, consume=False):
 
 
 def slice_model(model, n):
-    """Smaller n is the prefix of the order-10 tables. Counts are not recomputed."""
+    """smaller n is the prefix of the order-10 tables. counts aren't recomputed."""
     stored = model["n"]
     if not isinstance(n, int) or n < 1 or n > stored:
         raise ValueError("n must be an integer from 1 to " + str(stored))
@@ -149,7 +145,7 @@ def _prediction(text, model_id, model_order, guess, notes):
 
 
 class WordPredictor:
-    """Next Python token from the previous kept tokens in the editor prefix."""
+    """next python token from the previous kept tokens in the editor prefix."""
 
     def __init__(self, model, model_id):
         self.model = model
@@ -163,8 +159,8 @@ class WordPredictor:
 
 class LetterPredictor:
     """
-    Spell one Python token with the character model.
-    The reported probability is the first character's count over its bucket total.
+    spell one python token with the character model.
+    the reported probability is the first character's count over its bucket total.
     """
 
     def __init__(self, model, model_id):
@@ -190,7 +186,7 @@ class LetterPredictor:
 
 
 def load_predictor(model_id):
-    """Load a saved n-gram and return an object with model_id and predict()."""
+    """load a saved n-gram and return an object with model_id and predict()."""
     family, n = parse_model_id(model_id)
     model = slice_model(load_compact(family), n)
     if family == "word":

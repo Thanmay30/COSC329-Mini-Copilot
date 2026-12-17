@@ -1,11 +1,8 @@
-# Shared prediction positions. Every model family is scored on these tokens.
-
 import io
 import tokenize
 from dataclasses import dataclass
 from pathlib import Path
 
-# Keep identical to src.word_ngram.SKIP_TYPES. tests/test_shared.py checks that.
 SKIP_TYPES = {
     tokenize.ENCODING,
     tokenize.COMMENT,
@@ -19,7 +16,7 @@ SKIP_TYPES = {
 
 @dataclass(frozen=True)
 class ParsedFile:
-    """Kept tokens from one complete file, with the character offset of each token."""
+    """kept tokens from one complete file, with the character offset of each token."""
 
     text: str
     tokens: tuple
@@ -50,10 +47,10 @@ def _iter_tokens(text):
 
 def parse_source(text):
     """
-    Strict parse for evaluation of a complete file.
-    Returns None if tokenization raises, so a broken file is skipped rather than
-    partially scored. Positions are ground truth for where a prediction happens.
-    Callers score using only text[:start].
+    strict parse for evaluation of a complete file.
+    returns none if tokenization raises, so a broken file is skipped rather than
+    partially scored. positions are ground truth for where a prediction happens.
+    callers score using only text[:start].
     """
     if text is None:
         return None
@@ -73,9 +70,9 @@ def parse_source(text):
 
 def tokenize_prefix(text):
     """
-    Best-effort tokens for a live editor prefix.
-    Incomplete code often raises TokenError at EOF after the tokens that did
-    fit have already been produced. Those tokens are kept.
+    best-effort tokens for a live editor prefix.
+    incomplete code often raises tokenerror at eof after the tokens that did
+    fit have already been produced. those tokens are kept.
     """
     if not text:
         return []
@@ -91,7 +88,7 @@ def tokenize_prefix(text):
 
 
 def prefix_window(text, start, max_lines=60):
-    """The source before `start`, limited to the last max_lines lines."""
+    """the source before `start`, limited to the last max_lines lines."""
     if start < 0:
         start = 0
     if start > len(text):

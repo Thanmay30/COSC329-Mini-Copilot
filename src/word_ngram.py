@@ -1,11 +1,3 @@
-# word n-gram model for Python source
-# counts are plain Counters so the prediction is just "most common next token"
-#
-# tokenize decisions:
-# keep names, numbers, strings, operators, and f-string pieces
-# drop the encoding marker, comments, indentation, and newline tokens
-# a file tokenize cannot read is skipped instead of stopping the whole run
-
 import io
 import tokenize
 from collections import Counter
@@ -33,7 +25,6 @@ def load_python_files(folder):
 
 def load_training_files(folder):
     folder = Path(folder)
-    # the test folder is named "test", so this refuses it before any file is read
     if folder.name != "train":
         raise ValueError("training can only read a folder named train, not " + folder.name)
     return load_python_files(folder)
@@ -75,7 +66,6 @@ def read_token_sequences(paths):
 def build_ngram_model(sequences, n):
     if not isinstance(n, int) or n < 1 or n > 10:
         raise ValueError("n must be an integer from 1 to 10")
-    # tables[k] is contexts of length k. k = 0 is the unigram.
     tables = [{} for _ in range(n)]
     for sequence in sequences:
         for index, token in enumerate(sequence):
@@ -92,12 +82,11 @@ def build_ngram_model(sequences, n):
 
 
 def most_common_item(counter):
-    # Higher count wins. If counts tie, the token text decides, so the choice is stable.
     return max(counter.items(), key=lambda item: (item[1], item[0]))[0]
 
 
 def _winner_count_total(bucket, cached_winner=None):
-    """Winner, its count, and the bucket total. A compact bucket is that triple."""
+    """winner, its count, and the bucket total. a compact bucket is that triple."""
     if isinstance(bucket, tuple):
         winner, count, total = bucket
         return winner, count, total
@@ -107,7 +96,7 @@ def _winner_count_total(bucket, cached_winner=None):
 
 def detail_from_model(model, context, empty_key):
     """
-    Longest stored context, then shorter ones, then the unigram.
+    longest stored context, then shorter ones, then the unigram.
     order_used is the matched context length plus one.
     used_backoff is true when that order is shorter than min(n, len(context)+1).
     probability is the winning count divided by the total at the matched context.
@@ -151,30 +140,27 @@ def predict_next_token_detail(model, context_tokens):
 
 
 def predict_next_token(model, context_tokens):
-    # if this exact history was never counted, drop tokens from the left and try a shorter one
-    # the last step is the unigram, which is the most common token overall
     text = predict_next_token_detail(model, context_tokens).text
     return text if text else None
 
 
 def vocabulary_from_model(model):
-    """Distinct tokens seen as unigram outcomes during training."""
+    """distinct tokens seen as unigram outcomes during training."""
     unigram = model["tables"][0].get(())
     if not unigram:
         return set()
     if isinstance(unigram, tuple):
-        # compact form is not used for the unigram table in this project
         return set()
     return set(unigram.keys())
 
 
 def add_k_probability(count, total, vocab_size, k=1.0):
     """
-    Laplace / add-k probability for one outcome.
+    laplace / add-k probability for one outcome.
 
-    An unseen token uses count=0 and still receives mass k / (total + k * vocab_size).
-    This is the new-word smoothing path. Published Table 2 still uses MLE argmax with
-    backoff; add-k does not change the argmax among tokens that already have counts.
+    an unseen token uses count=0 and still receives mass k / (total + k * vocab_size).
+    this is the new-word smoothing path. published table 2 still uses mle argmax with
+    backoff; add-k doesn't change the argmax among tokens that already have counts.
     """
     if k < 0:
         raise ValueError("k must be non-negative")
@@ -187,10 +173,10 @@ def add_k_probability(count, total, vocab_size, k=1.0):
 
 def unseen_token_add_k_probability(model, context_tokens, k=1.0):
     """
-    Probability mass assigned to a token that never appeared in training.
+    probability mass assigned to a token that never appeared in training.
 
-    Uses the same backoff context that MLE would match, then applies add-k with
-    vocabulary size |V|+1 so the reserved unseen outcome is included.
+    uses the same backoff context that mle would match, then applies add-k with
+    vocabulary size |v|+1 so the reserved unseen outcome is included.
     """
     guess = predict_next_token_detail(model, context_tokens)
     if guess.order_used <= 0:
@@ -211,5 +197,4 @@ def unseen_token_add_k_probability(model, context_tokens, k=1.0):
 
 
 def context_count(model):
-    # how many different histories of length n-1 were stored
     return len(model["tables"][model["n"] - 1])

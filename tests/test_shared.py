@@ -1,6 +1,3 @@
-# Contract tests for the shared prediction interface.
-# Expected values below were checked by hand against Python's tokenizer.
-
 import sys
 import unittest
 from pathlib import Path
@@ -73,7 +70,6 @@ class SharedContractTests(unittest.TestCase):
         self.assertEqual(complete_token(Oracle("-> "), ""), "->")
         self.assertEqual(complete_token(Oracle("1e+2 "), ""), "1e+2")
         self.assertEqual(complete_token(Oracle("0x1f "), ""), "0x1f")
-        # f-strings are several tokens in Python 3.12. The first one is the opener.
         self.assertEqual(complete_token(Oracle('f"hi" '), ""), 'f"')
         self.assertEqual(complete_token(Oracle('f"""hi""" '), ""), 'f"""')
         self.assertEqual(complete_token(Oracle('"hi there" '), ""), '"hi there"')

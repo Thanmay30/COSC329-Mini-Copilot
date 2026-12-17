@@ -1,7 +1,3 @@
-# AST next-token model.
-# The same kept Python token as the word n-grams, counted under a syntactic key.
-# Counts come only from prefixes. syntax_ok is diagnostic and does not change the argmax.
-
 import os
 import pickle
 import sys
@@ -22,7 +18,6 @@ MODEL_PATH = ROOT / "models" / "ast_model.pkl"
 CSV_PATH = ROOT / "results" / "ast_evaluation.csv"
 EXAMPLES_PATH = ROOT / "results" / "ast_examples.md"
 
-# Four stored contexts, longest first. context_size is what Prediction reports.
 _CONTEXT_SIZE = (4, 3, 1, 0)
 _LEVEL_NAME = ("full", "without_previous", "previous", "unigram")
 _BLOCK_SLOTS = {
@@ -44,7 +39,7 @@ _BLOCK_SLOTS = {
 
 
 def _winner(counter):
-    """Higher count wins. Ties go to the lexicographically greater token."""
+    """higher count wins. ties go to the lexicographically greater token."""
     best_token = None
     best_count = -1
     for token, count in counter.items():
@@ -127,7 +122,6 @@ def _batches(paths, workers):
 
 
 def _map_batches(fn, batches, initializer=None, initargs=()):
-    # Set worker state in the parent first. fork copies it, so the model is not pickled per batch.
     if initializer is not None:
         initializer(*initargs)
     if len(batches) <= 1:
@@ -138,7 +132,7 @@ def _map_batches(fn, batches, initializer=None, initargs=()):
 
 
 class AstPredictor:
-    """Count model. model_id is ast-syntax, which is what the editor loads from the pickle."""
+    """count model. model_id is ast-syntax, which is what the editor loads from the pickle."""
 
     model_id = "ast-syntax"
 
@@ -187,7 +181,7 @@ class AstPredictor:
 
 
 def _syntax_ok(prefix, text):
-    """True when the tokenizer sees `text` as the next token."""
+    """true when the tokenizer sees `text` as the next token."""
     if not text:
         return False
     base = tokenize_prefix(prefix)
@@ -200,7 +194,7 @@ def _syntax_ok(prefix, text):
 
 
 def train_on_sources(sources):
-    """Train from complete source strings. Used by the unit tests, not the corpus."""
+    """train from complete source strings. used by the unit tests, not the corpus."""
     tables = [{} for _ in range(4)]
     for source in sources:
         _consume_file(tables, source)
@@ -232,7 +226,6 @@ def train_directory(folder, workers=None):
 def save_model(model, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    # `python -m src.ast_model` would otherwise pickle the class as __main__.AstPredictor.
     model.__class__.__module__ = "src.ast_model"
     with path.open("wb") as handle:
         pickle.dump(model, handle, protocol=pickle.HIGHEST_PROTOCOL)
@@ -244,7 +237,7 @@ def load_model(path):
 
 
 def _register_pickle_module():
-    """Make the module-run class resolve under its stable import path for pickle."""
+    """make the module-run class resolve under its stable import path for pickle."""
     current = sys.modules[__name__]
     imported = sys.modules.get("src.ast_model")
     if imported is not None and imported is not current:
@@ -379,7 +372,7 @@ def _tail(window, lines=8):
 
 
 def collect_examples(model, folder, limit_tokens=40000):
-    """First matching cursor in sorted test order for each example bucket."""
+    """first matching cursor in sorted test order for each example bucket."""
     buckets = {"wrong": None, "call": None, "block": None, "dot": None, "unparsed": None}
     seen = 0
     stop = False
@@ -414,8 +407,6 @@ def collect_examples(model, folder, limit_tokens=40000):
             }
             correct = prediction.text == token
             record["correct"] = correct
-            # A blank cursor predicting `import` is a real miss, but a later miss with code is easier to read.
-            # Keep each bucket's own dict. A parsed-slot miss is separate from the unparsed miss.
             if (
                 buckets["wrong"] is None
                 and prediction.text

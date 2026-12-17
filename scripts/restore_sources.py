@@ -1,4 +1,4 @@
-"""Fetch the ten dataset repositories at the commits used by Mini-Copilot."""
+"""fetch the ten dataset repositories at the commits used by mini-copilot."""
 
 import subprocess
 from pathlib import Path

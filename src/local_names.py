@@ -1,4 +1,4 @@
-"""Suggestions drawn from names already used in the current source."""
+"""suggestions drawn from names already used in the current source."""
 
 import re
 
@@ -15,7 +15,7 @@ _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def names_already_used(source_prefix):
-    """Return identifiers from the prefix, most recently used first."""
+    """return identifiers from the prefix, most recently used first."""
     found = []
     seen = set()
     for match in reversed(list(_NAME.finditer(source_prefix or ""))):
@@ -29,10 +29,10 @@ def names_already_used(source_prefix):
 
 def local_name_choices(source_prefix, partial, limit=3):
     """
-    Names already used in this source that can continue the current partial.
+    names already used in this source that can continue the current partial.
 
-    A name is offered only when it is longer than the partial and starts with it.
-    An empty partial offers the most recently used names.
+    a name is offered only when it's longer than the partial and starts with it.
+    an empty partial offers the most recently used names.
     """
     partial = partial or ""
     choices = []
@@ -56,7 +56,7 @@ def local_name_choices(source_prefix, partial, limit=3):
 
 
 def editor_choices(source_prefix, suggestion, limit=4):
-    """Model suggestion first, then names already used in this source."""
+    """model suggestion first, then names already used in this source."""
     if cursor_in_string_or_comment(source_prefix or ""):
         return []
     choices = []

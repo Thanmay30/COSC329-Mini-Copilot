@@ -1,5 +1,3 @@
-# Shared prediction interface for evaluation and the editor.
-
 import time
 from dataclasses import dataclass, replace
 from typing import Protocol
@@ -7,7 +5,7 @@ from typing import Protocol
 
 @dataclass(frozen=True)
 class TokenGuess:
-    """One next-token or next-character decision from a count model."""
+    """one next-token or next-character decision from a count model."""
 
     text: str
     order_used: int
@@ -17,7 +15,7 @@ class TokenGuess:
 
 @dataclass(frozen=True)
 class Prediction:
-    """What a model returns for one editor prefix or one evaluation position."""
+    """what a model returns for one editor prefix or one evaluation position."""
 
     text: str
     model_id: str
@@ -35,7 +33,7 @@ class Prediction:
 
 @dataclass(frozen=True)
 class Suggestion:
-    """Editor-facing completion. insert_text is what Tab should insert."""
+    """editor-facing completion. insert_text is what tab should insert."""
 
     insert_text: str
     full_token: str
@@ -48,11 +46,11 @@ class Predictor(Protocol):
     model_id: str
 
     def predict(self, source_prefix: str) -> Prediction:
-        """Predict the next Python token from source that ends at the cursor."""
+        """predict the next python token from source that ends at the cursor."""
 
 
 def cursor_in_string_or_comment(source):
-    """Heuristic scan. True when the cursor sits inside an unfinished string or comment."""
+    """heuristic scan. true when the cursor sits inside an unfinished string or comment."""
     index = 0
     length = len(source)
     while index < length:
@@ -86,8 +84,8 @@ def cursor_in_string_or_comment(source):
 
 def strip_partial(source_prefix):
     """
-    Split a typed prefix into (context before the current token, partial token).
-    A partial is a trailing name or number with no whitespace after it.
+    split a typed prefix into (context before the current token, partial token).
+    a partial is a trailing name or number with no whitespace after it.
     `for item in ` has an empty partial. `for item in ra` has partial `ra`.
     """
     if not source_prefix or source_prefix[-1].isspace():
@@ -105,8 +103,8 @@ def strip_partial(source_prefix):
 
 def suggest(predictor, source_prefix):
     """
-    Live suggestion. The model sees only the code before the current partial token.
-    If the predicted token does not continue what the user already typed, nothing is inserted.
+    live suggestion. the model sees only the code before the current partial token.
+    if the predicted token doesn't continue what the user already typed, nothing is inserted.
     """
     model_id = getattr(predictor, "model_id", "unknown")
     if cursor_in_string_or_comment(source_prefix):

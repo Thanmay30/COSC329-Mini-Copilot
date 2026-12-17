@@ -1,11 +1,3 @@
-# scores compact models that were trained only on data/processed/train
-# every family is scored on the same parse_source positions from data/processed/test
-#
-# Word model: previous kept tokens, then predict_next_token_detail.
-# Letter model: complete_token on the source before that token.
-# Empty predictions stay in the denominator.
-# Character accuracy is written to its own file and is not a comparison metric.
-
 import csv
 import time
 from pathlib import Path
@@ -43,7 +35,6 @@ COLUMNS = [
     "skipped_files",
 ]
 
-# Week 9 word-token figures. Same tokenizer, so a mismatch is a bug, not a new score.
 WEEK9_WORD_N10_ACCURACY = "0.3114"
 WEEK9_WORD_N5_EDIT = "4.6619"
 
@@ -298,7 +289,7 @@ def _manifest_entry(row, filename, best):
 
 
 def manifest_entries(rows):
-    """Best token accuracy in each family, then n=10 when that is not already the best."""
+    """best token accuracy in each family, then n=10 when that isn't already the best."""
     entries = []
     for family, filename in (("word", WORD_FILENAME), ("letter", LETTER_FILENAME)):
         family_rows = [row for row in rows if row["family"] == family]

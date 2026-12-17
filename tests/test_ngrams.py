@@ -1,5 +1,3 @@
-# small checks that do not use the real dataset
-
 import pickle
 import sys
 import unittest
@@ -32,11 +30,6 @@ from src.word_ngram import (
     vocabulary_from_model,
 )
 
-# Hand counts for this corpus, read left to right within each sequence only:
-#   go left now | go left now | go left later | stop
-# unigram: go 3, left 3, now 2, later 1, stop 1, total 10
-# "left" beats "go" on the tie because l > g
-# ("go", "left") -> now 2, later 1, total 3
 HAND_SEQUENCES = [
     ["go", "left", "now"],
     ["go", "left", "now"],
@@ -44,10 +37,6 @@ HAND_SEQUENCES = [
     ["stop"],
 ]
 
-# characters of "ab ", "ab ", "ac ":
-# a 3, b 2, space 3, c 1, total 9
-# "a" beats space on the tie
-# context "a" -> b 2, c 1, total 3
 HAND_TEXTS = ["ab ", "ab ", "ac "]
 
 SAMPLE = "def add(a, b):\n    return a + b\n"
@@ -122,14 +111,12 @@ class NgramTests(unittest.TestCase):
         self.assertAlmostEqual(matched.probability, 2 / 3)
         self.assertEqual(predict_next_token(model, ["go", "left"]), "now")
 
-        # one previous token can support a bigram, and ("go",) was stored
         bigram = predict_next_token_detail(model, ["go"])
         self.assertEqual(bigram.text, "left")
         self.assertEqual(bigram.order_used, 2)
         self.assertFalse(bigram.used_backoff)
         self.assertAlmostEqual(bigram.probability, 1.0)
 
-        # unseen history falls through to the unigram, where left and go tie
         backed = predict_next_token_detail(model, ["missing"])
         self.assertEqual(backed.text, "left")
         self.assertEqual(backed.order_used, 1)
@@ -145,7 +132,6 @@ class NgramTests(unittest.TestCase):
             3,
         )
 
-        # a unigram model cannot back off: nothing longer was available to it
         unigram_model = build_ngram_model(HAND_SEQUENCES, 1)
         only = predict_next_token_detail(unigram_model, ["go", "left", "now"])
         self.assertEqual(only.text, "left")
@@ -168,7 +154,6 @@ class NgramTests(unittest.TestCase):
                 predict_next_token_detail(loaded, context),
             )
 
-        # order 2 trained directly matches the prefix of the order-10 compact tables
         direct = build_ngram_model(HAND_SEQUENCES, 2)
         prefix = slice_model(compact_model(build_ngram_model(HAND_SEQUENCES, 10)), 2)
         for context in contexts:
@@ -188,7 +173,6 @@ class NgramTests(unittest.TestCase):
         self.assertTrue(prediction.covered)
         self.assertAlmostEqual(prediction.probability, 2 / 3)
 
-        # incomplete code still yields the tokens that were already closed
         incomplete = predictor.predict("go lef")
         self.assertEqual(incomplete.text, "left")
         self.assertTrue(incomplete.used_backoff)
@@ -244,7 +228,6 @@ class NgramTests(unittest.TestCase):
                 max_context=source_model["n"] - 1,
             )
 
-        # "" -> unigram "a"; "a" -> "b"; "ab" -> space, so the token is "ab"
         self.assertEqual(spell(model, ""), "ab")
         self.assertEqual(spell(loaded, ""), "ab")
         self.assertEqual(spell(model, "a"), spell(loaded, "a"))
@@ -273,11 +256,9 @@ class NgramTests(unittest.TestCase):
         vocab = vocabulary_from_model(model)
         self.assertIn("go", vocab)
         self.assertNotIn("brand_new_name", vocab)
-        # Unigram bucket: total 10, |V|=5, add-1 with |V|+1 for the reserved unseen outcome.
         p_unseen = add_k_probability(0, 10, len(vocab) + 1, k=1.0)
         self.assertGreater(p_unseen, 0.0)
         self.assertAlmostEqual(p_unseen, 1.0 / (10 + 6))
-        # Matched backoff context still exposes add-k mass for a novel token.
         p_context = unseen_token_add_k_probability(model, ["go", "left"], k=1.0)
         self.assertIsNotNone(p_context)
         self.assertGreater(p_context, 0.0)

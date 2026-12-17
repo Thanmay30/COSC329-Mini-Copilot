@@ -473,7 +473,6 @@ function caretAllowsInsert() {
   const after = sourceEl.value.slice(start);
   if (!after) return true;
   const ch = after[0];
-  // Do not splice a suggestion into the middle of an existing name or number.
   if ((ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z") || ch === "_" || (ch >= "0" && ch <= "9")) {
     return false;
   }

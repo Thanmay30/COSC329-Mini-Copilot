@@ -1,7 +1,3 @@
-# Recover a syntactic slot from an incomplete Python prefix.
-# The standard-library ast module is the only parser. Recovery never sees
-# tokens past the cursor, and it never builds an AST of the whole file.
-
 import ast
 import keyword
 import warnings
@@ -11,9 +7,6 @@ from src.examples import prefix_window, tokenize_prefix
 
 MAX_LINES = 60
 
-# Compound statements that can still own an indented cursor after their last
-# child has ended. The cursor in `def f():\n    return 1\n    ` sits past the
-# Return node but still in the function.
 _COMPOUND = tuple(
     cls
     for name in (
@@ -41,7 +34,7 @@ _CLOSE_TO_OPEN = {")": "(", "]": "[", "}": "{"}
 
 @dataclass(frozen=True)
 class PrefixState:
-    """Scanner features plus the recovered AST slot. All of them come from the prefix."""
+    """scanner features plus the recovered ast slot. all of them come from the prefix."""
 
     slot: str
     keyword: str
@@ -50,7 +43,7 @@ class PrefixState:
     previous: str
 
     def keys(self):
-        """Backoff order from the architecture: full, drop previous, previous, unigram."""
+        """backoff order from the architecture: full, drop previous, previous, unigram."""
         return (
             (self.slot, self.keyword, self.bracket, self.after_dot, self.previous),
             (self.slot, self.keyword, self.bracket, self.after_dot),
@@ -60,7 +53,7 @@ class PrefixState:
 
 
 def analyze_prefix(source, max_lines=MAX_LINES):
-    """Features of the last `max_lines` lines. `source` must end at the cursor."""
+    """features of the last `max_lines` lines. `source` must end at the cursor."""
     window = prefix_window(source or "", len(source or ""), max_lines=max_lines)
     return _analyze_window(window)
 
@@ -96,7 +89,7 @@ def _innermost_bracket(tokens):
 
 
 def _drop_trailing_partial_name(source):
-    """`foo(ba` becomes `foo(`. A finished token followed by whitespace stays."""
+    """`foo(ba` becomes `foo(`. a finished token followed by whitespace stays."""
     if not source or source[-1].isspace():
         return source
     index = len(source)
@@ -104,7 +97,6 @@ def _drop_trailing_partial_name(source):
         index -= 1
     partial = source[index:]
     if partial and (partial[0].isalpha() or partial[0] == "_"):
-        # a completed keyword is already a full token, not a name still being typed
         if keyword.iskeyword(partial):
             return source
         return source[:index]
@@ -142,15 +134,14 @@ def _indent_of_colon_line(source):
 
 
 def _pass_suffix(source):
-    """A bare `\\npass` is an IndentationError under `def` / `if` / `for`. Indent one level."""
+    """a bare `\\npass` is an indentationerror under `def` / `if` / `for`. indent one level."""
     header = _indent_of_colon_line(source)
     extra = "\t" if header and set(header) <= {"\t"} else "    "
     return "\n" + header + extra + "pass"
 
 
 def _prepare(source, tokens=None):
-    """Apply the recovery edits. The cursor is the end of the real code, before closers and `pass`."""
-    # No bracket and no colon means recovery cannot insert closers or `pass`.
+    """apply the recovery edits. the cursor is the end of the real code, before closers and `pass`."""
     if tokens is None and "(" not in source and "[" not in source and "{" not in source and ":" not in source:
         trimmed = _drop_trailing_partial_name(source)
         return trimmed, len(trimmed)
@@ -159,7 +150,6 @@ def _prepare(source, tokens=None):
     trimmed, trimmed_tokens = _trimmed_tokens(source, tokens)
     closers = _closing_suffix(trimmed_tokens)
     closed = trimmed + closers
-    # Closers sit at the end, so a trailing colon only survives when none were added.
     if not closers and trimmed_tokens and trimmed_tokens[-1] == ":":
         recovered = closed + _pass_suffix(closed)
     else:
@@ -169,7 +159,6 @@ def _prepare(source, tokens=None):
 
 def _try_parse(source):
     try:
-        # Corpus strings contain regexes like `\s`. Those warnings are not our syntax errors.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SyntaxWarning)
             return ast.parse(source)
@@ -192,8 +181,8 @@ def _window_lines(window):
 
 def _suffix_might_parse(suffix):
     """
-    A module cannot start with indented code. Blank lines and comments can.
-    Dropping a trailing name can leave only whitespace, and that empty module parses.
+    a module can't start with indented code. blank lines and comments can.
+    dropping a trailing name can leave only whitespace, and that empty module parses.
     """
     trimmed = _drop_trailing_partial_name(suffix)
     if trimmed.strip() == "":
@@ -243,9 +232,9 @@ def _span(node):
 
 def _slot_from_tree(tree, source, cursor):
     """
-    Type name of the recovered node that contains the cursor.
-    Synthetic closers and the inserted `pass` begin at `cursor`, so they do not
-    become the slot. Between statements, an indented cursor still belongs to the
+    type name of the recovered node that contains the cursor.
+    synthetic closers and the inserted `pass` begin at `cursor`, so they don't
+    become the slot. between statements, an indented cursor still belongs to the
     open compound statement; a column-0 cursor belongs to the module.
     """
     pos = _line_col(source, cursor)
@@ -322,15 +311,15 @@ def _open_compound(tree, source, pos):
 
 def continuation_status(prefix, prediction):
     """
-    Status of one proposed token. This does not choose or replace the token.
+    status of one proposed token. this doesn't choose or replace the token.
 
     no_prediction: nothing was proposed.
-    not_a_lexical_token: the tokenizer does not see it as the next token.
-    recovery_parse_failed: it is the next token, and the same recovery used for
-    the AST slot still cannot parse the prefix plus that token.
-    recovery_parse_succeeded: that recovery produced a tree. The program can
-    still be wrong. A trailing space is added before recovery so the proposed
-    token cannot be mistaken for a partial identifier and removed by `_prepare`.
+    not_a_lexical_token: the tokenizer doesn't see it as the next token.
+    recovery_parse_failed: it's the next token, and the same recovery used for
+    the ast slot still can't parse the prefix plus that token.
+    recovery_parse_succeeded: that recovery produced a tree. the program can
+    still be wrong. a trailing space is added before recovery so the proposed
+    token can't be mistaken for a partial identifier and removed by `_prepare`.
     """
     if not prediction:
         return "no_prediction"
@@ -344,9 +333,6 @@ def continuation_status(prefix, prediction):
     if not lexical:
         return "not_a_lexical_token"
     source = (prefix or "") + prediction
-    # `_prepare` intentionally strips a trailing identifier while recovering
-    # an unfinished editor prefix. Here that identifier is the proposed token,
-    # so preserve it by making the token boundary explicit before parsing.
     source_for_check = source if source.endswith((" ", "\t", "\n", "\r")) else source + " "
     window = prefix_window(source_for_check, len(source_for_check), max_lines=MAX_LINES)
     slot = _slot_for_window(window, tokenize_prefix(window))
