@@ -38,7 +38,7 @@ To investigate this, I built Mini-Copilot using word n-grams, letter n-grams, an
 
 A name such as `total`, a keyword such as `return`, and an operator such as `+=` are all tokens. The context is the code before the cursor, and the target is the next token the model is asked to predict.
 
-Of the 21 configurations I evaluated, word n=10 had the highest exact-match accuracy, 31.14%. Word n=5 was close, at 30.58%, and its mean edit distance was slightly lower. Across the 468,931 test positions, raising the order from five to ten added 2,625 correct predictions, 146,023 against 143,398, and increased the mean edit distance by 0.031, from 4.662 to 4.693. I gave more weight to exact matches because a correct token can be accepted with one press of Tab. Word n=5 was slightly closer when the prediction was wrong, but word n=10 got more tokens exactly right. Section 8 is where I compare this choice with what happened while I was typing.
+Of the 21 configurations I evaluated, word n=10 had the highest exact-match accuracy, 31.14%. Word n=5 was close, at 30.58%, and its mean edit distance was slightly lower. Across the 468,931 test positions, raising the order from five to ten added 2,625 correct predictions, 146,023 against 143,398, and increased the mean edit distance by 0.031, from 4.662 to 4.693. I gave more weight to exact matches because a correct token can be accepted with one press of Tab. Word n=5 was slightly closer when the prediction was wrong, but I preferred word n=10 because it got more tokens exactly right. I come back to that choice in Section 8, while actually writing a function.
 
 Table 1. The four models I compared most closely. Every row uses the same 468,931 test positions. Higher exact-match accuracy is better. Lower mean edit distance is better.
 
@@ -53,9 +53,9 @@ Table 1. The four models I compared most closely. Every row uses the same 468,93
 
 ## 2. Dataset and experimental split
 
-I used Python for the whole project so that the same tokenizer and parser could read every file. The ten projects are public libraries and developer tools: web libraries, command-line tools, and HTTP clients. They do different jobs, but they are still that kind of code. I would not expect the same scores on a standalone application or on a small personal project.
+I used Python for the whole project so that the same tokenizer and parser could read every file. The ten projects are public libraries and developer tools: web libraries, command-line tools, and HTTP clients. They serve different purposes, but they are still libraries and tools. The same scores might not hold for a standalone application or a small personal project.
 
-I split the data by repository rather than by file. Files in the same project often share naming conventions, helper functions, and recurring patterns. Putting some of those files in the test set could make the results look better without showing that the model handles an unfamiliar project. Keeping each repository on one side let me score the models on code they had not seen in training. The split script tried all 120 ways to choose seven training projects and kept the combination closest to 70% of the Python files.
+I split the data by repository rather than by file, because I wanted each project to stay whole instead of cutting repositories apart to hit an exact token ratio. Files in the same project often share naming conventions, helper functions, and recurring patterns. Putting some of those files in the test set could make the results look better without showing that the model handles an unfamiliar project. Keeping each repository on one side let me score the models on code they had not seen in training. The split script tried all 120 ways to choose seven training projects and kept the combination closest to 70% of the Python files.
 
 Table 2. Training and test data. Each project name opens the revision I pinned.
 
@@ -74,21 +74,21 @@ Table 2. Training and test data. Each project name opens the revision I pinned.
 
 The split is close to the file target I set: 884 training files (70.83%) and 364 test files (29.17%). Measured in tokens, it is not a 70/30 split. The training files contain 412,231 tokens (46.78%) and the test files contain 468,931 (53.22%). The test files are longer on average, so the test set has more tokens even though it has fewer files. Rich alone is 246,682 tokens, 52.6% of the test set.
 
-Each token counts equally in the accuracy, and each project does not. Rich therefore has more influence on the combined score than HTTPX. That matters in Section 9, where most of the gain from a longer context comes from one of the three test projects.
+Each token contributes equally to the accuracy, so a project with more tokens has more influence on the result. Rich therefore has more influence on the combined score than HTTPX. That matters in Section 9, where most of the gain from a longer context comes from one of the three test projects.
 
-All 1,248 files could be read. After filtering, 128 training files and 10 test files had no tokens left to predict. The only files that were identical on both sides were empty. A file that was almost the same, changed in only a few places, would still have passed that check.
+All 1,248 files could be read. After filtering, 128 training files and 10 test files had no tokens left to predict. The only files that were identical on both sides were empty. That check would not catch a near-copy that differs in only a few places.
 
 <!-- break -->
 
 ## 3. Training the n-gram models
 
-I trained by counting what followed each piece of code. I counted those sequences inside each file on its own, so the end of one file could not become context for the start of the next.
+I trained the n-gram models by counting sequences inside each Python file. Each file was counted on its own, so the end of one file could not become context for the next.
 
 ### Words
 
 An n-gram model learns by counting sequences. For the word model, those sequences are Python tokens rather than characters. Order n can look at up to n−1 earlier tokens. Order 1 ignores the prefix and always picks the most common token in training. Order 3 can use the previous two tokens. Order 10 can use the previous nine, but only when that exact sequence was counted. If it was not, the model drops the oldest token and tries again. That step is backoff, as described by Jurafsky and Martin. The tokens themselves come from Python’s tokenizer. I kept names, numbers, strings, operators, punctuation, and pieces of formatted strings, and I dropped comments, indentation, line breaks, and end-of-file markers.
 
-`if x ==` is a useful example because that exact sequence was missing from training. I found no recorded continuation for it. The model dropped `if` and looked up `x ==`, which had 18 recorded continuations. Six of them were `0`, so `0` won. The model does not know what `x` is, or why it is being compared. It predicts `0` because that was the most frequent continuation of the shorter context.
+`if x ==` is a useful example because that exact sequence was missing from training. I found no recorded continuation for it. The model dropped `if` and looked up `x ==`, which had 18 recorded continuations. Six of them were `0`, so `0` was the most frequent choice. The model does not know what `x` is, or why it is being compared. It predicts `0` because that was the most frequent continuation of the shorter context.
 
 Table 3. Three sequences I counted in the training files. The last column is the winning count divided by the number of recorded continuations. It is an observed share, not a calibrated confidence score.
 
@@ -98,23 +98,23 @@ Table 3. Three sequences I counted in the training files. The last column is the
 | `for item in` | 22 | `value` | 4 | 18.18% |
 | `x ==` | 18 | `0` | 6 | 33.33% |
 
-The first two rows are why the models can agree after `for item` and then disagree after `for item in`. The keyword `in` has a very consistent role in a Python loop. The name that follows depends on the program. After `for item in`, `value` and `completions` were tied at four each. When the counts are equal, the code keeps the token that comes later in Python’s string order, so the recorded choice is `value`.
+The first two rows help explain the word model, not every model in the editor. Predicting `in` after `for item` is easier than predicting the name after `for item in`, because the keyword has a consistent place in a loop and the name depends on the program. After `for item in`, `value` and `completions` were tied at four each. When the counts are equal, the code keeps the token that comes later in Python’s string order, so the recorded choice is `value`.
 
 Table 7 uses that observed winner, with backoff when the longer history is missing. I also tried add-one smoothing in a separate unit test, on an example of 10 tokens and 5 distinct values. Adding one to each value, and one extra category for an unseen token, gives that category probability 1/16. Table 7 does not use that smoothing. The saved word model stores the winning continuation, its count, and the total for each history.
 
-Backoff handles an unfamiliar combination of tokens the model has already seen. It cannot invent a token that never appeared in training. That covers 72,017 of the 468,931 test tokens, or 15.36%, and none of them can be an exact match for the word model.
+Backoff handles an unfamiliar combination of tokens the model has already seen. It cannot produce a token that never appeared in training. In the test set, 72,017 positions use a token that was absent from training. That is 15.36% of the targets, and the word model cannot match any of them exactly.
 
 ### Letters
 
 The letter model uses the same idea on characters, including spaces and newlines, up to n−1 of them. It predicts one character, appends that character to the context, and continues. It stops at whitespace outside a string, at a token boundary, or at 80 characters. It is not told how long the real token is. The probability and the backoff reported for a letter model describe only that first character.
 
-The same order is not the same amount of context. Nine earlier tokens can cover a short Python expression. Nine earlier characters may cover only part of a name. If an early character is wrong, it stays in the string, and the next character is predicted from a context that is already wrong. The letter model can still assemble a string that was never stored as a whole token. The word model cannot.
+Unlike the word model, which picks a whole token, the letter model builds its guess one character at a time. Nine earlier tokens can cover a short expression, while nine characters may cover only part of a name. Each character it writes becomes context for the next one, so an early mistake can throw off the rest of the token. It can still assemble a string that was never stored as a whole token. The word model cannot.
 
 ## 4. Syntax recovery and evaluation
 
-Counting previous tokens works well when the same short patterns keep appearing. Two pieces of Python can do similar work without using the same names. I added an AST model to see whether the shape of the code would help in those cases.
+Counting previous tokens works well when the same short patterns keep appearing. Two pieces of Python can do similar work while using different names. I added an AST model to see whether the structure of the code would help in those cases.
 
-An abstract syntax tree describes the shape of the code rather than only its tokens. In an expression such as `total = price + tax`, there is an assignment and an addition. The names could change and the shape would stay similar. That expression only illustrates the idea.
+An abstract syntax tree describes how the parts of a program fit together, not only the sequence of tokens. In an expression such as `total = price + tax`, there is an assignment and an addition. The names could change and the shape would stay similar. That expression only illustrates the idea.
 
 The hard part is that a suggestion is most useful before the line is finished, and an unfinished expression often will not parse. The recovery step works on a copy of at most the last 60 lines, so the editor text is left as I typed it. It drops a half-typed name, keeps a finished keyword, closes open brackets, and inserts an indented `pass` when a colon has no body yet. If the parser still fails, it drops lines from the top of that window and tries again. For `values = [1, 2`, adding `]` lets the parser see a list. The same check accepts `]` and rejects `)`. The prefix `for item in` followed by a space still has no recovered structure.
 
@@ -132,7 +132,7 @@ An unfamiliar combination falls back to the features without the previous token,
 
 During evaluation I walked each test file one token at a time. At each position the model saw only the original code before the target. For example, in the tokens `for`, `item`, `in`, `values`, `:`, the question at `in` shows the model only `for item`. The later tokens stay hidden until their own positions. If the guess was wrong, I did not put it back into the file, so an earlier mistake could not change a later question. All 21 configurations were scored on the same 468,931 original positions. Predicting the next token of a finished file is still different from suggesting one while the file is being typed. In the editor the cursor can sit in the middle of a name or after an unfinished expression, which is why the recovery step exists.
 
-Exact-match accuracy is the number of exact matches divided by all 468,931 positions, including blank predictions. Mean edit distance is the average number of single-character insertions, deletions, and substitutions needed to turn the prediction into the target. Each edit costs one. That is unit-cost Levenshtein distance.
+Exact-match accuracy is the number of exact matches divided by all 468,931 positions, including blank predictions. Mean edit distance is the average of the minimum number of single-character insertions, deletions, and substitutions needed to turn the prediction into the target. Each edit costs one. That is unit-cost Levenshtein distance.
 
 Table 5. Illustration of exact-match accuracy and edit distance, using `value` as the target.
 
@@ -144,7 +144,7 @@ Table 5. Illustration of exact-match accuracy and edit distance, using `value` a
 
 ## 5. Mini-Copilot editor
 
-I put word n=10, letter n=10, and the AST model in a local editor so I could compare them while writing. The page sends the text and the cursor position to a local server, and the suggestion uses only the text before the cursor. I can switch the active model without retyping the line.
+I put the word and letter models at n=10, together with the AST model, into a local editor in the browser so I could compare their predictions while writing. The page sends the text and the cursor position to a local server, and the suggestion uses only the text before the cursor. I can switch the active model without retyping the line.
 
 I added the comparison row so I could see all three answers on the same prefix. That showed me when they agreed, when they produced different names, and when one of them returned nothing, without running each model separately.
 
@@ -158,11 +158,11 @@ Figure 2. After `for item in` followed by a space, the models received the same 
 
 ![AST model selected on for item in, predicting result, with grammar recovery failed](assets/editor-ast-detail.png)
 
-Figure 3. The same prefix with the AST model selected. Grammar recovery failed, and the preview is still `result`, from the features and counts that remained. The comparison row keeps the other two predictions.
+Figure 3. The same prefix with the AST model selected. Syntax recovery failed, and the model still suggested `result` from the features and counts that remained. The comparison row keeps the other two predictions.
 
 When I have already typed part of a suggestion, the editor shows only the rest. After `va`, the grey text is `lue` for the word model’s `value`, and `lues` for the letter model’s `values`. After `ra`, both previews disappear, because neither suggestion begins with those letters.
 
-Names that already appear in the file are a separate list. I can insert one with the mouse or with Alt and a number. They are not the grey text, and they are not counted in the accuracy. After `return` and a space, the grey text can still be `self` while that list offers `total`.
+The editor also keeps a separate list of names that already appear in the file. I can insert one with the mouse or with Alt and a number. That list is not the grey-text prediction, and it is not counted in the accuracy. After `return` and a space, the grey text can still be `self` while that list offers `total`.
 
 The inspector’s probability for the letter model is the probability of the first character, not of the finished word.
 
@@ -190,7 +190,7 @@ These examples show how much the prefix matters. All three models agreed on `)` 
 
 ## 6. Experimental results
 
-Word n=10 has the most exact matches. Word n=5 has the lowest mean edit distance. To see how both can be true, I looked at the wrong predictions on their own. A wrong guess from word n=5 takes 6.72 edits to repair, and a wrong guess from word n=10 takes 6.81. So n=10 is wrong less often, and the misses it still makes are a little farther from the target. Table 7 averages those misses together with the correct guesses, which cost zero. Exact match says how often the whole token is right. Mean edit distance says how far the prediction is from the target. I still treat the exact match as the main result, because that is the suggestion Tab can take in one key.
+Word n=10 has the most exact matches, and word n=5 has the lowest mean edit distance. I separated the incorrect predictions to see how both can be true. A mistake from word n=5 takes 6.72 edits to repair, and a mistake from word n=10 takes 6.81. So n=10 is wrong less often, but the misses it still makes are a little farther from the target. Table 7 averages those misses together with the correct guesses, which cost zero. I still treat the exact match as the main result, because that is the suggestion Tab can take in one key.
 
 Table 7. Next-token results. Each row is 468,931 positions, and a blank prediction stays in the denominator.
 
@@ -226,23 +226,23 @@ Coverage is how often the model returned a non-empty prediction. It is not a cou
 
 Figure 5. Exact-match accuracy against order. The word curve is above the letter curve at every order. Most of the word model’s gain is in place by n=5.
 
-The large gains for the word model are at the low orders. From n=1 to n=3, accuracy moves from 7.95% to 27.18%. From n=5 to n=10 it moves only from 30.58% to 31.14%, which is 0.56 percentage points. That small gain fits the backoff rate. At n=10 the word model could use nine earlier tokens, and it shortened that history on 94.12% of predictions. Raising the limit did not mean the longer sequence was in the training files. The letter curve is still rising at n=10, from 16.40% at n=5 to 24.39%. I did not train an order above 10, so I cannot tell whether the letter model would have kept improving.
+The large gains for the word model are at the low orders. From n=1 to n=3, accuracy moves from 7.95% to 27.18%. From n=5 to n=10 it moves only from 30.58% to 31.14%, which is 0.56 percentage points. The backoff rate helps explain why the extra context added so little. At n=10 the word model could use nine earlier tokens, and it shortened that history on 94.12% of predictions, because those longer sequences were usually missing from the training files. The letter curve is still rising at n=10, from 16.40% at n=5 to 24.39%. I did not train an order above 10, so I cannot tell whether the letter model would have kept improving.
 
 ![Mean edit distance of word and letter models](assets/edit_distance_vs_n.png)
 
 Figure 6. Mean edit distance against order. Letter n=2 is far above the others, at 23.859 edits. The word models stay between 4.662 and 4.922.
 
-The letter n=2 distance is easier to understand from one saved prediction. With only one previous character, the model can keep alternating between two characters until it hits the 80-character limit. In Click’s `aliases.py`, at index 160, the target was a single period and the prediction grew to 80 characters. Exact match counts that as one miss. Turning the string into a period cost 80 edits. Letter accuracy also rises from n=3 to n=4 while the mean distance rises with it. Fewer wrong tokens can still be farther from the target when the wrong strings get longer.
+The letter n=2 distance is easier to understand from one saved prediction. With only one previous character, the model can keep alternating between two characters until it hits the 80-character limit. In Click’s `aliases.py`, at index 160, the target was a single period and the generated string grew to 80 characters. Exact match counts that 80-character string as one miss, the same as a one-character miss. Edit distance is what shows that turning it into a period cost 80 edits. Letter accuracy also rises from n=3 to n=4 while the mean distance rises with it. Fewer wrong tokens can still be farther from the target when the wrong strings get longer.
 
 ![Accuracy and edit distance for four selected models](assets/model_comparison.png)
 
-Figure 7. Letter n=10 is ahead of the AST model on exact match, 24.39% against 22.82%, and behind it on edits, 6.229 against 4.837. A one-character miss and an 80-character string are both one miss. Edit distance is what separates them. I did not measure whether either suggestion saved typing time.
+Figure 7. Letter n=10 is ahead of the AST model on exact match, 24.39% against 22.82%, and has the higher mean edit distance, 6.229 against 4.837. A one-character miss and an 80-character string are both one miss. Edit distance is what separates them. I did not measure whether either suggestion saved typing time.
 
 ![How often each model returned a non-empty prediction](assets/coverage_vs_n.png)
 
 Figure 8. The word model returned a token at every position. Letter n=10 did so on 78.95% of positions. An empty prediction still counts as a miss. This fits what I saw in the editor, where the letter model was sometimes empty while the word model still had a suggestion.
 
-Letter n=1 always predicts a space, because a space is its most common next character: 732,756 of 2,986,565 training characters. A space ends the token immediately, so the finished prediction is empty and the accuracy is 0.00%. On a separate character-level check, letter n=10 predicted the next character correctly on 62.71% of 3,260,303 character positions. That denominator is characters, not the 468,931 tokens. Completing a whole token is harder, because the characters have to form the exact token and then stop. That whole-token result is 24.39%, and it is the comparison I can make across the three families. It does not cover every useful moment in the editor. Section 8 describes finishing a token I had already started, which Table 7 never scores.
+Letter n=1 always predicts a space, because a space is its most common next character: 732,756 of 2,986,565 training characters. A space ends the token immediately, so the finished prediction is empty and the accuracy is 0.00%. On a separate character-level check, letter n=10 predicted the next character correctly on 62.71% of 3,260,303 character positions. That check uses character positions, not the 468,931 token positions in Table 7. Completing a whole token is harder, because the characters have to form the exact token and then stop. That whole-token result is 24.39%, and it is the comparison I can make across the three families. It does not cover every useful moment in the editor. Section 8 describes finishing a token I had already started, which Table 7 never scores.
 
 ![How often the models shortened an available history](assets/backoff_vs_n.png)
 
@@ -259,11 +259,11 @@ Table 8. One sample of 11,897 positions, every 40th token starting at index 0 in
 | Recovered | 4,393 | 1,055 (24.02%) | 1,100 (25.04%) | 1.02 |
 | Unparsed | 7,504 | 1,378 (18.36%) | 2,309 (30.77%) | 12.41 |
 
-When a structure was recovered, the word model was ahead by 45 tokens on this sample. On unparsed prefixes the gap was much wider. The two groups are different pieces of code, so the gap is not evidence that a better parser would have closed it. It does tell me that syntax recovery is worth improving before I conclude that structure is less useful than token counts.
+Where a structure was available, the word model had only 45 more correct predictions than the AST model. On unparsed prefixes the gap was much wider. The two groups are different pieces of code, so I cannot conclude that a better recovery step by itself would remove the gap. It is still a reason to work on recovery before I decide that structure is less useful than token counts.
 
 ## 7. Implementation and testing
 
-I treated a correct program and a useful suggestion as different questions. The unit tests check whether the code does what I intended. The held-out set measures how often the suggestion matches the next token. A model can pass its tests and still suggest a name that does not fit the function. `self` after `return` can be exactly what the stored counts say, and still not be the variable I mean to return.
+I kept implementation testing separate from the accuracy scores, because they answer different questions. The unit tests check whether the program does what I intended. The held-out set measures how often the suggestion matches the next token. A model can pass its tests and still suggest a name that does not fit the function. `self` after `return` can be exactly what the stored counts say, and still not be the variable I mean to return.
 
 Table 9. Checks on the saved models and in the editor.
 
@@ -276,23 +276,23 @@ Table 9. Checks on the saved models and in the editor.
 | Editor keys | Tab adds only the missing letters. Escape leaves the code alone | Both worked with the editor focused |
 | Stale suggestion | A shortcut should ignore a choice from an earlier cursor | After `for item in z`, Alt+1 left the line ending in `z` |
 
-Before the data are restored, 82 tests pass and the dataset test is skipped. Figures 1 to 4 show the prefixes in Table 6. The keyboard checks are separate from those screenshots. None of them changes the score on the 468,931 tokens. I am reporting the checks as they were recorded. I did not rerun the suite for this revision of the report.
+Before the data are restored, 82 tests pass and the dataset test is skipped. I ran the suite again for this revision, with the data restored: 83 passed, and none were skipped. Figures 1 to 4 show the prefixes in Table 6. The keyboard checks are separate from those screenshots, and I did not repeat those key presses for this revision. None of them changes the score on the 468,931 tokens.
 
-The stale-suggestion check matters because the editor requests a new prediction when the text changes. A suggestion for an earlier cursor can be wrong one character later, and inserting it would overwrite code I had just typed. In the recorded check, typing `z` after `for item in` and then pressing Alt+1 left the `z` in place.
+The test cases are in the repository under [tests/](https://github.com/Thanmay30/COSC329-Mini-Copilot/tree/main/tests). The pinned sources are in [data/sources.md](https://github.com/Thanmay30/COSC329-Mini-Copilot/blob/main/data/sources.md), and the evaluation files are in [results/](https://github.com/Thanmay30/COSC329-Mini-Copilot/tree/main/results). Appendix A.2 lists the commands that restore the data, run the tests, and reproduce the scores.
 
-<!-- break -->
+The stale-suggestion check matters because the editor requests a new prediction when the text changes. A suggestion for an earlier cursor can be wrong one character later, and inserting it could change code I had just typed. In the recorded check, typing `z` after `for item in` and then pressing Alt+1 left the `z` in place.
 
 ## 8. Coding with the two models
 
-After the test-set comparison, I wanted to see the two n-gram models on a task I already knew how to finish. I used word n=10 and letter n=10 while writing one function that adds up a list of numbers. The same function gave me the same places to compare them.
+After the test-set comparison, I wanted to see the two n-gram models on a task I already knew how to finish. I used word n=10 and letter n=10 while writing one function that adds up a list of numbers. Using the same function let me compare them at similar points in the code.
 
 Both were useful at the start of the loop. After `for item` and a space, both suggested `in`. If I had already typed the `i`, the grey text was only `n`, and Tab inserted that letter. I was finishing a word I had already started, not accepting a whole line.
 
-The letter model was more useful on the assignment. I had typed `total +` and I wanted `+=`. The letter model suggested `=`. The word model suggested `1`. Python stores `+=` as one token, so by then I was already partway through it. The offline evaluation always starts before the token, and it never asks a model to finish one I have started. The letter model was helpful there even though its overall accuracy is lower.
+The letter model became more useful once I reached the assignment. I had typed `total +` and I wanted `+=`. The letter model suggested `=`. The word model suggested `1`. Python stores `+=` as one token, so by then I was already partway through it. The offline evaluation always starts before the token, and it never asks a model to finish one I have started. The letter model was helpful there even though its overall accuracy is lower.
 
 Near the end I wanted `return total`, because `total` was the name I had been updating. Both models put `self` in the grey text. The separate list of names already used in the file could offer `total`, but that list is not the model’s suggestion and it is not part of the accuracy. I ignored `self` and typed the name myself.
 
-More suggestions did not always make coding easier. When the model suggested `in`, I recognised it and could keep going. When it suggested `self`, I had to notice that it was wrong before I continued. I would still leave the word model on as the default. It offered a suggestion more often during this session, and it had the higher exact-match accuracy. I would not ignore the letter model because of that score. Its `=` after `total +` was the ending I wanted, where the word model was not helpful.
+More suggestions did not always make coding easier. When the model suggested `in`, I recognised it and could keep going. When it suggested `self`, I had to notice that it was wrong before I continued. I would still leave the word model on as the default. It offered a suggestion more often during this session, and it had the higher exact-match accuracy. A lower score does not mean the letter model was less useful at every cursor. Its `=` after `total +` was a completion the word model did not offer.
 
 The change I would make next is to use the names already in the function I am writing. Knowing that I had introduced and updated `total` would have mattered more, after `return`, than knowing that `self` often follows `return` in other projects.
 
@@ -304,11 +304,11 @@ Table 10. The two n=10 models while I wrote the summing function. These rows are
 | `total +` | `=` | `1` | `=` | The letter model had the `=` I wanted |
 | `return` and a space | `total` | `self` | `self` | Ignored both and typed `total` |
 
-These notes come from one function, not from a usability study. They still show something the token accuracy cannot show on its own. The model with the best score was not helpful at every cursor, and the model with the lower score was helpful at one of them.
-
-<!-- break -->
+These notes come from one function, not from a usability study. They still show something the token accuracy cannot show on its own. The word model had the best score and remained the one I would leave on, but the letter model was more useful when I was already partway through `+=`.
 
 ## 9. Discussion
+
+A longer history would seem likely to help, because it can describe more of the expression around the cursor. The measured gain does not grow in proportion to that extra room. The sections below are where that shows up: in the kinds of tokens, in `self` after `return`, in one test project, and in the prefixes the parser could not read.
 
 ### 9.1 Operators, keywords, and names
 
@@ -341,11 +341,11 @@ Table 11. Exact matches by test project, scored on the same positions at both or
 
 Click supplies 2,540 of the 2,625 extra hits. Rich is more than half of the test tokens and gains only 161. On HTTPX the shorter model is slightly ahead, by 76. A longer context helped on this collection of projects, and most of that help was in one codebase. I selected n=10 from the combined score. I would not treat that order as the best one for every Python project. Next time I would choose it on repositories that are not the ones in this table.
 
-Short patterns still carry the model a long way, because code repeats. `for item` is followed by `in` in 22 of 23 training cases. Hindle, Barr, Gabel, Su, and Devanbu (2016) studied that kind of local repetition with statistical language models. On this smaller set, familiar sequences were predictable and longer ones often were not. The 94.12% backoff rate is that limit: being allowed to look at nine earlier tokens did not mean those sequences had been seen. This project looks at that repetition on a smaller set, three test libraries, with frequency counts and backoff.
+Short patterns still carry the model a long way, because code repeats. `for item` is followed by `in` in 22 of 23 training cases. Hindle, Barr, Gabel, Su, and Devanbu (2016) studied that kind of local repetition with statistical language models. On this smaller set, familiar sequences were predictable and longer ones often were not. That is a trade-off between context length and sparse counts. A longer context is more specific, and it is also less likely to have been seen. `if x ==` had no recorded continuation, while the shorter `x ==` had 18. Backoff uses the shorter sequence when the longer one is missing. The 94.12% backoff rate is that limit, and the small gain past n=5 suggests that raising the maximum order on its own is not enough. This project looks at that repetition on a smaller set, three test libraries, with frequency counts and backoff.
 
 ### 9.4 What the AST sample can and cannot show
 
-The AST model’s 22.82% is lower than I would want for the default. Splitting the sample by whether a structure was available tells me more than that one number. On the sampled prefixes where recovery succeeded, the AST model and word n=10 differ by 45 tokens. On unparsed prefixes the word model is much further ahead. Those two groups are different pieces of code, so the gap is not proof that a better recovery step would close it. It is a reason to work on recovery before I decide that syntax features are the weaker signal.
+The AST model’s 22.82% is lower than I would want for the default. Splitting the sample by whether a structure was available tells me more than that one number. On the sampled prefixes where recovery succeeded, the AST model and word n=10 differ by 45 correct predictions. On unparsed prefixes the word model is much further ahead. Those two groups are different pieces of code, so the gap is not proof that a better recovery step would close it. It is a reason to work on recovery before I decide that syntax features are the weaker signal.
 
 <!-- break -->
 
@@ -361,7 +361,9 @@ The word and AST models select a token they have already counted. An identifier 
 
 The syntax check can say that `]` fits `values = [1, 2` and `)` does not. On the scored run it labels the guess. It does not replace it. `)` was what I wanted after `def add(`. `self` looked like legal Python after `return`, and it was not what I needed. This individual project compares the three families separately. It does not include five-fold cross-validation, or a hybrid that mixes the word model and the AST model into one suggestion list.
 
-If I kept working on Mini-Copilot, the first change would be to let a name already used in the current function outrank `self`. I would also stop a letter string that starts repeating, as the period in `aliases.py` did when it ran to 80 characters, and I would look more closely at the 304,015 prefixes that stayed unparsed before deciding that structure cannot help. I would choose the order on projects I do not then use as the final score. A later comparison could record accepted suggestions, corrections, and time, instead of asking one function to stand in for that. None of those changes is part of this version.
+If I kept working on Mini-Copilot, the first change would be to let a name already used in the current function outrank `self`. I would also stop a letter string that starts repeating. In `aliases.py` the target was a period, and the generated string grew to 80 characters. I would look more closely at the 304,015 prefixes that stayed unparsed before deciding that structure cannot help. I would choose the order on projects I do not then use as the final score. A later comparison could record accepted suggestions, corrections, and time, instead of asking one function to stand in for that.
+
+To tell whether those changes help, I would score an identifier-based suggestion on the same identifier positions as the current word model. For a rule that stops a repeating letter string, I would check whether the mean edit distance falls without cutting off a token that was valid. None of those changes is part of this version.
 
 <!-- break -->
 
@@ -369,9 +371,9 @@ If I kept working on Mini-Copilot, the first change would be to let a name alrea
 
 For this version of Mini-Copilot I would keep word n=10 as the default. It had the most exact matches on the three test projects, and it was the model that kept offering a suggestion while I typed. The letter model was less accurate overall. It was still the model that finished `+=` once I had typed the `+`, which the offline score did not ask it to do.
 
-What I found most useful was seeing where a prediction stopped being one I could take. The word model could continue a familiar pattern, such as `for item` followed by `in`, and on the test set it was stronger on operators and punctuation than on names. Neither model had a way to notice that `total` was the variable in the function I was writing.
+What I found most useful was seeing where a prediction stopped being one I could take. The word model could continue a familiar pattern, such as `for item` followed by `in`, and on the test set it was stronger on operators and punctuation than on names. Neither model reliably preferred a name from the function I was writing.
 
-The change I would prioritise is making the suggestion depend on that function. When I wanted to return `total`, both models suggested a name that was common in training. I would like the next version to use the variables already in the function, so a prediction can reflect both a familiar Python pattern and the code on the screen.
+The change I would prioritise is making the suggestion depend on that function. When I wanted to return `total`, both models suggested `self`, a name that was common in training. I would like the next version to use the variables already in the function, so a prediction can reflect both a familiar Python pattern and the code on the screen.
 
 ## 12. References
 
@@ -389,7 +391,7 @@ I used AI tools to verify the results, format this report, and help with some te
 
 ### A.1 Software and revision
 
-These tables match the frequency-with-backoff results from revision `dafbaec`. Check out that revision before the training commands if you want the same percentages again. Later scoring changes are not part of these numbers. Python 3.12 is enough. RapidFuzz 3.14.6 is used by the edit-distance test, and Matplotlib 3.11.2 draws the figures. The editor itself uses the standard library.
+These tables match the frequency-with-backoff results from revision `dafbaec`. Check out that revision before the training commands if you want the same percentages again. Later scoring changes are not part of these numbers. The experiment uses Python 3.12, with the versions pinned in `requirements.txt`. RapidFuzz 3.14.6 is used by the edit-distance test, and Matplotlib 3.11.2 draws the figures. The editor itself uses the standard library.
 
 ### A.2 Commands
 
