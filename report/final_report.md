@@ -1,14 +1,20 @@
 # Mini-Copilot: Predicting the next token in Python
 
-**Thanmay Gopal**
+- Course: COSC 329 Learning Analytics, individual project, option Mini-Copilot
+- Author: Thanmay Gopal, University of British Columbia Okanagan
+- Repository: https://github.com/Thanmay30/COSC329-Mini-Copilot
+- Date: December 2026
+- Scores: frequency counts with backoff, revision `dafbaec`
 
-COSC 329 Learning Analytics
+## Summary of findings
 
-University of British Columbia Okanagan
+I would keep word n=10. On the 468,931 held-out tokens it was right 146,023 times, which is 31.14%, with a mean edit distance of 4.693. Word n=5 was close, at 30.58%, and its mean edit was a little smaller, 4.662. Letter n=10 reached 24.39%. The AST model reached 22.82%. The answer on the test set and the answer in the editor are the same model, with one catch: the best score still suggested `self` when I needed `total`.
 
-Individual project
-
-December 2026
+- Most of the gain from a longer history is already in by n=5. Word n=1, with no context, is 7.95%. Word n=3 is 27.18%. Word n=5 is 30.58%. Word n=10 is 31.14%. The last five orders add 2,625 exact matches, 0.56 percentage points, and the average guess gets 0.031 edits worse. At n=10 the word model still has to shorten its history 94.12% of the time.
+- Click supplies 2,540 of those 2,625 extra matches. Rich, which is 52.6% of the test tokens, barely moves. On HTTPX, n=5 is slightly ahead.
+- Operators and punctuation are 51.10% of the test tokens and were right 44.94% of the time. Identifiers were right 18.42% of the time. The headline 31.14% is pulled up by symbols.
+- In the editor, both n=10 models suggested `in` after `for item `, and both suggested `self` after `return ` when I needed `total`. The letter model helped once, offering `=` after `total +`. More suggestions did not always make coding easier. I did not count how often I pressed Tab.
+- The main limits: I chose n on the same three projects I report, the projects are libraries, 64.83% of AST prefixes stayed unparsed, and the syntax check labels a guess without replacing it.
 
 ## 1. Which model would I use while coding?
 
@@ -16,7 +22,17 @@ When I typed a space after `for item`, both the word and letter models suggested
 
 That is the project. I wanted to know how often a small model can guess the next piece of Python, and whether the model with the best score is the one I would actually leave on while I type. Three questions follow from that. How much does a longer history help before it stops mattering? Does knowing the shape of the code beat simply counting? And once I am typing, do I want the winner?
 
-A token is one piece of code. It might be a name like `total`, a keyword like `return`, or an operator like `+=`. I counted what came next in seven projects and tested the models on three projects they had never seen. Each guess only saw the code before that token.
+A token is one piece of code. It might be a name like `total`, a keyword like `return`, or an operator like `+=`. The context is everything before the cursor. The target is the token that really comes next in the file. Order n may look at up to n−1 earlier tokens. Backoff means dropping the oldest token when that exact sequence was never seen. I counted what came next in seven projects and tested the models on three projects they had never seen. Each guess only saw the code before that token.
+
+Table. Where each part of the individual project is answered.
+
+| Part | Where |
+| --- | --- |
+| Ten pinned projects and a whole-project split near 70/30 | Section 2 |
+| Word and letter n-grams for n=1 through 10, with backoff | Sections 3 and 6 |
+| AST recovery, five clues, and a syntax check that does not replace the guess | Section 4 |
+| Accuracy and mean edit distance on all 468,931 positions | Sections 4 and 6 |
+| Which model I keep, and what it felt like to type with it | Sections 1, 5 and 8 |
 
 Word n=10 was the most accurate. It matched 146,023 of the 468,931 test tokens, which is 31.14%. I would leave that model on. It almost always had something to show me, and the letter model often went quiet. The percentage still hides the annoying part. After `return ` I had to look at `self`, decide it was wrong, and type `total` myself.
 

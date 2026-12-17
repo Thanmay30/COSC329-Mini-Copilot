@@ -3,43 +3,43 @@
 <title>Mini-Copilot</title>
 <meta name="author" content="Thanmay Gopal">
 <style>
-@page { size: letter; margin: 0.58in 0.58in 0.68in 0.58in;
+@page { size: letter; margin: 0.55in 0.55in 0.66in 0.55in;
   @bottom-left { content: "Thanmay Gopal / Mini-Copilot"; font-family: Georgia, serif; font-size: 9pt; color: #444; }
   @bottom-right { content: "UBC Okanagan  ·  " counter(page) " / " counter(pages); font-family: Georgia, serif; font-size: 9pt; color: #444; }
 }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: Georgia, "Times New Roman", serif; color: #161616; line-height: 1.36; font-size: 10.5pt; margin: 0; }
-h1 { font-size: 18pt; line-height: 1.2; margin: 0 0 8px; }
-h2 { font-size: 13pt; margin: 14px 0 6px; page-break-after: avoid; }
+body { font-family: Georgia, "Times New Roman", serif; color: #161616; line-height: 1.34; font-size: 10.4pt; margin: 0; }
+h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 13pt; margin: 12px 0 5px; page-break-after: avoid; }
 h3 { font-size: 11.5pt; margin: 10px 0 4px; page-break-after: avoid; }
-p { margin: 0 0 7px; }
+p { margin: 0 0 6px; }
 p.caption { font-size: 9pt; margin-top: 2px; }
-ol { margin: 0 0 8px 1.2em; padding: 0; }
-li { margin: 0 0 4px; }
+ul, ol { margin: 0 0 8px 1.15em; padding: 0; }
+li { margin: 0 0 3px; }
 a { color: #123; }
 .keep { break-inside: avoid; page-break-inside: avoid; }
-table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; font-size: 8.5pt; }
-table.results { font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; font-size: 8.4pt; }
+table.results { font-size: 7.5pt; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; page-break-inside: avoid; }
 th, td { border: 1px solid #b5b5b5; padding: 2px 4px; text-align: left; vertical-align: top; }
 th { background: #f3f3f3; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 figure { margin: 4px 0 2px; }
-img { width: 100%; max-height: 210px; object-fit: contain; object-position: left center; }
+img { width: 100%; max-height: 200px; object-fit: contain; object-position: left center; }
 pre { background: #f6f6f6; padding: 8px 10px; white-space: pre-wrap; font-size: 8pt; page-break-inside: avoid; }
 code { font-family: Menlo, Consolas, monospace; font-size: 0.92em; }
 </style></head><body>
 <h1>Mini-Copilot: Predicting the next token in Python</h1>
-<p><strong>Thanmay Gopal</strong></p>
-<p>COSC 329 Learning Analytics</p>
-<p>University of British Columbia Okanagan</p>
-<p>Individual project</p>
-<p>December 2026</p>
+<ul><li>Course: COSC 329 Learning Analytics, individual project, option Mini-Copilot</li><li>Author: Thanmay Gopal, University of British Columbia Okanagan</li><li>Repository: https://github.com/Thanmay30/COSC329-Mini-Copilot</li><li>Date: December 2026</li><li>Scores: frequency counts with backoff, revision <code>dafbaec</code></li></ul>
+<h2>Summary of findings</h2>
+<p>I would keep word n=10. On the 468,931 held-out tokens it was right 146,023 times, which is 31.14%, with a mean edit distance of 4.693. Word n=5 was close, at 30.58%, and its mean edit was a little smaller, 4.662. Letter n=10 reached 24.39%. The AST model reached 22.82%. The answer on the test set and the answer in the editor are the same model, with one catch: the best score still suggested <code>self</code> when I needed <code>total</code>.</p>
+<ul><li>Most of the gain from a longer history is already in by n=5. Word n=1, with no context, is 7.95%. Word n=3 is 27.18%. Word n=5 is 30.58%. Word n=10 is 31.14%. The last five orders add 2,625 exact matches, 0.56 percentage points, and the average guess gets 0.031 edits worse. At n=10 the word model still has to shorten its history 94.12% of the time.</li><li>Click supplies 2,540 of those 2,625 extra matches. Rich, which is 52.6% of the test tokens, barely moves. On HTTPX, n=5 is slightly ahead.</li><li>Operators and punctuation are 51.10% of the test tokens and were right 44.94% of the time. Identifiers were right 18.42% of the time. The headline 31.14% is pulled up by symbols.</li><li>In the editor, both n=10 models suggested <code>in</code> after <code>for item </code>, and both suggested <code>self</code> after <code>return </code> when I needed <code>total</code>. The letter model helped once, offering <code>=</code> after <code>total +</code>. More suggestions did not always make coding easier. I did not count how often I pressed Tab.</li><li>The main limits: I chose n on the same three projects I report, the projects are libraries, 64.83% of AST prefixes stayed unparsed, and the syntax check labels a guess without replacing it.</li></ul>
 <h2>1. Which model would I use while coding?</h2>
 <p>When I typed a space after <code>for item</code>, both the word and letter models suggested <code>in</code>. I would have taken that. A few lines later I pressed space after <code>return</code> and both suggested <code>self</code>. I needed <code>total</code>. I had already used it in the same function to keep the sum.</p>
 <p>That is the project. I wanted to know how often a small model can guess the next piece of Python, and whether the model with the best score is the one I would actually leave on while I type. Three questions follow from that. How much does a longer history help before it stops mattering? Does knowing the shape of the code beat simply counting? And once I am typing, do I want the winner?</p>
-<p>A token is one piece of code. It might be a name like <code>total</code>, a keyword like <code>return</code>, or an operator like <code>+=</code>. I counted what came next in seven projects and tested the models on three projects they had never seen. Each guess only saw the code before that token.</p>
+<p>A token is one piece of code. It might be a name like <code>total</code>, a keyword like <code>return</code>, or an operator like <code>+=</code>. The context is everything before the cursor. The target is the token that really comes next in the file. Order n may look at up to n−1 earlier tokens. Backoff means dropping the oldest token when that exact sequence was never seen. I counted what came next in seven projects and tested the models on three projects they had never seen. Each guess only saw the code before that token.</p>
+<div class='keep'><p class='caption'>Table. Where each part of the individual project is answered.</p><table class=''><thead><tr><th class=''>Part</th><th class=''>Where</th></tr></thead><tbody><tr><td class=''>Ten pinned projects and a whole-project split near 70/30</td><td class=''>Section 2</td></tr><tr><td class=''>Word and letter n-grams for n=1 through 10, with backoff</td><td class=''>Sections 3 and 6</td></tr><tr><td class=''>AST recovery, five clues, and a syntax check that does not replace the guess</td><td class=''>Section 4</td></tr><tr><td class=''>Accuracy and mean edit distance on all 468,931 positions</td><td class=''>Sections 4 and 6</td></tr><tr><td class=''>Which model I keep, and what it felt like to type with it</td><td class=''>Sections 1, 5 and 8</td></tr></tbody></table></div>
 <p>Word n=10 was the most accurate. It matched 146,023 of the 468,931 test tokens, which is 31.14%. I would leave that model on. It almost always had something to show me, and the letter model often went quiet. The percentage still hides the annoying part. After <code>return </code> I had to look at <code>self</code>, decide it was wrong, and type <code>total</code> myself.</p>
 <div class='keep'><p class='caption'>Table 1. The four models I compared most closely. Every row uses the same 468,931 test positions.</p><table class=''><thead><tr><th class=''>Model</th><th class='num'>Accuracy</th><th class='num'>Mean edits</th><th class=''>Why I looked at it</th></tr></thead><tbody><tr><td class=''>Word n=10</td><td class='num'><strong>31.14%</strong></td><td class='num'>4.693</td><td class=''>Most exact matches</td></tr><tr><td class=''>Word n=5</td><td class='num'>30.58%</td><td class='num'><strong>4.662</strong></td><td class=''>Smallest average edit</td></tr><tr><td class=''>Letter n=10</td><td class='num'>24.39%</td><td class='num'>6.229</td><td class=''>Best letter model on whole tokens</td></tr><tr><td class=''>AST</td><td class='num'>22.82%</td><td class='num'>4.837</td><td class=''>Uses the shape of the code</td></tr></tbody></table></div>
 <p>Word n=10 was right on 2,625 more tokens than word n=5. The average guess got 0.031 edits worse. I still want the exact matches. Tab inserts the whole suggestion at once, so a token that is exactly right is the one I can take without thinking.</p>
