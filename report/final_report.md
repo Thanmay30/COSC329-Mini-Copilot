@@ -1,10 +1,48 @@
-# Mini-Copilot: Predicting the next token in Python
+# Mini-Copilot
 
-- Course: COSC 329 Learning Analytics, individual project, option Mini-Copilot
-- Author: Thanmay Gopal, University of British Columbia Okanagan
-- Repository: https://github.com/Thanmay30/COSC329-Mini-Copilot
-- Date: December 2026
-- Scores: frequency counts with backoff, revision `dafbaec`
+Predicting the next token in Python
+
+COSC 329 Learning Analytics
+
+Individual project
+
+Thanmay Gopal
+
+University of British Columbia Okanagan
+
+December 2026
+
+Report: https://github.com/Thanmay30/COSC329-Mini-Copilot/blob/main/FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf
+
+Repository: https://github.com/Thanmay30/COSC329-Mini-Copilot
+
+## Contents
+
+| Section | Page |
+| --- | ---: |
+| Introduction | 2 |
+| Summary of findings | 2 |
+| 1. Which model would I use while coding? | 2 |
+| 2. Where the code came from | 3 |
+| 3. How the models learned | 3 |
+| 4. Scoring one token | 4 |
+| 5. What the editor shows | 4 |
+| 6. All 21 results | 5 |
+| 7. Checks on the code | 7 |
+| 8. What I noticed while coding | 7 |
+| 9. Why the mistakes look like that | 7 |
+| 10. What this report does not show | 8 |
+| 11. Conclusion | 8 |
+| 12. References | 9 |
+| Appendix. Reproduction | 9 |
+
+## Introduction
+
+This is my individual Mini-Copilot for COSC 329. I wanted a small model that could guess the next piece of Python while I was typing, and then I wanted to be honest about whether I would leave it on.
+
+I trained on seven public libraries and tested on three the models had never seen. One model counts tokens, one counts letters, and one looks at the shape of the code. The editor shows a single grey suggestion. Tab inserts it. I did not time myself, and I did not count how often I accepted a suggestion. What I have is the full test, plus one summing function I typed on purpose.
+
+Section 1 is the choice I would make. Section 8 is that function, including the line where both models offered `self` and I needed `total`. The scores are frequency counts with backoff, from revision `dafbaec`. The summary is the result I would stand behind. The appendix is how to rebuild the same numbers.
 
 ## Summary of findings
 
