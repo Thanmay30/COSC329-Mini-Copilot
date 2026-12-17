@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mini-Copilot</title>
+<meta name="author" content="Thanmay Gopal">
 <style>
 @page { size: letter; margin: 0.58in 0.58in 0.68in 0.58in;
   @bottom-left { content: "Thanmay Gopal / Mini-Copilot"; font-family: Georgia, serif; font-size: 9pt; color: #444; }
@@ -110,11 +111,9 @@ code { font-family: Menlo, Consolas, monospace; font-size: 0.92em; }
 <p>I chose n=10 after seeing these test scores. There is no separate validation set, so I do not know whether the same order would win on another three projects. I also stopped at n=10. I would not trust a claim about a longer history. Next time I would pick the order on projects that are not these three, then score that choice once. I would cut off letter strings that start repeating, the way the period in <code>aliases.py</code> ran away. And I would try letting a name I had already used in the file outrank <code>self</code>.</p>
 <p>The editor notes are one function. I did not count how often I pressed Tab, and I am not claiming the suggestions saved me time.</p>
 <h2>10. What this report does not show</h2>
-<p>I scored one next token at a time, on every kept token in the three held-out projects. I did not run five-fold cross-validation, and I did not blend the word model with the AST model into one list. The individual project I followed stops at the three families. The number in Table 5 is the first guess. A later choice in the editor, including a name from the side list, is not counted as a hit.</p>
-<p>A few limits sit on top of that.</p>
-<p>Comments, indentation and line breaks are removed before counting, so the models never try to predict them. A token that never appears in training cannot be an exact match. The add-one check gives an unseen word a little probability in a toy table. The saved models still cannot spell a word they have never counted.</p>
-<p>The syntax check can tell me that <code>]</code> fits <code>values = [1, 2</code> and <code>)</code> does not. On the scored run it does not replace the guess. A legal token is often the wrong one anyway. <code>)</code> was legal after <code>def add(</code>, and it was also what I wanted there. After <code>return </code> the legal-looking <code>self</code> was not.</p>
-<p>I chose n=10 on the same three projects I report. There is no second split that I left untouched. The letter model is still improving at the right edge of Figure 3, so a longer letter history might do better, and I have not measured it. The projects are libraries. Rich is more than half the test tokens. One summing function is the whole of my typing notes. I did not record how often I pressed Tab, and I did not time the popup.</p>
+<p>I scored one next token at a time, on every kept token in the three held-out projects. The number in Table 5 is that first guess. A name I pick from the side list is not counted as a hit. I did not run five-fold cross-validation, and I did not blend the word model with the AST model into one list. This individual project stops at the three families.</p>
+<p>Comments, indentation and line breaks are removed before counting, so the models never try to predict them. A token that never appears in training cannot be an exact match. The add-one check only gives an unseen word a little probability in a toy table. The saved models still cannot spell a word they have never counted.</p>
+<p>The syntax check can tell me that <code>]</code> fits <code>values = [1, 2</code> and <code>)</code> does not. On the scored run it labels the guess. It does not replace it. A legal token can still be the wrong one. <code>)</code> was what I wanted after <code>def add(</code>. <code>self</code> was legal-looking after <code>return </code>, and it was not what I needed. I did not time the popup.</p>
 <h2>11. Conclusion</h2>
 <p>I would keep word n=10 in the editor. It made 2,625 more exact matches than word n=5, and it was the model that kept offering something while I typed. The part I still want to fix is the names in the function I am writing. The models could finish <code>for item </code> with <code>in</code>. They could not see that <code>return </code> should be followed by <code>total</code>.</p>
 <h2>12. References</h2>

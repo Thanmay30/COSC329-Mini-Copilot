@@ -253,15 +253,11 @@ The editor notes are one function. I did not count how often I pressed Tab, and 
 
 ## 10. What this report does not show
 
-I scored one next token at a time, on every kept token in the three held-out projects. I did not run five-fold cross-validation, and I did not blend the word model with the AST model into one list. The individual project I followed stops at the three families. The number in Table 5 is the first guess. A later choice in the editor, including a name from the side list, is not counted as a hit.
+I scored one next token at a time, on every kept token in the three held-out projects. The number in Table 5 is that first guess. A name I pick from the side list is not counted as a hit. I did not run five-fold cross-validation, and I did not blend the word model with the AST model into one list. This individual project stops at the three families.
 
-A few limits sit on top of that.
+Comments, indentation and line breaks are removed before counting, so the models never try to predict them. A token that never appears in training cannot be an exact match. The add-one check only gives an unseen word a little probability in a toy table. The saved models still cannot spell a word they have never counted.
 
-Comments, indentation and line breaks are removed before counting, so the models never try to predict them. A token that never appears in training cannot be an exact match. The add-one check gives an unseen word a little probability in a toy table. The saved models still cannot spell a word they have never counted.
-
-The syntax check can tell me that `]` fits `values = [1, 2` and `)` does not. On the scored run it does not replace the guess. A legal token is often the wrong one anyway. `)` was legal after `def add(`, and it was also what I wanted there. After `return ` the legal-looking `self` was not.
-
-I chose n=10 on the same three projects I report. There is no second split that I left untouched. The letter model is still improving at the right edge of Figure 3, so a longer letter history might do better, and I have not measured it. The projects are libraries. Rich is more than half the test tokens. One summing function is the whole of my typing notes. I did not record how often I pressed Tab, and I did not time the popup.
+The syntax check can tell me that `]` fits `values = [1, 2` and `)` does not. On the scored run it labels the guess. It does not replace it. A legal token can still be the wrong one. `)` was what I wanted after `def add(`. `self` was legal-looking after `return `, and it was not what I needed. I did not time the popup.
 
 ## 11. Conclusion
 
