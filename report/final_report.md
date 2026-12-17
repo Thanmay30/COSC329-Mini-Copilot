@@ -122,6 +122,14 @@ Names that already appear in the file are a separate list. I can pick one with t
 
 The inspector’s probability for the letter model is the probability of the first character, not of the finished word.
 
+I tried a few other prefixes with the same three models loaded. These are not the summing function in Section 8, and they are not scored test questions. They are what the editor returned.
+
+On an empty file the word model still suggested `)`. The letter model suggested nothing. The AST model suggested `import`. With no code typed, the word model is already offering the token it likes most, and the letter model can stay quiet.
+
+After `def ` the word model and the AST model both suggested `main`. The letter model started spelling `test_script`. Same prefix, three different ideas of what a function should be called.
+
+After `if x ==` the word model backed off and suggested `0`, the same continuation I counted in Table 3. The letter model was empty again. The AST model suggested `"__main__"`, and that prefix still did not parse. A suggestion can appear even when the line is not valid Python yet.
+
 ## 6. All 21 results
 
 Word n=10 has the most exact matches. Word n=5 has the lowest mean edit distance, and that confused me until I looked only at the mistakes. A wrong guess from word n=10 takes 6.81 edits to repair. A wrong guess from word n=5 takes 6.72. So n=10 is wrong less often, and the misses it still makes are a little longer. Table 5 averages those misses together with the correct guesses, which cost zero. I still treat the exact match as the main result, because that is the suggestion Tab can accept in one key.
@@ -231,6 +239,8 @@ I went back to the training counts because `self` felt unfair. `total` appears 1
 I also checked the pair `item` then `return` in the training files. I used it as an illustration, not as a claim about the exact line I typed. That pair has no recorded next token, so the model drops `item` and answers from `return` alone. The result is `self` again.
 
 The 31.14% headline mixes easy symbols with hard names. Operators and punctuation are 239,608 of the 468,931 test positions, which is 51.10%. Identifiers are 122,437, which is 26.11%. More than half the questions are symbols. On the word n=10 predictions, those symbols were right 44.94% of the time (107,683 of 239,608). Keywords were right 33.43% of the time. Identifiers, the `NAME` tokens that are not keywords, were right 18.42% of the time (22,555 of 122,437). If I am trying to finish a variable, 18.42% is the number that matches the feeling. The editor felt better on `in`, `=` and `)` because that is where the hits are.
+
+The same split shows up on real lines in Click, not only in my function. After `self` inside `__init__` in `aliases.py`, the AST model suggested `.` and that was the next token. One character later, after `self.`, it suggested `invoke`. The file had `path`. After a bare `from ` in `conf.py`, it suggested `.` and the next token was the module name `pallets_sphinx_themes`. It could close `get_version("Click"` with `)`, which was right. It could not name the thing after a dot or after `from`.
 
 Counting works as far as it does because code repeats. A short pattern such as `for item` really does tend to be followed by `in`, which is the same observation other people have made about software being predictable from local context. The limit shows up in my own backoff rate. The model is allowed to look at nine earlier tokens, and 94.12% of the time that long prefix is missing, so it throws the oldest tokens away and answers from something shorter. Word n=1, with no context, is 7.95%. By n=3 it is 27.18%. By n=5 it is 30.58%. The last five orders add the 0.56 points I already quoted. I still pick n=10 because it is the best exact match I measured. I am not claiming those last orders changed how the editor felt.
 
