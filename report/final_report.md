@@ -17,16 +17,16 @@ The scores below are frequency counts with backoff, from revision `dafbaec`.
 | 1. Introduction and model selection | 1 |
 | 2. Dataset and experimental split | 3 |
 | 3. Training the n-gram models | 4 |
-| 4. Syntax recovery and evaluation | 6 |
-| 5. Mini-Copilot editor | 8 |
-| 6. Experimental results | 10 |
-| 7. Implementation and testing | 16 |
-| 8. Coding with the two models | 17 |
-| 9. Discussion | 18 |
-| 10. Limitations and future work | 20 |
-| 11. Conclusion | 21 |
-| 12. References | 21 |
-| Appendix. Reproduction | 22 |
+| 4. Syntax recovery and evaluation | 5 |
+| 5. Mini-Copilot editor | 6 |
+| 6. Experimental results | 9 |
+| 7. Implementation and testing | 14 |
+| 8. Coding with the two models | 15 |
+| 9. Discussion | 16 |
+| 10. Limitations and future work | 18 |
+| 11. Conclusion | 19 |
+| 12. References | 19 |
+| Appendix. Reproduction | 20 |
 
 ## 1. Introduction and model selection
 
@@ -110,8 +110,6 @@ The letter model uses the same idea on characters, including spaces and newlines
 
 The same order is not the same amount of context. Nine earlier tokens can cover a short Python expression. Nine earlier characters may cover only part of a name. If an early character is wrong, it stays in the string, and the next character is predicted from a context that is already wrong. The letter model can still assemble a string that was never stored as a whole token. The word model cannot.
 
-<!-- break -->
-
 ## 4. Syntax recovery and evaluation
 
 Counting previous tokens works well when the same short patterns keep appearing. Two pieces of Python can do similar work without using the same names. I added an AST model to see whether the shape of the code would help in those cases.
@@ -143,8 +141,6 @@ Table 5. Illustration of exact-match accuracy and edit distance, using `value` a
 | `value` | Yes | 0 | Every character matches. |
 | `values` | No | 1 | The extra s has to be deleted. |
 | Empty | No | 5 | All five characters have to be inserted. |
-
-<!-- break -->
 
 ## 5. Mini-Copilot editor
 
@@ -264,8 +260,6 @@ Table 8. One sample of 11,897 positions, every 40th token starting at index 0 in
 | Unparsed | 7,504 | 1,378 (18.36%) | 2,309 (30.77%) | 12.41 |
 
 When a structure was recovered, the word model was ahead by 45 tokens on this sample. On unparsed prefixes the gap was much wider. The two groups are different pieces of code, so the gap is not evidence that a better parser would have closed it. It does tell me that syntax recovery is worth improving before I conclude that structure is less useful than token counts.
-
-<!-- break -->
 
 ## 7. Implementation and testing
 
