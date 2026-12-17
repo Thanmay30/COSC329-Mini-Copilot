@@ -99,7 +99,9 @@ def detail_from_model(model, context, empty_key):
     longest stored context, then shorter ones, then the unigram.
     order_used is the matched context length plus one.
     used_backoff is true when that order is shorter than min(n, len(context)+1).
-    probability is the winning count divided by the total at the matched context.
+    the selected token is the winning count. a word model that stores vocab_size
+    reports that token's add-one probability, including one unseen-word category.
+    every other model reports the winning count divided by the bucket total.
     """
     order = model["n"]
     available = len(context)
@@ -127,7 +129,7 @@ def detail_from_model(model, context, empty_key):
         return TokenGuess(
             text=winner,
             order_used=order_used,
-            probability=count / total,
+            probability=outcome_probability(model, count, total),
             used_backoff=order_used < supportable,
         )
     return TokenGuess(text="", order_used=0, probability=None, used_backoff=False)
@@ -154,13 +156,38 @@ def vocabulary_from_model(model):
     return set(unigram.keys())
 
 
+def stored_vocab_size(model):
+    """training vocabulary size already stored on the model. never guessed."""
+    size = model.get("vocab_size")
+    if isinstance(size, bool) or not isinstance(size, int) or size < 1:
+        return None
+    return size
+
+
+def word_add_one_support(model):
+    """|V|+1 for a word model that recorded how many distinct tokens it saw."""
+    if model.get("family") != "word":
+        return None
+    size = stored_vocab_size(model)
+    if size is None:
+        return None
+    return size + 1
+
+
+def outcome_probability(model, count, total):
+    """add-one for a prepared word model; otherwise the observed share."""
+    support = word_add_one_support(model)
+    if support is None:
+        return count / total
+    return add_k_probability(count, total, support, k=1.0)
+
+
 def add_k_probability(count, total, vocab_size, k=1.0):
     """
     laplace / add-k probability for one outcome.
 
     an unseen token uses count=0 and still receives mass k / (total + k * vocab_size).
-    this is the new-word smoothing path. published table 2 still uses mle argmax with
-    backoff; add-k doesn't change the argmax among tokens that already have counts.
+    adding the same k to every outcome does not change which observed token wins.
     """
     if k < 0:
         raise ValueError("k must be non-negative")
@@ -171,17 +198,36 @@ def add_k_probability(count, total, vocab_size, k=1.0):
     return (count + k) / (total + k * vocab_size)
 
 
+def smoothing_support(model):
+    """
+    number of add-one outcomes, including one category for a word never seen.
+
+    a compact word model must carry vocab_size. a full counter can supply the
+    same count from its unigram. a missing vocabulary is not replaced with a guess.
+    """
+    prepared = word_add_one_support(model)
+    if prepared is not None:
+        return prepared
+    observed = vocabulary_from_model(model)
+    if not observed:
+        return None
+    return len(observed) + 1
+
+
 def unseen_token_add_k_probability(model, context_tokens, k=1.0):
     """
     probability mass assigned to a token that never appeared in training.
 
-    uses the same backoff context that mle would match, then applies add-k with
-    vocabulary size |v|+1 so the reserved unseen outcome is included.
+    uses the same backoff context that the count winner would match, then applies
+    add-k with vocabulary size |V|+1 so the reserved unseen outcome is included.
+    this is one extra category. it is not the spelling of a particular new name.
     """
+    support = smoothing_support(model)
+    if support is None:
+        return None
     guess = predict_next_token_detail(model, context_tokens)
     if guess.order_used <= 0:
         return None
-    order = model["n"]
     length = guess.order_used - 1
     if length == 0:
         key = ()
@@ -191,9 +237,7 @@ def unseen_token_add_k_probability(model, context_tokens, k=1.0):
     if not bucket:
         return None
     _, _, total = _winner_count_total(bucket)
-    vocab = vocabulary_from_model(model)
-    vocab_size = max(len(vocab) + 1, 1)
-    return add_k_probability(0, total, vocab_size, k=k)
+    return add_k_probability(0, total, support, k=k)
 
 
 def context_count(model):

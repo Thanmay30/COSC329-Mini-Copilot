@@ -161,6 +161,10 @@ function probabilityLabel(suggestion) {
   const id = suggestion && suggestion.model_id ? suggestion.model_id : "";
   if (id.indexOf("letter-") === 0) return "first-character probability";
   if (id.indexOf("ast-") === 0) return "token probability at syntax key";
+  const notes = suggestion && suggestion.notes ? suggestion.notes : "";
+  if (id.indexOf("word-") === 0 && notes.indexOf("add-one") !== -1) {
+    return "add-one token probability";
+  }
   return "token probability";
 }
 

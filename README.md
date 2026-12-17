@@ -29,7 +29,7 @@ Completed:
 - Unit tests and recorded live checks
 - Personal editor reflection for word n=10 and letter n=10 in report section 8
 
-Bug status: no open blocking bugs. The unit suite has 83 tests and passes. Remaining issues are known model and dataset limits (MLE tables still cannot exact-match novel tokens, letter empty/long tokens, frequent AST unparsed prefixes, no validation split). Those are listed under Known limitations below and in `docs/PROJECT_NOTES.md`.
+Bug status: no open blocking bugs. The unit suite has 86 tests and passes when the processed dataset is present. Without `data/processed/`, 85 pass and the dataset test is skipped. Remaining issues are known model and dataset limits (word add-one smoothing does not spell unseen identifiers, letter empty/long tokens, frequent AST unparsed prefixes, no validation split). Those are listed under Known limitations below and in `docs/PROJECT_NOTES.md`.
 
 ## Requirements
 
@@ -175,13 +175,15 @@ The full tables are in `results/evaluation.csv` and `results/ast_evaluation.csv`
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
+With `data/processed/train` and `data/processed/test` restored, the suite is 86 tests, all passing, none skipped. A fresh clone does not include those directories. The same command then passes 85 tests and skips `test_restored_split_keeps_projects_apart`.
+
 The test cases, expected behavior, data, and criteria are summarized in `docs/PROJECT_NOTES.md`.
 
 ## Known limitations
 
 - The split is 884 training files and 364 testing files (70.83% / 29.17%).
 - Backoff handles unseen contexts.
-- Published accuracy tables use MLE with backoff. Add-k probability for unseen tokens is implemented and tested, but it does not change the MLE winner among tokens already seen in training.
+- Published accuracy tables use the most frequent continuation, with backoff. The word model reports an add-one probability for that token, including one unseen-word category. The extra count does not change the winner, and it does not spell an identifier that never occurred in training.
 - Letter models can emit empty or overly long tokens.
 - AST recovery often fails on incomplete editor prefixes.
 - `syntax_ok` checks that the prediction is the next lexical token, but it does not prove that the resulting code is valid Python.

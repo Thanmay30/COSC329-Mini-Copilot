@@ -100,7 +100,7 @@ Table 3. Three sequences I counted in the training files. The last column is the
 
 The first two rows help explain the word model, not every model in the editor. Predicting `in` after `for item` is easier than predicting the name after `for item in`, because the keyword has a consistent place in a loop and the name depends on the program. After `for item in`, `value` and `completions` were tied at four each. When the counts are equal, the code keeps the token that comes later in Python’s string order, so the recorded choice is `value`.
 
-Table 7 uses that observed winner, with backoff when the longer history is missing. I also tried add-one smoothing in a separate unit test, on an example of 10 tokens and 5 distinct values. Adding one to each value, and one extra category for an unseen token, gives that category probability 1/16. Table 7 does not use that smoothing. The saved word model stores the winning continuation, its count, and the total for each history.
+Table 7 uses that observed winner, with backoff when the longer history is missing. The saved word model stores the winning continuation, its count, and the total for each history, and it also stores how many distinct tokens occurred in training: 19,308. The word predictor uses those counts for add-one smoothing. Every training word receives one extra count, and so does one category for a word that never appeared. On a separate table of 10 tokens and 5 distinct values, that unseen category has probability 1/16. After `for item in`, `value` is still selected, because it occurred 4 times out of 22. Its add-one probability is (4 + 1) / (22 + 19,308 + 1), which is 5/19,331. That is much smaller than the 18.18% share in Table 3. The extra count is spread across the whole vocabulary, so the probability is not the observed share. Adding the same count to every outcome does not change which continuation wins, and it does not spell an identifier that was never counted. Table 7 still scores those same winners.
 
 Backoff handles an unfamiliar combination of tokens the model has already seen. It cannot produce a token that never appeared in training. In the test set, 72,017 positions use a token that was absent from training. That is 15.36% of the targets, and the word model cannot match any of them exactly.
 
@@ -164,7 +164,7 @@ When I have already typed part of a suggestion, the editor shows only the rest. 
 
 The editor also keeps a separate list of names that already appear in the file. I can insert one with the mouse or with Alt and a number. That list is not the grey-text prediction, and it is not counted in the accuracy. After `return` and a space, the grey text can still be `self` while that list offers `total`.
 
-The inspector’s probability for the letter model is the probability of the first character, not of the finished word.
+The inspector’s probability for the letter model is the probability of the first character, not of the finished word. For the word model it is the add-one probability of the selected token, not the share in Table 3.
 
 The prefixes in Table 6 are editor demonstrations. They are not held-out test questions, and they are not the summing function in Section 8.
 
@@ -269,14 +269,14 @@ Table 9. Checks on the saved models and in the editor.
 
 | Test or validation check | Expected behaviour | Recorded result |
 | --- | --- | --- |
-| Unit tests | Every assertion passes once the data are restored | 83 passed, none skipped |
+| Unit tests | Every assertion passes once the data are restored | 86 passed, none skipped |
 | Dataset | No project is in both sets | 7 training projects, 884 files; 3 test projects, 364 files |
 | Reported scores | Correct predictions divided by 468,931 | All 21 ratios match the CSV files to six decimals |
 | Syntax recovery | Only the matching closer should pass | For `values = [1, 2`, `]` passed and `)` failed |
 | Editor keys | Tab adds only the missing letters. Escape leaves the code alone | Both worked with the editor focused |
 | Stale suggestion | A shortcut should ignore a choice from an earlier cursor | After `for item in z`, Alt+1 left the line ending in `z` |
 
-Before the data are restored, 82 tests pass and the dataset test is skipped. I ran the suite again for this revision, with the data restored: 83 passed, and none were skipped. Figures 1 to 4 show the prefixes in Table 6. The keyboard checks are separate from those screenshots, and I did not repeat those key presses for this revision. None of them changes the score on the 468,931 tokens.
+Before the data are restored, 85 tests pass and the dataset test is skipped. I ran the suite again for this revision, with the data restored: 86 passed, and none were skipped. Figures 1 to 4 show the prefixes in Table 6. The keyboard checks are separate from those screenshots, and I did not repeat those key presses for this revision. None of them changes the score on the 468,931 tokens.
 
 The test cases are in the repository under [tests/](https://github.com/Thanmay30/COSC329-Mini-Copilot/tree/main/tests). The pinned sources are in [data/sources.md](https://github.com/Thanmay30/COSC329-Mini-Copilot/blob/main/data/sources.md), and the evaluation files are in [results/](https://github.com/Thanmay30/COSC329-Mini-Copilot/tree/main/results). Appendix A.2 lists the commands that restore the data, run the tests, and reproduce the scores.
 
@@ -357,7 +357,7 @@ I chose n=10 after seeing these test scores. There is no separate validation set
 
 The offline targets are filtered Python tokens. Comments, indentation, and line breaks are not prediction targets. The word model is trained on those filtered tokens. The letter model keeps the raw characters, including spaces and newlines, and uses them as context while it builds a token. The reported scores do not measure completion of comments or of layout.
 
-The word and AST models select a token they have already counted. An identifier that never appeared in training cannot be an exact match for them, which is why the 72,017 unseen test tokens in Section 3 bound the word model. The letter model builds its prediction one character at a time and can assemble a string it has not stored as a whole token. That string can still be the wrong name. The add-one example gives an unseen word probability 1/16 in a toy table. It was not used for Table 7.
+The word and AST models select a token they have already counted. An identifier that never appeared in training cannot be an exact match for them, which is why the 72,017 unseen test tokens in Section 3 bound the word model. The letter model builds its prediction one character at a time and can assemble a string it has not stored as a whole token. That string can still be the wrong name. Add-one smoothing is what the word model reports as its probability. It gives the unseen category a share of the matched history, and on the toy table that share is 1/16. It does not change the token scored in Table 7, and it still cannot spell a name that training never counted.
 
 The syntax check can say that `]` fits `values = [1, 2` and `)` does not. On the scored run it labels the guess. It does not replace it. `)` was what I wanted after `def add(`. `self` looked like legal Python after `return`, and it was not what I needed. This individual project compares the three families separately. It does not include five-fold cross-validation, or a hybrid that mixes the word model and the AST model into one suggestion list.
 
@@ -385,13 +385,13 @@ The change I would prioritise is making the suggestion depend on that function. 
 6. The ten revisions and licenses are the links in Table 2. The same list is in `data/sources.md`.
 7. Hindle, A., Barr, E. T., Gabel, M., Su, Z., and Devanbu, P. On the Naturalness of Software. *Communications of the ACM*, 59(5), 122–131, 2016. https://dl.acm.org/doi/10.1145/2902362 Section 9 uses this for the repetition in local Python patterns. The citation is the journal version, not the earlier preprint.
 
-I used AI tools to verify the results, format this report, and help with some tests.
+I used AI tools to add add-one smoothing to the word predictor, verify the results, format this report, and help with some tests.
 
 ## Appendix. Reproduction
 
 ### A.1 Software and revision
 
-These tables match the frequency-with-backoff results from revision `dafbaec`. Check out that revision before the training commands if you want the same percentages again. Later scoring changes are not part of these numbers. The experiment uses Python 3.12, with the versions pinned in `requirements.txt`. RapidFuzz 3.14.6 is used by the edit-distance test, and Matplotlib 3.11.2 draws the figures. The editor itself uses the standard library.
+These tables match the frequency-with-backoff winners from revision `dafbaec`. The current word model still selects that winner. Add-one smoothing changes the probability attached to a word suggestion, not the token, the accuracy, or the edit distance. Check out `dafbaec` only to see the older code, which reported the raw share instead of the add-one probability. The experiment uses Python 3.12, with the versions pinned in `requirements.txt`. RapidFuzz 3.14.6 is used by the edit-distance test, and Matplotlib 3.11.2 draws the figures. The editor itself uses the standard library.
 
 ### A.2 Commands
 
@@ -412,4 +412,4 @@ Open http://127.0.0.1:8765. If the model files are already in the repository, th
 
 ### A.3 How the extra counts were calculated
 
-Table 3 counts the next filtered token after each matching sequence, file by file, including across line breaks inside one file. The shares in that table are the winning count divided by the number of continuations. The 72,017 unseen targets are test tokens whose string does not appear anywhere in the training tokens, using the same filtered tokenizer as the word model. The 6.81 and 6.72 edits divide each model’s total edit distance by its wrong guesses. Table 11 runs the same word scorer at n=5 and n=10 and groups the hits by test project. The token-type rates use Python’s `NAME` tokens, excluding keywords, as identifiers, and `OP` tokens as operators and punctuation. Keywords are the remaining `NAME` tokens that Python treats as keywords: 12,618 of 37,742 were correct for word n=10. The other 69,144 test tokens are numbers, strings, and the token types outside those three groups. Those counts come from rescoring the saved word model with the same tokenizer, not from a column in the evaluation CSV.
+Table 3 counts the next filtered token after each matching sequence, file by file, including across line breaks inside one file. The shares in that table are the winning count divided by the number of continuations. The word model’s add-one probability is separate: for `value` after `for item in` it is 5/19,331, using the count 4, the total 22, and the 19,308 distinct training-token strings. Those 19,308 strings are not the 412,231 training-token occurrences. The 72,017 unseen targets are test tokens whose string does not appear anywhere in the training tokens, using the same filtered tokenizer as the word model. The 6.81 and 6.72 edits divide each model’s total edit distance by its wrong guesses. Table 11 runs the same word scorer at n=5 and n=10 and groups the hits by test project. The token-type rates use Python’s `NAME` tokens, excluding keywords, as identifiers, and `OP` tokens as operators and punctuation. Keywords are the remaining `NAME` tokens that Python treats as keywords: 12,618 of 37,742 were correct for word n=10. The other 69,144 test tokens are numbers, strings, and the token types outside those three groups. Those counts come from rescoring the saved word model with the same tokenizer, not from a column in the evaluation CSV.

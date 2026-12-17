@@ -7,7 +7,7 @@ from src.examples import tokenize_prefix
 from src.letter_ngram import predict_next_char_detail
 from src.predictor import Prediction
 from src.token_complete import complete_token
-from src.word_ngram import most_common_item, predict_next_token_detail
+from src.word_ngram import most_common_item, predict_next_token_detail, vocabulary_from_model
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "models"
@@ -54,6 +54,8 @@ def compact_model(model, consume=False):
     }
     if model.get("family"):
         compacted["family"] = model["family"]
+    if isinstance(model.get("vocab_size"), int) and model["vocab_size"] >= 1:
+        compacted["vocab_size"] = model["vocab_size"]
     return compacted
 
 
@@ -71,12 +73,24 @@ def slice_model(model, n):
         sliced["best"] = model["best"][:n]
     if model.get("family"):
         sliced["family"] = model["family"]
+    if isinstance(model.get("vocab_size"), int) and model["vocab_size"] >= 1:
+        sliced["vocab_size"] = model["vocab_size"]
     return sliced
 
 
 def save_compact(model, path, family):
-    compact = compact_model(model, consume=True)
+    prepared = dict(model)
+    prepared["family"] = family
+    if family == "word":
+        observed = vocabulary_from_model(prepared)
+        if not observed and not (isinstance(prepared.get("vocab_size"), int) and prepared["vocab_size"] >= 1):
+            raise ValueError("word model has no training vocabulary to smooth over")
+        if observed:
+            prepared["vocab_size"] = len(observed)
+    compact = compact_model(prepared, consume=True)
     compact["family"] = family
+    if family == "word":
+        compact["vocab_size"] = prepared["vocab_size"]
     _LOADED.pop(family, None)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -154,7 +168,11 @@ class WordPredictor:
     def predict(self, source_prefix):
         tokens = tokenize_prefix(source_prefix or "")
         guess = predict_next_token_detail(self.model, tokens)
-        return _prediction(guess.text, self.model_id, self.model["n"], guess, "")
+        notes = ""
+        size = self.model.get("vocab_size")
+        if self.model.get("family") == "word" and isinstance(size, int) and not isinstance(size, bool) and size >= 1:
+            notes = "add-one probability of the selected token"
+        return _prediction(guess.text, self.model_id, self.model["n"], guess, notes)
 
 
 class LetterPredictor:

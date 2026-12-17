@@ -1,5 +1,6 @@
 import pickle
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from src.model_store import (
     LetterPredictor,
     WordPredictor,
     compact_model,
+    save_compact,
     slice_model,
 )
 from src.token_complete import complete_token
@@ -262,6 +264,75 @@ class NgramTests(unittest.TestCase):
         p_context = unseen_token_add_k_probability(model, ["go", "left"], k=1.0)
         self.assertIsNotNone(p_context)
         self.assertGreater(p_context, 0.0)
+
+    def test_add_one_distribution_sums_to_one_and_keeps_the_winner(self):
+        model = build_ngram_model(HAND_SEQUENCES, n=3)
+        vocab = vocabulary_from_model(model)
+        self.assertEqual(len(vocab), 5)
+        bucket = model["tables"][2][("go", "left")]
+        total = sum(bucket.values())
+        self.assertEqual(total, 3)
+        self.assertEqual(bucket["now"], 2)
+        self.assertEqual(bucket["later"], 1)
+        support = len(vocab) + 1
+        prepared = dict(model)
+        prepared["family"] = "word"
+        prepared["vocab_size"] = len(vocab)
+        guess = predict_next_token_detail(prepared, ["go", "left"])
+        plain = predict_next_token_detail(model, ["go", "left"])
+        self.assertEqual(guess.text, plain.text)
+        self.assertEqual(guess.text, "now")
+        self.assertFalse(guess.used_backoff)
+        self.assertAlmostEqual(guess.probability, (2 + 1) / (total + support))
+        self.assertAlmostEqual(plain.probability, 2 / 3)
+        unseen = unseen_token_add_k_probability(prepared, ["go", "left"])
+        self.assertAlmostEqual(unseen, 1 / (total + support))
+        mass = unseen
+        for token in vocab:
+            mass += add_k_probability(bucket[token], total, support, k=1.0)
+        self.assertAlmostEqual(mass, 1.0)
+
+    def test_missing_vocab_size_does_not_invent_add_one(self):
+        compact = compact_model(build_ngram_model(HAND_SEQUENCES, n=3))
+        compact["family"] = "word"
+        guess = predict_next_token_detail(compact, ["go", "left"])
+        self.assertEqual(guess.text, "now")
+        self.assertAlmostEqual(guess.probability, 2 / 3)
+        self.assertIsNone(unseen_token_add_k_probability(compact, ["go", "left"]))
+        compact["vocab_size"] = 0
+        self.assertAlmostEqual(predict_next_token_detail(compact, ["go", "left"]).probability, 2 / 3)
+        compact["vocab_size"] = "many"
+        self.assertAlmostEqual(predict_next_token_detail(compact, ["go", "left"]).probability, 2 / 3)
+
+    def test_saved_word_model_keeps_add_one_and_letter_model_does_not(self):
+        word = build_ngram_model(HAND_SEQUENCES, n=3)
+        letters = build_letter_model(HAND_TEXTS, n=3)
+        with tempfile.TemporaryDirectory() as folder:
+            word_path = Path(folder) / "word.pkl"
+            letter_path = Path(folder) / "letter.pkl"
+            save_compact(word, word_path, "word")
+            save_compact(letters, letter_path, "letter")
+            with word_path.open("rb") as handle:
+                saved_word = pickle.load(handle)
+            with letter_path.open("rb") as handle:
+                saved_letter = pickle.load(handle)
+        self.assertEqual(saved_word["vocab_size"], 5)
+        self.assertEqual(saved_word["family"], "word")
+        self.assertNotIn("vocab_size", saved_letter)
+        sliced = slice_model(saved_word, 3)
+        guess = predict_next_token_detail(sliced, ["go", "left"])
+        self.assertEqual(guess.text, "now")
+        self.assertAlmostEqual(guess.probability, 3 / 9)
+        self.assertAlmostEqual(predict_next_char_detail(saved_letter, "a").probability, 2 / 3)
+        predictor = WordPredictor(saved_word, "word-ngram-n3")
+        prediction = predictor.predict("go left ")
+        self.assertEqual(prediction.text, "now")
+        self.assertAlmostEqual(prediction.probability, 3 / 9)
+        self.assertIn("add-one", prediction.notes)
+        tied = build_ngram_model([["aa", "xx"], ["aa", "yy"]], 2)
+        tied["family"] = "word"
+        tied["vocab_size"] = 3
+        self.assertEqual(predict_next_token_detail(tied, ["aa"]).text, "yy")
 
 
 if __name__ == "__main__":
