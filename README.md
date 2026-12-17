@@ -14,6 +14,8 @@ The three model families are:
 
 Repository: https://github.com/Thanmay30/COSC329-Mini-Copilot
 
+Report: https://github.com/Thanmay30/COSC329-Mini-Copilot/blob/main/FINAL_SUBMISSION/Thanmay_Gopal_COSC329_Final_Report.pdf
+
 ## Project status
 
 Completed:
