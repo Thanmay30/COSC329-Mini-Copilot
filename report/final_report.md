@@ -301,9 +301,13 @@ I would keep word n=10 in the editor. It made 2,625 more exact matches than word
 
 I used AI tools while programming, debugging, writing tests, and drafting parts of the documentation and this report. Section 8 is what I saw when I typed with the two n=10 models. The suggestions in the editor come from the saved count tables on this machine.
 
-## Appendix
+## Appendix. Reproduction
+
+### A.1 Software and revision
 
 These tables match the frequency-with-backoff results from revision `dafbaec`. Check out that revision before the training commands if you want the same percentages again. Later scoring changes are not part of these numbers. Python 3.12 is enough. RapidFuzz 3.14.6 is used by the edit-distance test, and Matplotlib 3.11.2 draws the figures. The editor itself uses the standard library.
+
+### A.2 Commands
 
 ```bash
 python3.12 -m venv .venv
@@ -319,5 +323,7 @@ python3.12 -m venv .venv
 ```
 
 Open http://127.0.0.1:8765. If the model files are already in the repository, the install and the last command are enough to open the editor. A full rebuild downloads the ten projects and replaces the generated files.
+
+### A.3 How the extra counts were calculated
 
 Table 3 counts the next filtered token after each matching sequence, file by file, including across line breaks inside one file. The 6.81 and 6.72 edits divide each model’s total edit distance by its wrong guesses. Table 8 runs the same word scorer at n=5 and n=10 and groups the hits by test project. The token-type rates use Python’s `NAME` tokens, excluding keywords, as identifiers, and `OP` tokens as operators and punctuation.
